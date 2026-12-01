@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../theme/desa_theme.dart';
+import '../widgets/update_dialog.dart';
 import 'warga_home_screen.dart';
 import 'pengurus_home_screen.dart';
 import 'tentang_screen.dart';
@@ -23,6 +24,20 @@ class _LoginScreenState extends State<LoginScreen> {
   final _pinCtrl = TextEditingController();
   final _usernameCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        UpdateDialog.checkAndPrompt(
+          context,
+          silentIfUpToDate: true,
+          markStartupChecked: true,
+        );
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -74,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Rural Hijau Sawah Hero Banner
+              // Rural Hijau Sawah Hero Banner with Modern HD Smart Desa Icon
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
@@ -87,16 +102,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: DesaColors.harvestGold,
-                            borderRadius: BorderRadius.circular(14),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.asset(
+                            'assets/icon/app_icon.png',
+                            width: 56,
+                            height: 56,
+                            fit: BoxFit.cover,
                           ),
-                          child: const Icon(Icons.eco_rounded, color: Colors.white, size: 28),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 14),
                         const Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               SizedBox(height: 2),
                               Text(
-                                'SID Terpadu v3.0',
+                                'SID Terpadu v3.1',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 20,

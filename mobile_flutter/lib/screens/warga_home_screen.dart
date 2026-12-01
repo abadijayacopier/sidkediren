@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../theme/desa_theme.dart';
+import '../widgets/notification_bell.dart';
+import '../widgets/update_dialog.dart';
 import 'lapor_screen.dart';
 import 'chat_ai_screen.dart';
 import 'tentang_screen.dart';
@@ -25,6 +27,15 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
   void initState() {
     super.initState();
     _loadData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        UpdateDialog.checkAndPrompt(
+          context,
+          silentIfUpToDate: true,
+          markStartupChecked: true,
+        );
+      }
+    });
   }
 
   Future<void> _loadData() async {
@@ -440,7 +451,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
       'Layanan Surat Mandiri',
       'Lapor Warga',
       'Asisten AI Desa',
-      'Tentang Aplikasi',
+      'Pengaturan & Tentang',
     ];
 
     final pages = [
@@ -452,7 +463,40 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(titles[_tabIndex])),
+      appBar: AppBar(
+        title: Row(
+          children: [
+            if (_tabIndex == 0) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  'assets/icon/app_icon.png',
+                  width: 30,
+                  height: 30,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Text(
+                titles[_tabIndex],
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          NotificationBell(
+            onTapNotification: (type) {
+              if (type == 'SURAT') setState(() => _tabIndex = 1);
+              if (type == 'LAPOR') setState(() => _tabIndex = 2);
+              if (type == 'BERITA') setState(() => _tabIndex = 0);
+            },
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
       body: pages[_tabIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tabIndex,
@@ -462,7 +506,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
           NavigationDestination(icon: Icon(Icons.description_outlined), selectedIcon: Icon(Icons.description_rounded), label: 'Surat'),
           NavigationDestination(icon: Icon(Icons.campaign_outlined), selectedIcon: Icon(Icons.campaign_rounded), label: 'Lapor'),
           NavigationDestination(icon: Icon(Icons.smart_toy_outlined), selectedIcon: Icon(Icons.smart_toy_rounded), label: 'AI Desa'),
-          NavigationDestination(icon: Icon(Icons.info_outline_rounded), selectedIcon: Icon(Icons.info_rounded), label: 'Tentang'),
+          NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings_rounded), label: 'Pengaturan'),
         ],
       ),
     );

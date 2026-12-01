@@ -58,9 +58,17 @@ class _AuthGateState extends State<_AuthGate> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.eco_rounded, size: 54, color: Color(0xFFE8B85C)),
-                  SizedBox(height: 14),
-                  CircularProgressIndicator(color: Color(0xFFE8B85C)),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Image.asset(
+                      'assets/icon/app_icon.png',
+                      width: 96,
+                      height: 96,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  const CircularProgressIndicator(color: Color(0xFFE8B85C)),
                 ],
               ),
             ),

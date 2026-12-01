@@ -1,5 +1,8 @@
 name: Build Smart Desa Android APK
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -11,7 +14,7 @@ on:
 
 jobs:
   build-android-apk:
-    name: Build Release APK (Flutter)
+    name: Build & Publish Smart Desa Release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -30,24 +33,84 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Scaffold Android platform files while preserving Smart Desa source
+      - name: Scaffold Android platform files while preserving Smart Desa source & assets
         working-directory: mobile_flutter
         run: |
           mkdir -p /tmp/smart_desa_src
           cp -r lib /tmp/smart_desa_src/lib
+          cp -r assets /tmp/smart_desa_src/assets
           cp pubspec.yaml /tmp/smart_desa_src/pubspec.yaml
           flutter create --platforms=android --org id.desa.kediren --project-name smart_desa_kediren .
-          rm -rf lib
+          rm -rf lib assets
           cp -r /tmp/smart_desa_src/lib ./lib
+          cp -r /tmp/smart_desa_src/assets ./assets
           cp /tmp/smart_desa_src/pubspec.yaml ./pubspec.yaml
           rm -rf test analysis_options.yaml
 
-      - name: Configure AndroidManifest (INTERNET permission, Queries & App Label)
+      - name: Install Modern Smart Desa Kediren Android Launcher & Adaptive Icons
+        working-directory: mobile_flutter
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+
+          full_icon = Image.open('assets/icon/app_icon.png').convert('RGBA')
+          fg_icon = Image.open('assets/icon/app_icon_foreground.png').convert('RGBA')
+
+          densities = {
+              'mipmap-mdpi': 48,
+              'mipmap-hdpi': 72,
+              'mipmap-xhdpi': 96,
+              'mipmap-xxhdpi': 144,
+              'mipmap-xxxhdpi': 192,
+          }
+
+          res_root = 'android/app/src/main/res'
+          for folder, size in densities.items():
+              out_dir = os.path.join(res_root, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = full_icon.resize((size, size), Image.Resampling.LANCZOS)
+              resized.save(os.path.join(out_dir, 'ic_launcher.png'), 'PNG', optimize=True)
+              resized.save(os.path.join(out_dir, 'ic_launcher_round.png'), 'PNG', optimize=True)
+
+          # Android 8+ Adaptive Launcher Icon (foreground + deep navy-teal backdrop)
+          drawable_dir = os.path.join(res_root, 'drawable-nodpi')
+          os.makedirs(drawable_dir, exist_ok=True)
+          fg_icon.resize((432, 432), Image.Resampling.LANCZOS).save(
+              os.path.join(drawable_dir, 'ic_launcher_foreground.png'), 'PNG', optimize=True
+          )
+
+          values_dir = os.path.join(res_root, 'values')
+          os.makedirs(values_dir, exist_ok=True)
+          with open(os.path.join(values_dir, 'ic_launcher_background.xml'), 'w') as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0A223A</color>\n</resources>\n')
+
+          anydpi_dir = os.path.join(res_root, 'mipmap-anydpi-v26')
+          os.makedirs(anydpi_dir, exist_ok=True)
+          adaptive_xml = '''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          '''
+          with open(os.path.join(anydpi_dir, 'ic_launcher.xml'), 'w') as f:
+              f.write(adaptive_xml.strip() + '\n')
+          with open(os.path.join(anydpi_dir, 'ic_launcher_round.xml'), 'w') as f:
+              f.write(adaptive_xml.strip() + '\n')
+
+          print('ANDROID_ICONS_INSTALLED_OK')
+          PY
+
+      - name: Configure AndroidManifest (INTERNET, In-App Update Installer, Queries & App Label)
         working-directory: mobile_flutter
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
             sed -i 's|<application|    <uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$MANIFEST"
+          fi
+          if ! grep -q "android.permission.REQUEST_INSTALL_PACKAGES" "$MANIFEST"; then
+            sed -i 's|<application|    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application|' "$MANIFEST"
           fi
           if ! grep -q 'android:scheme="https"' "$MANIFEST"; then
             sed -i 's|</manifest>|    <queries>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="https" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.DIAL" />\n            <data android:scheme="tel" />\n        </intent>\n    </queries>\n</manifest>|' "$MANIFEST"
@@ -93,12 +156,40 @@ jobs:
       - name: Build Release APK
         working-directory: mobile_flutter
         run: |
+          APP_VER=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)
+          echo "APP_VER=$APP_VER" >> "$GITHUB_ENV"
           flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/SID-Kediren-SmartDesa-v3.apk
+          cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/SID-Kediren-SmartDesa.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/SID-Kediren-SmartDesa-v${APP_VER}.apk"
 
       - name: Upload Smart Desa Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SID-Kediren-SmartDesa-v3-APK
-          path: mobile_flutter/build/app/outputs/flutter-apk/SID-Kediren-SmartDesa-v3.apk
+          name: SID-Kediren-SmartDesa-APK
+          path: mobile_flutter/build/app/outputs/flutter-apk/SID-Kediren-SmartDesa-v*.apk
           retention-days: 90
+
+      - name: Publish Public GitHub Release for In-App Auto-Update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${APP_VER}"
+          APK_STABLE="mobile_flutter/build/app/outputs/flutter-apk/SID-Kediren-SmartDesa.apk"
+          APK_VERSIONED="mobile_flutter/build/app/outputs/flutter-apk/SID-Kediren-SmartDesa-v${APP_VER}.apk"
+          NOTES="Rilis Resmi Aplikasi Android **Smart Desa Kediren ${TAG}** (Developer: Supriyanto — Abadi Jaya 085655620979).
+
+          **Apa yang Baru:**
+          - Icon aplikasi modern HD resmi Smart Desa Kediren
+          - Popup Pembaruan Aplikasi otomatis saat dibuka (Perbarui / Nanti) dengan progress download 0–100%
+          - Lonceng Notifikasi real-time di Dashboard (Pembaruan, Status Surat, Lapor Warga & Berita)
+          - Menu Pengaturan & Cek Pembaruan Aplikasi beserta catatan perubahan"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_STABLE" "$APK_VERSIONED" --clobber
+            gh release edit "$TAG" --title "Smart Desa Kediren ${TAG}" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" "$APK_STABLE" "$APK_VERSIONED" \
+              --title "Smart Desa Kediren ${TAG}" \
+              --notes "$NOTES" \
+              --latest
+          fi

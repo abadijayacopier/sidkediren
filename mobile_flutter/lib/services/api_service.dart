@@ -286,6 +286,17 @@ class ApiService {
     return jsonDecode(res.body) as Map<String, dynamic>;
   }
 
+  static Future<Map<String, dynamic>> fetchNotifications(int buildNumber) async {
+    final baseUrl = await getBaseUrl();
+    final res = await http
+        .get(
+          Uri.parse('$baseUrl/api/mobile/notifications?buildNumber=$buildNumber'),
+          headers: await _authHeaders(),
+        )
+        .timeout(const Duration(seconds: 20));
+    return jsonDecode(res.body) as Map<String, dynamic>;
+  }
+
   static Future<Map<String, dynamic>> sendChatAi({
     required String sessionCode,
     String message = '',

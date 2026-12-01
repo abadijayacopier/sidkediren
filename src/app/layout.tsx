@@ -24,9 +24,16 @@ const lora = Lora({
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: "Desa Digital Kediren - Smart Portal & Administration",
+  title: "Smart Desa Kediren — SID Terpadu",
   description: "Sistem Informasi Desa Terintegrasi untuk Pelayanan Publik dan Administrasi Desa Kediren.",
   manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/icons/smart-desa-icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/smart-desa-icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default async function RootLayout({

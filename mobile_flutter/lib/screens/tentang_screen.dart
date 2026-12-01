@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
+import '../services/update_service.dart';
 import '../theme/desa_theme.dart';
+import '../widgets/update_dialog.dart';
 import 'login_screen.dart';
 
 class TentangScreen extends StatefulWidget {
@@ -20,13 +22,57 @@ class TentangScreen extends StatefulWidget {
 
 class _TentangScreenState extends State<TentangScreen> {
   String _serverUrl = ApiService.defaultBaseUrl;
+  InstalledAppInfo _installed = const InstalledAppInfo(version: '3.1.0', buildNumber: 2);
+  AppReleaseInfo? _latestRelease;
+  bool _hasUpdate = false;
+  bool _checkingUpdate = false;
 
   @override
   void initState() {
     super.initState();
-    ApiService.getBaseUrl().then((v) {
-      if (mounted) setState(() => _serverUrl = v);
+    _loadInfo();
+  }
+
+  Future<void> _loadInfo() async {
+    final url = await ApiService.getBaseUrl();
+    final check = await UpdateService.checkForUpdate();
+    if (!mounted) return;
+    setState(() {
+      _serverUrl = url;
+      _installed = check.installed;
+      _latestRelease = check.latest;
+      _hasUpdate = check.hasUpdate;
     });
+  }
+
+  Future<void> _manualCheckUpdate() async {
+    setState(() => _checkingUpdate = true);
+    final check = await UpdateService.checkForUpdate();
+    if (!mounted) return;
+    setState(() {
+      _checkingUpdate = false;
+      _installed = check.installed;
+      _latestRelease = check.latest;
+      _hasUpdate = check.hasUpdate;
+    });
+
+    if (check.hasUpdate && check.latest != null) {
+      await UpdateDialog.show(
+        context,
+        installed: check.installed,
+        latest: check.latest!,
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            check.error ??
+                'Aplikasi Smart Desa Anda sudah versi terbaru (v${check.installed.version}).',
+          ),
+          backgroundColor: check.error != null ? DesaColors.terracotta : DesaColors.forest,
+        ),
+      );
+    }
   }
 
   Future<void> _launchUri(String url) async {
@@ -46,42 +92,55 @@ class _TentangScreenState extends State<TentangScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final changelog = _latestRelease?.changelog ??
+        const [
+          'Icon aplikasi modern HD resmi Smart Desa Kediren',
+          'Popup Pembaruan otomatis lengkap dengan progress download 0–100%',
+          'Lonceng Notifikasi real-time di Dashboard (Pembaruan, Surat, Lapor & Berita)',
+          'Menu Pengaturan & Cek Pembaruan Aplikasi beserta detail Apa yang Baru',
+        ];
+
     final content = ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // App Identity Card
+        // App Identity Banner with Modern HD Smart Desa Icon
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: DesaColors.forest,
             borderRadius: BorderRadius.circular(24),
           ),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: DesaColors.harvestGold,
-                    child: Icon(Icons.eco_rounded, color: Colors.white, size: 28),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.asset(
+                      'assets/icon/app_icon.png',
+                      width: 58,
+                      height: 58,
+                      fit: BoxFit.cover,
+                    ),
                   ),
-                  SizedBox(width: 14),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'SID Desa Kediren',
+                        const Text(
+                          'Smart Desa Kediren',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 19,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
+                        const SizedBox(height: 2),
                         Text(
-                          'Smart Desa Terpadu v3.0 · Android',
-                          style: TextStyle(
+                          'Versi ${_installed.version} (Build ${_installed.buildNumber})',
+                          style: const TextStyle(
                             color: Color(0xFFE8B85C),
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -92,10 +151,150 @@ class _TentangScreenState extends State<TentangScreen> {
                   ),
                 ],
               ),
-              SizedBox(height: 14),
-              Text(
+              const SizedBox(height: 14),
+              const Text(
                 'Sistem Informasi Desa digital Kecamatan Lembeyan, Kabupaten Magetan. Terintegrasi langsung dengan Portal Web, Database Cloud Neon, Layanan 14 Surat Nasional, Keuangan Kas RT/Desa/PKK/BUMDes, Lapor Warga & Asisten AI.',
                 style: TextStyle(color: Color(0xFFD8E8DF), fontSize: 12.5, height: 1.5),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        // Pengaturan Pembaruan & Apa yang Terbaru Card
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: DesaColors.ivorySurface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: _hasUpdate ? DesaColors.harvestGold : DesaColors.border,
+              width: _hasUpdate ? 1.5 : 1,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.system_update_rounded, color: DesaColors.forest, size: 20),
+                      SizedBox(width: 8),
+                      Text(
+                        'Pembaruan Aplikasi',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: DesaColors.ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: _hasUpdate ? DesaColors.harvestSoft : DesaColors.sage,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      _hasUpdate
+                          ? 'Tersedia v${_latestRelease?.latestVersion ?? ''}'
+                          : 'Versi Terbaru',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        color: _hasUpdate ? DesaColors.harvestGold : DesaColors.forest,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                _hasUpdate
+                    ? 'Versi baru Smart Desa Kediren siap dipasang. Tekan tombol di bawah untuk mengunduh langsung di aplikasi.'
+                    : 'Anda menggunakan Smart Desa Kediren v${_installed.version}. Periksa berkala untuk fitur & peningkatan terbaru.',
+                style: const TextStyle(fontSize: 12, color: DesaColors.mutedInk, height: 1.4),
+              ),
+              const SizedBox(height: 12),
+
+              // Apa yang Terbaru Box
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(
+                  color: DesaColors.creamBg,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: DesaColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Apa yang Terbaru (${_latestRelease?.releaseTitle ?? 'v${_installed.version}'}):',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: DesaColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ...changelog.map(
+                      (c) => Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(top: 2),
+                              child: Icon(
+                                Icons.check_circle_rounded,
+                                size: 14,
+                                color: DesaColors.leaf,
+                              ),
+                            ),
+                            const SizedBox(width: 7),
+                            Expanded(
+                              child: Text(
+                                c,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: DesaColors.ink,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: _checkingUpdate ? null : _manualCheckUpdate,
+                  icon: _checkingUpdate
+                      ? const SizedBox(
+                          width: 17,
+                          height: 17,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : Icon(_hasUpdate ? Icons.download_rounded : Icons.refresh_rounded),
+                  label: Text(
+                    _checkingUpdate
+                        ? 'Memeriksa Server...'
+                        : _hasUpdate
+                            ? 'Unduh & Pasang Pembaruan Sekarang'
+                            : 'Cek Pembaruan Aplikasi',
+                  ),
+                ),
               ),
             ],
           ),
@@ -252,7 +451,7 @@ class _TentangScreenState extends State<TentangScreen> {
 
     if (widget.isStandalone) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Tentang Aplikasi')),
+        appBar: AppBar(title: const Text('Pengaturan & Tentang Aplikasi')),
         body: content,
       );
     }
