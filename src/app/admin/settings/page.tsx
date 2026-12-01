@@ -22,7 +22,8 @@ import {
   Palmtree,
   HeartPulse,
   Users,
-  MapPin
+  MapPin,
+  FileSpreadsheet
 } from 'lucide-react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -99,6 +100,14 @@ const settingMenus = [
     href: '/admin/settings/backup',
     status: 'Harian Aktif',
     color: 'bg-blue-50'
+  },
+  {
+    title: 'Google Sheets Auto-Sync',
+    description: 'Otomatis buat Spreadsheet & sinkronkan rekap e-KMS, LAMPID, Surat, APBDes, dan PKK.',
+    icon: <FileSpreadsheet className="text-emerald-600" />,
+    href: '/admin/settings/sheets',
+    status: 'Baru',
+    color: 'bg-emerald-50'
   },
   {
     title: 'Keamanan Cloudflare',

@@ -583,3 +583,19 @@ model PermohonanSurat {
 
   @@map("permohonan_surat")
 }
+
+// --- MODUL INTEGRASI GOOGLE SHEETS ---
+model GoogleSheetsConfig {
+  id              Int       @id @default(1)
+  webAppUrl       String?   @map("web_app_url") @db.Text
+  secretToken     String?   @map("secret_token") @db.VarChar(120)
+  spreadsheetId   String?   @map("spreadsheet_id") @db.VarChar(200)
+  spreadsheetUrl  String?   @map("spreadsheet_url") @db.Text
+  spreadsheetName String    @default("SID Desa Kediren - Laporan Otomatis") @map("spreadsheet_name") @db.VarChar(200)
+  enabledModules  String    @default("[\"posyandu_ekms\",\"mutasi_lampid\",\"agenda_surat\",\"apbdes\",\"statistik_penduduk\",\"pkk\"]") @map("enabled_modules") @db.Text
+  lastSyncAt      DateTime? @map("last_sync_at")
+  lastSyncStatus  String?   @map("last_sync_status") @db.VarChar(200)
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@map("google_sheets_config")
+}
