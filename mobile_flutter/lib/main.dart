@@ -52,7 +52,7 @@ class _AuthGateState extends State<_AuthGate> {
       future: _sessionFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(
+          return Scaffold(
             backgroundColor: DesaColors.forest,
             body: Center(
               child: Column(
