@@ -28,7 +28,7 @@ function AdminFooter() {
           Dev. Supriyanto (085655620979)
         </a>
         <span className="text-desa-forest bg-desa-sage px-3 py-1.5 rounded-lg border border-desa-leaf/20 font-extrabold uppercase tracking-wider">
-          SID Kediren v2.2
+          SID Kediren v3.0
         </span>
       </div>
     </footer>

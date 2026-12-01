@@ -70,7 +70,7 @@ export default function Sidebar({
     <motion.aside
       initial={false}
       animate={{ width: isCollapsed ? 82 : 268 }}
-      className={`bg-[#1B4332] text-[#F6F2EA] border-r border-[#275A44] flex flex-col shrink-0 fixed lg:static inset-y-0 left-0 z-50 lg:z-20 shadow-2xl lg:shadow-none transition-transform duration-300 relative ${
+      className={`bg-[#1B4332] text-[#F6F2EA] border-r border-[#275A44] flex flex-col shrink-0 fixed lg:relative inset-y-0 left-0 z-50 lg:z-20 shadow-2xl lg:shadow-none transition-transform duration-300 ${
         isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       }`}
     >

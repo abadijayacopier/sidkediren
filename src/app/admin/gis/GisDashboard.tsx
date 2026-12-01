@@ -263,6 +263,13 @@ export default function GisDashboard() {
       // Render base tile
       updateTileLayer();
 
+      // Ensure Leaflet computes full width after mobile/responsive layout mount
+      setTimeout(() => {
+        try {
+          map.invalidateSize();
+        } catch {}
+      }, 250);
+
       // Dynamic map click handler is now managed in a separate useEffect to prevent React closure bugs
 
       // Populate layers immediately after map setup
@@ -294,15 +301,19 @@ export default function GisDashboard() {
       map.removeLayer((window as any).currentTileLayer);
     }
 
-    let url = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'; // default street
+    // Zero-API-key reliable basemaps (replaces CartoDB which now enforces API keys)
+    let url = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    let maxZoom = 19;
     if (mapType === 'satellite') {
       url = 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}';
+      maxZoom = 20;
     } else if (mapType === 'dark') {
-      url = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+      url = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+      maxZoom = 16;
     }
 
     const tile = L.tileLayer(url, {
-      maxZoom: 20
+      maxZoom,
     }).addTo(map);
 
     (window as any).currentTileLayer = tile;

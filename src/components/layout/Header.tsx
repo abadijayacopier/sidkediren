@@ -105,7 +105,7 @@ export default function Header({
       {/* Left: Page Title & Breadcrumb */}
       <div className="flex items-center gap-3 min-w-0">
         <button
-          className="hidden md:flex lg:hidden w-9 h-9 rounded-xl border border-[#E3DAC8] bg-[#F6F2EA] text-[#1B4332] items-center justify-center hover:bg-[#E6F0EA] transition-colors cursor-pointer"
+          className="flex lg:hidden w-9 h-9 rounded-xl border border-[#E3DAC8] bg-[#F6F2EA] text-[#1B4332] items-center justify-center hover:bg-[#E6F0EA] transition-colors cursor-pointer shrink-0"
           onClick={() => setIsMobileOpen(!isMobileOpen)}
           aria-label="Toggle Menu"
         >
