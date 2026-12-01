@@ -60,6 +60,32 @@ jobs:
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings
 
+      - name: Configure Google Maven Central mirror (prevent 429 rate limit)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat <<'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          def GOOGLE_MIRROR = "https://maven-central.storage-download.googleapis.com/maven2"
+          def patchRepos = { RepositoryHandler repos ->
+              repos.maven { url = GOOGLE_MIRROR }
+              repos.all { ArtifactRepository repo ->
+                  if (repo instanceof MavenArtifactRepository) {
+                      def url = repo.url.toString()
+                      if (url.startsWith("https://repo.maven.apache.org/maven2") || url.startsWith("https://repo1.maven.org/maven2")) {
+                          repo.setUrl(GOOGLE_MIRROR)
+                      }
+                  }
+              }
+          }
+          beforeSettings { settings ->
+              patchRepos(settings.pluginManagement.repositories)
+              patchRepos(settings.dependencyResolutionManagement.repositories)
+          }
+          allprojects {
+              patchRepos(buildscript.repositories)
+              patchRepos(repositories)
+          }
+          EOF
+
       - name: Build Release APK
         working-directory: mobile_flutter
         run: |
