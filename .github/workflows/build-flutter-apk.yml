@@ -77,11 +77,14 @@ jobs:
           }
           beforeSettings { settings ->
               settings.pluginManagement.repositories.maven { url = GOOGLE_MIRROR }
+              settings.pluginManagement.repositories.google()
+              settings.pluginManagement.repositories.gradlePluginPortal()
               rewriteOnly(settings.pluginManagement.repositories)
               rewriteOnly(settings.dependencyResolutionManagement.repositories)
           }
           allprojects {
               buildscript.repositories.maven { url = GOOGLE_MIRROR }
+              buildscript.repositories.google()
               rewriteOnly(buildscript.repositories)
               rewriteOnly(repositories)
           }
