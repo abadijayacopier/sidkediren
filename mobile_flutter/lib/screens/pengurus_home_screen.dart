@@ -90,7 +90,7 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
                     ),
                     const SizedBox(height: 14),
                     DropdownButtonFormField<String>(
-                      value: unitKas,
+                      initialValue: unitKas,
                       decoration: const InputDecoration(labelText: 'Unit Kas'),
                       items: const [
                         DropdownMenuItem(value: 'DESA', child: Text('Kas Desa (BKU)')),

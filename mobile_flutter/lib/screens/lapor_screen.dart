@@ -85,7 +85,7 @@ class _LaporScreenState extends State<LaporScreen> {
                     ),
                     const SizedBox(height: 14),
                     DropdownButtonFormField<String>(
-                      value: kategori,
+                      initialValue: kategori,
                       decoration: const InputDecoration(labelText: 'Kategori Laporan'),
                       items: const [
                         DropdownMenuItem(value: 'Infrastruktur', child: Text('Infrastruktur / Jalan')),

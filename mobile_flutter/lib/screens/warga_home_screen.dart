@@ -86,7 +86,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<int>(
-                    value: selectedId,
+                    initialValue: selectedId,
                     isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Pilih Jenis Surat'),
                     items: _templates
