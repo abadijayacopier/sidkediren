@@ -1,6 +1,7 @@
 'use server';
 
 import prisma from '@/lib/prisma';
+import { auth } from '@/auth';
 
 export async function getGisMappingData() {
   try {
@@ -63,5 +64,59 @@ export async function getGisMappingData() {
   } catch (error) {
     console.error('Error fetching GIS data:', error);
     return { success: false, error: 'Failed to fetch GIS data' };
+  }
+}
+
+export async function getGisCustomLayers() {
+  try {
+    const layers = await prisma.gisCustomLayer.findMany({
+      orderBy: { createdAt: 'asc' },
+    });
+
+    const markers: any[] = [];
+    const polygons: any[] = [];
+
+    for (const layer of layers) {
+      try {
+        const parsed = JSON.parse(layer.data);
+        if (layer.layerType === 'MARKER') markers.push(parsed);
+        else if (layer.layerType === 'POLYGON') polygons.push(parsed);
+      } catch {
+        // Skip malformed rows
+      }
+    }
+
+    return { success: true, markers, polygons };
+  } catch (error) {
+    console.error('Error fetching GIS custom layers:', error);
+    return { success: false, markers: [], polygons: [] };
+  }
+}
+
+export async function syncGisCustomLayers(layerType: 'MARKER' | 'POLYGON', items: any[]) {
+  try {
+    const session = await auth();
+    if (!session?.user) {
+      return { success: false, error: 'Unauthorized' };
+    }
+
+    await prisma.$transaction([
+      prisma.gisCustomLayer.deleteMany({ where: { layerType } }),
+      ...(items.length > 0
+        ? [
+            prisma.gisCustomLayer.createMany({
+              data: items.map((item) => ({
+                layerType,
+                data: JSON.stringify(item),
+              })),
+            }),
+          ]
+        : []),
+    ]);
+
+    return { success: true };
+  } catch (error) {
+    console.error(`Error syncing GIS ${layerType} layers:`, error);
+    return { success: false, error: 'Gagal menyimpan layer GIS ke database.' };
   }
 }

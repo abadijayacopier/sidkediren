@@ -599,3 +599,68 @@ model GoogleSheetsConfig {
 
   @@map("google_sheets_config")
 }
+
+// --- MODUL DASAWISMA (PKK) ---
+model DasawismaKelompok {
+  id         Int                 @id @default(autoincrement())
+  nama       String              @db.VarChar(150)
+  dusun      String              @db.VarChar(100)
+  rt         Int                 @default(1)
+  rw         Int                 @default(1)
+  ketua      String              @db.VarChar(150)
+  jumlahKk   Int                 @default(0) @map("jumlah_kk")
+  airBersih  String              @default("PDAM") @map("air_bersih") @db.VarChar(50)
+  jamban     Boolean             @default(true)
+  sampah     Boolean             @default(true)
+  kebunGizi  Boolean             @default(true) @map("kebun_gizi")
+  createdAt  DateTime            @default(now()) @map("created_at")
+  updatedAt  DateTime            @updatedAt @map("updated_at")
+
+  keluarga   DasawismaKeluarga[]
+
+  @@map("dasawisma_kelompok")
+}
+
+model DasawismaKeluarga {
+  id         Int               @id @default(autoincrement())
+  namaKk     String            @map("nama_kk") @db.VarChar(150)
+  kelompokId Int               @map("kelompok_id")
+  jumlahJiwa Int               @default(1) @map("jumlah_jiwa")
+  balita     Int               @default(0)
+  bumil      Boolean           @default(false)
+  lansia     Int               @default(0)
+  pgnMandiri Boolean           @default(true) @map("pgn_mandiri")
+  createdAt  DateTime          @default(now()) @map("created_at")
+  updatedAt  DateTime          @updatedAt @map("updated_at")
+
+  kelompok   DasawismaKelompok @relation(fields: [kelompokId], references: [id], onDelete: Cascade)
+
+  @@map("dasawisma_keluarga")
+}
+
+model DasawismaKegiatan {
+  id           Int      @id @default(autoincrement())
+  tanggal      String   @db.VarChar(20)
+  kelompok     String   @db.VarChar(150)
+  namaKegiatan String   @map("nama_kegiatan") @db.VarChar(200)
+  jenis        String   @db.VarChar(100)
+  lokasi       String   @db.VarChar(150)
+  deskripsi    String   @db.Text
+  hadir        Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("dasawisma_kegiatan")
+}
+
+// --- MODUL CUSTOM LAYER GIS (MARKERS & POLYGONS) ---
+model GisCustomLayer {
+  id        String   @id @default(cuid())
+  layerType String   @map("layer_type") @db.VarChar(20) // MARKER | POLYGON
+  data      String   @db.Text // JSON payload of marker or polygon
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([layerType])
+  @@map("gis_custom_layer")
+}

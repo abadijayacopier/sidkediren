@@ -8,6 +8,15 @@ import {
   Calendar, MapPin, Activity, HelpCircle, FileText
 } from 'lucide-react';
 import Swal from 'sweetalert2';
+import {
+  getDasawismaData,
+  saveDasawismaKelompok,
+  deleteDasawismaKelompok,
+  saveDasawismaKeluarga,
+  deleteDasawismaKeluarga,
+  saveDasawismaKegiatan,
+  deleteDasawismaKegiatan,
+} from '@/app/actions/dasawisma';
 
 type TabType = 'kelompok' | 'keluarga' | 'kegiatan' | 'laporan';
 
@@ -113,45 +122,29 @@ export default function DasawismaPage() {
   const [fKegiatanDeskripsi, setFKegiatanDeskripsi] = useState('');
   const [fKegiatanHadir, setFKegiatanHadir] = useState(10);
 
-  // Load from localstorage or seed
-  useEffect(() => {
+  // Load from Neon PostgreSQL
+  const loadDasawisma = async () => {
     setLoading(true);
-    const localKelompok = localStorage.getItem('dsw_kelompok');
-    const localKeluarga = localStorage.getItem('dsw_keluarga');
-    const localKegiatan = localStorage.getItem('dsw_kegiatan');
-
-    if (localKelompok) setKelompokList(JSON.parse(localKelompok));
-    else {
-      setKelompokList(initialKelompok);
-      localStorage.setItem('dsw_kelompok', JSON.stringify(initialKelompok));
-    }
-
-    if (localKeluarga) setKeluargaList(JSON.parse(localKeluarga));
-    else {
-      setKeluargaList(initialKeluarga);
-      localStorage.setItem('dsw_keluarga', JSON.stringify(initialKeluarga));
-    }
-
-    if (localKegiatan) setKegiatanList(JSON.parse(localKegiatan));
-    else {
-      setKegiatanList(initialKegiatan);
-      localStorage.setItem('dsw_kegiatan', JSON.stringify(initialKegiatan));
-    }
-    setLoading(false);
-  }, []);
-
-  const saveToLocal = (type: TabType, data: any[]) => {
-    if (type === 'kelompok') {
-      setKelompokList(data);
-      localStorage.setItem('dsw_kelompok', JSON.stringify(data));
-    } else if (type === 'keluarga') {
-      setKeluargaList(data);
-      localStorage.setItem('dsw_keluarga', JSON.stringify(data));
-    } else if (type === 'kegiatan') {
-      setKegiatanList(data);
-      localStorage.setItem('dsw_kegiatan', JSON.stringify(data));
+    try {
+      const data = await getDasawismaData();
+      setKelompokList(data.kelompokList);
+      setKeluargaList(data.keluargaList);
+      setKegiatanList(data.kegiatanList);
+      if (data.kelompokList.length > 0) {
+        setFKeluargaKelompokId((prev) =>
+          data.kelompokList.some((k) => k.id === prev) ? prev : data.kelompokList[0].id
+        );
+      }
+    } catch (err) {
+      console.error('Gagal memuat data Dasawisma:', err);
+    } finally {
+      setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadDasawisma();
+  }, []);
 
   const resetForm = () => {
     setEditId(null);
@@ -231,28 +224,30 @@ export default function DasawismaPage() {
       text: "Data yang dihapus tidak dapat dipulihkan.",
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#9333ea',
+      confirmButtonColor: '#047857',
       cancelButtonColor: '#64748b',
       confirmButtonText: 'Ya, Hapus!',
       cancelButtonText: 'Batal'
-    }).then((result) => {
+    }).then(async (result) => {
       if (result.isConfirmed) {
-        if (type === 'kelompok') {
-          const updated = kelompokList.filter(item => item.id !== id);
-          saveToLocal('kelompok', updated);
-        } else if (type === 'keluarga') {
-          const updated = keluargaList.filter(item => item.id !== id);
-          saveToLocal('keluarga', updated);
-        } else if (type === 'kegiatan') {
-          const updated = kegiatanList.filter(item => item.id !== id);
-          saveToLocal('kegiatan', updated);
+        try {
+          if (type === 'kelompok') {
+            await deleteDasawismaKelompok(id);
+          } else if (type === 'keluarga') {
+            await deleteDasawismaKeluarga(id);
+          } else if (type === 'kegiatan') {
+            await deleteDasawismaKegiatan(id);
+          }
+          await loadDasawisma();
+          Swal.fire('Terhapus!', 'Data berhasil dihapus dari database Neon.', 'success');
+        } catch (err: any) {
+          Swal.fire('Error', err.message || 'Gagal menghapus data.', 'error');
         }
-        Swal.fire('Terhapus!', 'Data berhasil dihapus dari Buku Dasawisma.', 'success');
       }
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       if (activeTab === 'kelompok') {
@@ -260,61 +255,56 @@ export default function DasawismaPage() {
           Swal.fire('Gagal', 'Lengkapi seluruh kolom utama kelompok!', 'error');
           return;
         }
-        let updated: any[];
-        if (editId) {
-          updated = kelompokList.map(item => item.id === editId ? {
-            ...item, nama: fKelompokNama, dusun: fKelompokDusun, rt: Number(fKelompokRt), rw: Number(fKelompokRw),
-            ketua: fKelompokKetua, jumlahKk: Number(fKelompokKk), airBersih: fAirBersih, jamban: fJamban, sampah: fSampah, kebunGizi: fKebunGizi
-          } : item);
-        } else {
-          updated = [...kelompokList, {
-            id: Date.now(), nama: fKelompokNama, dusun: fKelompokDusun, rt: Number(fKelompokRt), rw: Number(fKelompokRw),
-            ketua: fKelompokKetua, jumlahKk: Number(fKelompokKk), airBersih: fAirBersih, jamban: fJamban, sampah: fSampah, kebunGizi: fKebunGizi
-          }];
-        }
-        saveToLocal('kelompok', updated);
+        await saveDasawismaKelompok({
+          id: editId,
+          nama: fKelompokNama,
+          dusun: fKelompokDusun,
+          rt: Number(fKelompokRt),
+          rw: Number(fKelompokRw),
+          ketua: fKelompokKetua,
+          jumlahKk: Number(fKelompokKk),
+          airBersih: fAirBersih,
+          jamban: fJamban,
+          sampah: fSampah,
+          kebunGizi: fKebunGizi,
+        });
       } else if (activeTab === 'keluarga') {
         if (!fKeluargaNama) {
           Swal.fire('Gagal', 'Tuliskan Nama Kepala Keluarga!', 'error');
           return;
         }
-        let updated: any[];
-        if (editId) {
-          updated = keluargaList.map(item => item.id === editId ? {
-            ...item, namaKk: fKeluargaNama, kelompokId: Number(fKeluargaKelompokId), jumlahJiwa: Number(fKeluargaJiwa),
-            balita: Number(fKeluargaBalita), bumil: fKeluargaBumil, lansia: Number(fKeluargaLansia), pgnMandiri: fKeluargaPgn
-          } : item);
-        } else {
-          updated = [...keluargaList, {
-            id: Date.now(), namaKk: fKeluargaNama, kelompokId: Number(fKeluargaKelompokId), jumlahJiwa: Number(fKeluargaJiwa),
-            balita: Number(fKeluargaBalita), bumil: fKeluargaBumil, lansia: Number(fKeluargaLansia), pgnMandiri: fKeluargaPgn
-          }];
-        }
-        saveToLocal('keluarga', updated);
+        await saveDasawismaKeluarga({
+          id: editId,
+          namaKk: fKeluargaNama,
+          kelompokId: Number(fKeluargaKelompokId),
+          jumlahJiwa: Number(fKeluargaJiwa),
+          balita: Number(fKeluargaBalita),
+          bumil: fKeluargaBumil,
+          lansia: Number(fKeluargaLansia),
+          pgnMandiri: fKeluargaPgn,
+        });
       } else if (activeTab === 'kegiatan') {
         if (!fKegiatanNama || !fKegiatanLokasi || !fKegiatanDeskripsi) {
           Swal.fire('Gagal', 'Lengkapi seluruh isi log kegiatan!', 'error');
           return;
         }
-        let updated: any[];
-        if (editId) {
-          updated = kegiatanList.map(item => item.id === editId ? {
-            ...item, tanggal: fKegiatanTanggal, kelompok: fKegiatanKelompok, namaKegiatan: fKegiatanNama,
-            jenis: fKegiatanJenis, lokasi: fKegiatanLokasi, deskripsi: fKegiatanDeskripsi, hadir: Number(fKegiatanHadir)
-          } : item);
-        } else {
-          updated = [...kegiatanList, {
-            id: Date.now(), tanggal: fKegiatanTanggal, kelompok: fKegiatanKelompok, namaKegiatan: fKegiatanNama,
-            jenis: fKegiatanJenis, lokasi: fKegiatanLokasi, deskripsi: fKegiatanDeskripsi, hadir: Number(fKegiatanHadir)
-          }];
-        }
-        saveToLocal('kegiatan', updated);
+        await saveDasawismaKegiatan({
+          id: editId,
+          tanggal: fKegiatanTanggal,
+          kelompok: fKegiatanKelompok,
+          namaKegiatan: fKegiatanNama,
+          jenis: fKegiatanJenis,
+          lokasi: fKegiatanLokasi,
+          deskripsi: fKegiatanDeskripsi,
+          hadir: Number(fKegiatanHadir),
+        });
       }
 
-      Swal.fire('Berhasil!', 'Data Dasawisma disimpan.', 'success');
+      await loadDasawisma();
+      Swal.fire('Berhasil!', 'Data Dasawisma tersimpan di database Neon.', 'success');
       setShowModal(false);
     } catch (err: any) {
-      Swal.fire('Error', err.message, 'error');
+      Swal.fire('Error', err.message || 'Gagal menyimpan data.', 'error');
     }
   };
 

@@ -406,10 +406,15 @@ async function buildSheetsPayload(modules: SheetModuleKey[]): Promise<SheetPaylo
   }
 
   if (modules.includes('pkk')) {
-    const kegiatan = await prisma.kegiatanPkk.findMany({
-      include: { kader: { select: { nama: true } } },
-      orderBy: { tanggal: 'desc' },
-    });
+    const [kegiatan, dasawismaKelompok] = await Promise.all([
+      prisma.kegiatanPkk.findMany({
+        include: { kader: { select: { nama: true } } },
+        orderBy: { tanggal: 'desc' },
+      }),
+      prisma.dasawismaKelompok.findMany({
+        orderBy: [{ dusun: 'asc' }, { rw: 'asc' }, { rt: 'asc' }],
+      }),
+    ]);
 
     sheets.push({
       sheetName: 'PKK_Kegiatan',
@@ -424,6 +429,24 @@ async function buildSheetsPayload(modules: SheetModuleKey[]): Promise<SheetPaylo
         k.jumlahHadir || 0,
         k.sumberDana || 'Swadaya',
         k.kader?.nama || '-',
+      ]),
+    });
+
+    sheets.push({
+      sheetName: 'Dasawisma_Kelompok',
+      headers: ['No', 'Nama Kelompok', 'Dusun', 'RW', 'RT', 'Ketua', 'Jumlah KK', 'Air Bersih', 'Jamban Sehat', 'Pilah Sampah', 'Kebun Gizi'],
+      rows: dasawismaKelompok.map((d, idx) => [
+        idx + 1,
+        d.nama,
+        d.dusun,
+        d.rw,
+        d.rt,
+        d.ketua,
+        d.jumlahKk,
+        d.airBersih,
+        d.jamban ? 'Ya' : 'Tidak',
+        d.sampah ? 'Ya' : 'Tidak',
+        d.kebunGizi ? 'Ya' : 'Tidak',
       ]),
     });
   }

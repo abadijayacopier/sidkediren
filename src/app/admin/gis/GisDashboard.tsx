@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import { getGisMappingData } from '@/app/actions/gis';
+import { getGisMappingData, getGisCustomLayers, syncGisCustomLayers } from '@/app/actions/gis';
 import Swal from 'sweetalert2';
 
 interface RTStats {
@@ -95,32 +95,60 @@ export default function GisDashboard() {
   const [drawingPoints, setDrawingPoints] = useState<{ lat: number; lng: number }[]>([]);
   const [customPolygons, setCustomPolygons] = useState<any[]>([]);
 
-  // Load custom markers & polygons from LocalStorage on mount
+  const gisLayersLoadedRef = useRef(false);
+
+  // Load custom markers & polygons from Neon PostgreSQL (with automatic one-time migration from localStorage)
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedMarkers = localStorage.getItem('gis_custom_markers');
-      if (savedMarkers) {
-        try { setCustomMarkers(JSON.parse(savedMarkers)); } catch (e) { console.error(e); }
+    let active = true;
+    getGisCustomLayers().then(async (res) => {
+      if (!active) return;
+      let loadedMarkers = res.markers || [];
+      let loadedPolygons = res.polygons || [];
+
+      if (typeof window !== 'undefined') {
+        if (loadedMarkers.length === 0) {
+          const savedMarkers = localStorage.getItem('gis_custom_markers');
+          if (savedMarkers) {
+            try {
+              const parsed = JSON.parse(savedMarkers);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                loadedMarkers = parsed;
+                await syncGisCustomLayers('MARKER', parsed);
+              }
+            } catch (e) { console.error(e); }
+          }
+        }
+        if (loadedPolygons.length === 0) {
+          const savedPolys = localStorage.getItem('gis_custom_polygons');
+          if (savedPolys) {
+            try {
+              const parsed = JSON.parse(savedPolys);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                loadedPolygons = parsed;
+                await syncGisCustomLayers('POLYGON', parsed);
+              }
+            } catch (e) { console.error(e); }
+          }
+        }
       }
-      const savedPolys = localStorage.getItem('gis_custom_polygons');
-      if (savedPolys) {
-        try { setCustomPolygons(JSON.parse(savedPolys)); } catch (e) { console.error(e); }
-      }
-    }
+
+      setCustomMarkers(loadedMarkers);
+      setCustomPolygons(loadedPolygons);
+      gisLayersLoadedRef.current = true;
+    });
+    return () => { active = false; };
   }, []);
 
-  // Save custom markers to LocalStorage
+  // Save custom markers to Neon PostgreSQL
   useEffect(() => {
-    if (typeof window !== 'undefined' && customMarkers.length > 0) {
-      localStorage.setItem('gis_custom_markers', JSON.stringify(customMarkers));
-    }
+    if (!gisLayersLoadedRef.current) return;
+    syncGisCustomLayers('MARKER', customMarkers).catch(console.error);
   }, [customMarkers]);
 
-  // Save custom polygons to LocalStorage
+  // Save custom polygons to Neon PostgreSQL
   useEffect(() => {
-    if (typeof window !== 'undefined' && customPolygons.length > 0) {
-      localStorage.setItem('gis_custom_polygons', JSON.stringify(customPolygons));
-    }
+    if (!gisLayersLoadedRef.current) return;
+    syncGisCustomLayers('POLYGON', customPolygons).catch(console.error);
   }, [customPolygons]);
 
   // Dynamic Geodesic Area Calculation for BPN Land Plot
