@@ -3,6 +3,8 @@ import prisma from '@/lib/prisma';
 import { Users, UserCheck, FileText, PieChart, TrendingUp, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminDashboard() {
   // Ambil statistik kependudukan & keuangan secara PARALEL dengan agregasi database berkecepatan tinggi
   const [totalPenduduk, totalKeluarga, totalSurat, apbdesAgg, recentSurat] = await Promise.all([
