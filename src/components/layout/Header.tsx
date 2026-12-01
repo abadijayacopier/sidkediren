@@ -29,6 +29,8 @@ function getPageTitle(pathname: string): { title: string; subtitle: string } {
   if (pathname.startsWith('/admin/settings/transparansi')) return { title: 'Transparansi APBDes', subtitle: 'Anggaran, Realisasi & Program Kerja' };
   if (pathname.startsWith('/admin/settings/potensi')) return { title: 'Potensi, UMKM & Wisata', subtitle: 'Katalog Ekonomi & Pesona Desa' };
   if (pathname.startsWith('/admin/settings/sheets')) return { title: 'Google Sheets Auto-Sync', subtitle: 'Sinkronisasi Laporan Otomatis ke Drive' };
+  if (pathname.startsWith('/admin/settings/laporan')) return { title: 'Pusat Laporan PDF & Excel', subtitle: 'Ekspor Laporan Resmi & Impor Massal' };
+  if (pathname.startsWith('/admin/settings/log-aktivitas')) return { title: 'Log Aktivitas & Audit', subtitle: 'Rekam Jejak Operasional SID Kediren' };
   if (pathname.startsWith('/admin/settings')) return { title: 'Pusat Pengaturan Desa', subtitle: 'Identitas, Integrasi, Keamanan & Backup' };
   return { title: 'Panel Administrasi', subtitle: 'Sistem Informasi Desa Kediren' };
 }

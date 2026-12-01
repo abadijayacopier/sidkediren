@@ -20,7 +20,7 @@ if (process.env.NODE_ENV !== "production") globalThis.prisma = prisma;
  */
 export async function withDriftRetry<T>(
   operation: () => Promise<T>,
-  syncFn: () => Promise<void>
+  syncFn: () => Promise<any>
 ): Promise<T> {
   try {
     return await operation();

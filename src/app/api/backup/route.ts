@@ -139,6 +139,15 @@ export async function GET() {
     const safeDate = new Date().toISOString().split('T')[0];
     const fileName = `Backup_Desa_Kediren_${safeDate}.json`;
 
+    const { recordActivityLog } = await import('@/app/actions/activity-log');
+    await recordActivityLog({
+      module: 'BACKUP',
+      action: 'BACKUP',
+      summary: `Mengunduh cadangan penuh database Neon (${fileName}).`,
+      actor: session.user.name || 'Admin',
+      role: (session.user as any)?.role || 'Admin',
+    });
+
     return new NextResponse(jsonBuffer, {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',

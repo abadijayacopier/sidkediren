@@ -3,6 +3,7 @@
 import prisma from '@/lib/prisma';
 import { auth } from '@/auth';
 import { revalidatePath } from 'next/cache';
+import { recordActivityLog } from '@/app/actions/activity-log';
 
 export async function getSystemSetting<T = Record<string, any>>(
   key: string,
@@ -29,6 +30,11 @@ export async function saveSystemSetting(key: string, value: Record<string, any>)
       where: { key },
       create: { key, value: JSON.stringify(value) },
       update: { value: JSON.stringify(value) },
+    });
+    await recordActivityLog({
+      module: 'PENGATURAN',
+      action: 'UPDATE',
+      summary: `Memperbarui konfigurasi sistem modul "${key.toUpperCase()}".`,
     });
     revalidatePath('/admin/settings');
     revalidatePath(`/admin/settings/${key}`);

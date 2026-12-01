@@ -94,7 +94,7 @@ export default async function SuratPreviewPage({ params }: { params: { id: strin
           <div className="px-8 space-y-2">
              <DataRow label="Nama Lengkap" value={surat.penduduk.namaLengkap} />
              <DataRow label="NIK" value={surat.penduduk.nik} />
-             <DataRow label="Tempat / Tgl. Lahir" value={`${surat.penduduk.tempatLahir}, ${new Date(surat.penduduk.tanggalLahir).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`} />
+             <DataRow label="Tempat / Tgl. Lahir" value={`${surat.penduduk.tempatLahir || '-'}, ${surat.penduduk.tanggalLahir ? new Date(surat.penduduk.tanggalLahir).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-'}`} />
              <DataRow label="Jenis Kelamin" value={surat.penduduk.jenisKelamin === 'L' ? 'Laki-laki' : 'Perempuan'} />
              <DataRow label="Pekerjaan" value={surat.penduduk.pekerjaan || '-'} />
              <DataRow label="Alamat" value={`${surat.penduduk.keluarga.alamat}, RT ${surat.penduduk.keluarga.rt} RW ${surat.penduduk.keluarga.rw}, Dusun ${surat.penduduk.keluarga.dusun}, Desa ${profil.namaDesa}`} />

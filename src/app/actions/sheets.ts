@@ -530,6 +530,13 @@ export async function syncToGoogleSheets(selectedModules?: SheetModuleKey[]) {
       },
     });
 
+    const { recordActivityLog } = await import('@/app/actions/activity-log');
+    await recordActivityLog({
+      module: 'SHEETS',
+      action: 'SYNC',
+      summary: `Sinkronisasi Google Sheets selesai (${sheets.length} tab, ${totalRows} baris).`,
+    });
+
     revalidatePath('/admin/settings/sheets');
     return {
       success: true,

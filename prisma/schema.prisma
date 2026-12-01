@@ -673,3 +673,19 @@ model SystemSetting {
 
   @@map("system_setting")
 }
+
+// --- LOG AKTIVITAS & AUDIT TRAIL ---
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  actor     String   @db.VarChar(150)
+  role      String   @default("Admin") @db.VarChar(60)
+  module    String   @db.VarChar(60) // PENDUDUK, SURAT, APBDES, BACKUP, PENGATURAN, SHEETS, PENGGUNA, SISTEM
+  action    String   @db.VarChar(80) // CREATE, UPDATE, DELETE, EXPORT, IMPORT, BACKUP, RESTORE, SYNC
+  summary   String   @db.Text
+  status    String   @default("SUCCESS") @db.VarChar(20) // SUCCESS, WARNING, ERROR
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([module])
+  @@index([createdAt])
+  @@map("activity_log")
+}

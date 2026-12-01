@@ -25,6 +25,8 @@ import {
   CheckCircle2,
   Loader2,
   Sprout,
+  History,
+  FileDown,
 } from 'lucide-react';
 import Link from 'next/link';
 import { getSystemHealth } from '@/app/actions/system-settings';
@@ -182,16 +184,32 @@ const SETTING_GROUPS: SettingGroup[] = [
   },
   {
     id: 'sistem',
-    heading: 'Backup, Perangkat & Sistem',
-    subheading: 'Pencadangan basis data Neon, standar cetak surat, keamanan 2FA, dan versi aplikasi.',
+    heading: 'Backup, Laporan & Audit Sistem',
+    subheading: 'Pencadangan Neon, ekspor/impor PDF & Excel, log aktivitas, printer, dan keamanan.',
     items: [
       {
         title: 'Backup & Restore Neon',
-        description: 'Unduh cadangan penuh seluruh data desa dalam format JSON terenkripsi sesi.',
+        description: 'Unduh cadangan penuh database (.json) dan pulihkan kembali kapan saja.',
         icon: <Database size={20} />,
         href: '/admin/settings/backup',
-        defaultStatus: 'Neon Cloud',
+        defaultStatus: 'Backup & Restore',
         tone: 'forest',
+      },
+      {
+        title: 'Pusat Laporan PDF & Excel',
+        description: 'Ekspor laporan resmi ber-kop surat (PDF), unduh Excel multi-sheet, & impor massal.',
+        icon: <FileDown size={20} />,
+        href: '/admin/settings/laporan',
+        defaultStatus: 'PDF · Excel',
+        tone: 'harvest',
+      },
+      {
+        title: 'Log Aktivitas & Jejak Audit',
+        description: 'Pantau riwayat aktivitas admin, ekspor data, backup/restore, dan perubahan sistem.',
+        icon: <History size={20} />,
+        href: '/admin/settings/log-aktivitas',
+        defaultStatus: 'Realtime',
+        tone: 'leaf',
       },
       {
         title: 'Preferensi Printer & Cetak',

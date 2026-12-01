@@ -54,9 +54,9 @@ export default async function BeritaDetailPage({ params }: { params: { slug: str
             <div className="flex flex-wrap items-center gap-6 text-sm text-[#42493e] font-medium pt-2">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 bg-[#154212] text-white rounded-full flex items-center justify-center font-black text-xs">
-                  {berita.penulis.substring(0, 1).toUpperCase()}
+                  {(berita.penulis || 'A').substring(0, 1).toUpperCase()}
                 </div>
-                <span>{berita.penulis}</span>
+                <span>{berita.penulis || 'Admin Desa'}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Calendar size={18} className="text-[#154212]" />

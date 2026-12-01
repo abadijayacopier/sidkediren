@@ -128,46 +128,53 @@ export async function importPendudukFromExcel(formData: FormData) {
             }
           }
 
-          // Upsert penduduk
+          const rawPin = row['PIN (Opsional)']?.toString()?.trim();
+          let hashedPin: string | undefined = undefined;
+          if (rawPin && rawPin.length >= 4) {
+            const bcrypt = await import('bcryptjs');
+            hashedPin = await bcrypt.hash(rawPin, 10);
+          }
+
+          const validTglLahir = isNaN(tglLahir.getTime()) ? new Date('1990-01-01') : tglLahir;
+
+          // Upsert penduduk (terhubung ke Keluarga via noKk)
           await tx.penduduk.upsert({
             where: { nik },
             update: {
               namaLengkap: nama,
-              noKk: noKk,
-              keluargaId: keluarga.id,
+              noKk,
               tempatLahir: row['TEMPAT LAHIR']?.toString()?.toUpperCase() || '-',
-              tanggalLahir: isNaN(tglLahir.getTime()) ? new Date('1990-01-01') : tglLahir,
+              tanggalLahir: validTglLahir,
               jenisKelamin: row['JENIS KELAMIN (L/P)']?.toString()?.toUpperCase() === 'P' ? 'P' : 'L',
               statusDalamKeluarga: row['HUBUNGAN KELUARGA']?.toString()?.toUpperCase() || 'ANGGOTA KELUARGA',
               agama: row['AGAMA']?.toString()?.toUpperCase() || 'ISLAM',
               pekerjaan: row['PEKERJAAN']?.toString()?.toUpperCase() || 'BELUM/TIDAK BEKERJA',
-              statusRekam: row['STATUS REKAM KTP']?.toString()?.toUpperCase() || 'BELUM',
+              statusRekam: row['STATUS REKAM KTP']?.toString()?.toUpperCase() || 'BELUM REKAM',
               namaIbu: row['NAMA IBU KANDUNG']?.toString()?.toUpperCase() || '-',
-              pin: row['PIN (Opsional)']?.toString() || null,
+              ...(hashedPin ? { pinHash: hashedPin } : {}),
               isHidup: true,
             },
             create: {
               nik,
               noKk,
-              keluargaId: keluarga.id,
               namaLengkap: nama,
               tempatLahir: row['TEMPAT LAHIR']?.toString()?.toUpperCase() || '-',
-              tanggalLahir: isNaN(tglLahir.getTime()) ? new Date('1990-01-01') : tglLahir,
+              tanggalLahir: validTglLahir,
               jenisKelamin: row['JENIS KELAMIN (L/P)']?.toString()?.toUpperCase() === 'P' ? 'P' : 'L',
               statusDalamKeluarga: row['HUBUNGAN KELUARGA']?.toString()?.toUpperCase() || 'ANGGOTA KELUARGA',
               agama: row['AGAMA']?.toString()?.toUpperCase() || 'ISLAM',
               pekerjaan: row['PEKERJAAN']?.toString()?.toUpperCase() || 'BELUM/TIDAK BEKERJA',
-              statusRekam: row['STATUS REKAM KTP']?.toString()?.toUpperCase() || 'BELUM',
+              statusRekam: row['STATUS REKAM KTP']?.toString()?.toUpperCase() || 'BELUM REKAM',
               namaIbu: row['NAMA IBU KANDUNG']?.toString()?.toUpperCase() || '-',
-              pin: row['PIN (Opsional)']?.toString() || null,
+              pinHash: hashedPin || null,
               isHidup: true,
             }
           });
 
-          // Update kepala keluarga if this is KEPALA KELUARGA
+          // Update kepala keluarga jika baris ini adalah KEPALA KELUARGA
           if (row['HUBUNGAN KELUARGA']?.toString()?.toUpperCase() === 'KEPALA KELUARGA') {
             await tx.keluarga.update({
-              where: { id: keluarga.id },
+              where: { noKk },
               data: { kepalaKeluargaNik: nik }
             });
           }
@@ -178,6 +185,14 @@ export async function importPendudukFromExcel(formData: FormData) {
           failCount++;
         }
       }
+    });
+
+    const { recordActivityLog } = await import('@/app/actions/activity-log');
+    await recordActivityLog({
+      module: 'PENDUDUK',
+      action: 'IMPORT',
+      summary: `Impor Excel penduduk selesai (${successCount} berhasil, ${failCount} gagal).`,
+      status: failCount > 0 ? 'WARNING' : 'SUCCESS',
     });
 
     revalidatePath('/admin/penduduk');
