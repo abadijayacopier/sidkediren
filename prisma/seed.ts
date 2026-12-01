@@ -7,9 +7,9 @@ async function main() {
   const hashedPassword = await bcrypt.hash('admin123', 10);
   
   console.log("Membersihkan data lama...");
-  // Matikan check agar bisa hapus semua tanpa error relasi
-  await prisma.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 0;');
+  await prisma.permohonanSurat.deleteMany({});
   await prisma.riwayatSurat.deleteMany({});
+  await prisma.mutasi.deleteMany({});
   await prisma.penduduk.deleteMany({});
   await prisma.keluarga.deleteMany({});
   await prisma.pengguna.deleteMany({});
@@ -28,13 +28,19 @@ async function main() {
   const noKkUtama = '3520032911190002';
   const nikUtama = '3520030101800002';
 
-  console.log("Memasukkan data KK Pak Supriyanto via Raw SQL...");
-  
-  // Masukkan Keluarga dulu (Bypass check)
-  await prisma.$executeRawUnsafe(`
-    INSERT INTO keluarga (no_kk, kepala_keluarga_nik, alamat, dusun, rt, rw, kode_pos, tanggal_diterbitkan, updated_at) 
-    VALUES ('${noKkUtama}', '${nikUtama}', 'SELUNGGUH', 'KEDIREN', '006', '001', '63372', '2021-01-27', NOW());
-  `);
+  console.log("Memasukkan data KK Pak Supriyanto...");
+  await prisma.keluarga.create({
+    data: {
+      noKk: noKkUtama,
+      kepalaKeluargaNik: nikUtama,
+      alamat: 'SELUNGGUH',
+      dusun: 'KEDIREN',
+      rt: '006',
+      rw: '001',
+      kodePos: '63372',
+      tanggalDiterbitkan: new Date('2021-01-27'),
+    },
+  });
 
   // Masukkan Anggota Keluarga (Termasuk Pak Supriyanto)
   await prisma.penduduk.createMany({
@@ -412,8 +418,6 @@ async function main() {
     ]
   });
 
-  // Hidupkan kembali check foreign key
-  await prisma.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 1;');
   console.log("Seed data berhasil dimasukkan!");
 }
 
@@ -423,7 +427,6 @@ main()
   })
   .catch(async (e) => {
     console.error(e);
-    await prisma.$executeRawUnsafe('SET FOREIGN_KEY_CHECKS = 1;');
     await prisma.$disconnect();
     process.exit(1);
   });
