@@ -27,6 +27,8 @@ import {
   Sprout,
   History,
   FileDown,
+  Bot,
+  Info,
 } from 'lucide-react';
 import Link from 'next/link';
 import { getSystemHealth } from '@/app/actions/system-settings';
@@ -84,7 +86,7 @@ const SETTING_GROUPS: SettingGroup[] = [
       },
       {
         title: 'Manajemen Pengguna & RBAC',
-        description: 'Kelola akun admin, perangkat desa, kepala desa, serta izin akses tiap modul.',
+        description: 'Kelola akun admin, Kaur/Kasi, Kepala Dusun, Ketua RT, serta izin akses tiap modul.',
         icon: <Users size={20} />,
         href: '/admin/settings/users',
         defaultStatus: 'Aktif',
@@ -141,9 +143,17 @@ const SETTING_GROUPS: SettingGroup[] = [
   },
   {
     id: 'integrasi',
-    heading: 'Integrasi Cloud & Notifikasi',
-    subheading: 'Hubungkan SID Kediren dengan Google Sheets, Telegram, WhatsApp, dan domain desa.',
+    heading: 'Integrasi Cloud, AI & Notifikasi',
+    subheading: 'Hubungkan SID Kediren dengan Gemini AI, Google Sheets, Telegram, WhatsApp, dan domain desa.',
     items: [
+      {
+        title: 'Asisten AI & Gemini Key',
+        description: 'Atur API Key Google Gemini Hybrid AI dan kelola inbox eskalasi percakapan warga.',
+        icon: <Bot size={20} />,
+        href: '/admin/chat-ai',
+        defaultStatus: 'AI Hybrid',
+        tone: 'harvest',
+      },
       {
         title: 'Google Sheets Auto-Sync',
         description: 'Otomatis buat Spreadsheet & sinkronkan rekap e-KMS, LAMPID, Surat, APBDes & PKK.',
@@ -231,11 +241,19 @@ const SETTING_GROUPS: SettingGroup[] = [
       },
       {
         title: 'Versi & Pembaruan Sistem',
-        description: 'Riwayat pembaruan SID Desa Kediren v2.2 dan informasi deploy Vercel + GitHub.',
+        description: 'Riwayat pembaruan SID Desa Kediren v3.0 Smart Desa dan informasi deploy Vercel + GitHub.',
         icon: <RefreshCw size={20} />,
         href: '/admin/settings/update',
-        defaultStatus: 'v2.2.0',
+        defaultStatus: 'v3.0.0',
         tone: 'leaf',
+      },
+      {
+        title: 'Tentang Aplikasi & Android',
+        description: 'Profil pengembang Supriyanto — Abadi Jaya (085655620979) & panduan APK Flutter.',
+        icon: <Info size={20} />,
+        href: '/tentang',
+        defaultStatus: 'Abadi Jaya',
+        tone: 'forest',
       },
     ],
   },

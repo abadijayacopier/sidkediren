@@ -13,29 +13,56 @@ import {
   Search,
   LayoutGrid,
   Table2,
+  MapPin,
 } from 'lucide-react';
 import { createPengguna, updatePengguna, deletePengguna } from '@/app/actions/pengguna';
 import Swal from 'sweetalert2';
 
-export default function UserManagementClient({ initialUsers }: { initialUsers: any[] }) {
+const VILLAGE_ROLES = [
+  'Admin',
+  'Kepala Desa',
+  'Sekretaris Desa',
+  'Kaur Keuangan',
+  'Kaur Umum & TU',
+  'Kaur Perencanaan',
+  'Kasi Pemerintahan',
+  'Kasi Kesejahteraan',
+  'Kasi Pelayanan',
+  'Kepala Dusun',
+  'Ketua RT',
+  'Operator',
+];
+
+const MODUL_OPTIONS = [
+  { id: 'penduduk', label: 'Data Kependudukan' },
+  { id: 'surat', label: 'Layanan Surat' },
+  { id: 'keuangan', label: 'Keuangan Kas Desa/RT/PKK' },
+  { id: 'lapor', label: 'Lapor Warga' },
+  { id: 'chat_ai', label: 'Chat AI & Inbox Admin' },
+  { id: 'transparansi', label: 'Transparansi & APBDes' },
+  { id: 'gis', label: 'Pemetaan GIS' },
+  { id: 'potensi', label: 'UMKM & Potensi' },
+  { id: 'pkk', label: 'Kegiatan PKK' },
+  { id: 'posyandu', label: 'Posyandu & e-KMS' },
+  { id: 'pengaturan', label: 'Pengaturan Sistem' },
+];
+
+export default function UserManagementClient({
+  initialUsers,
+  dusunList = [],
+  rtList = [],
+}: {
+  initialUsers: any[];
+  dusunList?: { id: number; nama: string }[];
+  rtList?: { id: number; rt: string; rw: string; dusun?: { nama: string } }[];
+}) {
   const [users] = useState(initialUsers);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<any>(null);
+  const [selectedRole, setSelectedRole] = useState<string>('Operator');
   const [isPending, startTransition] = useTransition();
   const [searchTerm, setSearchTerm] = useState('');
   const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
-
-  const MODUL_OPTIONS = [
-    { id: 'penduduk', label: 'Data Kependudukan' },
-    { id: 'surat', label: 'Layanan Surat' },
-    { id: 'transparansi', label: 'Transparansi & APBDes' },
-    { id: 'gis', label: 'Pemetaan GIS' },
-    { id: 'potensi', label: 'UMKM & Potensi' },
-    { id: 'pkk', label: 'Kegiatan PKK' },
-    { id: 'posyandu', label: 'Posyandu & e-KMS' },
-    { id: 'pengaturan', label: 'Pengaturan Sistem' },
-  ];
-
   const [selectedModules, setSelectedModules] = useState<string[]>([]);
 
   const filteredUsers = users.filter(
@@ -57,6 +84,7 @@ export default function UserManagementClient({ initialUsers }: { initialUsers: a
 
   const handleOpenModal = (user: any = null) => {
     setEditingUser(user);
+    setSelectedRole(user?.peran || 'Operator');
     if (user && user.aksesModul) {
       setSelectedModules(parseModules(user.aksesModul));
     } else {
@@ -136,6 +164,8 @@ export default function UserManagementClient({ initialUsers }: { initialUsers: a
     });
   };
 
+  const isWilayahRole = selectedRole === 'Kepala Dusun' || selectedRole === 'Ketua RT';
+
   return (
     <div className="space-y-5">
       {/* Toolbar */}
@@ -199,6 +229,12 @@ export default function UserManagementClient({ initialUsers }: { initialUsers: a
                     (id) => MODUL_OPTIONS.find((m) => m.id === id)?.label || id
                   );
 
+            const wilayahBadge = u.wilayahRt
+              ? `RT ${u.wilayahRt.rt}/RW ${u.wilayahRt.rw}`
+              : u.wilayahDusun
+                ? `Dusun ${u.wilayahDusun.nama}`
+                : null;
+
             return (
               <div
                 key={u.id}
@@ -226,18 +262,25 @@ export default function UserManagementClient({ initialUsers }: { initialUsers: a
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between p-3 rounded-2xl bg-[#F6F2EA] border border-[#ECE5D8] text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-bold text-[#1B4332]">
-                      <Shield size={14} className="text-[#C68B2C]" />
+                  <div className="flex items-center justify-between p-3 rounded-2xl bg-[#F6F2EA] border border-[#ECE5D8] text-xs gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-[#1B4332] truncate">
+                      <Shield size={14} className="text-[#C68B2C] shrink-0" />
                       {u.peran}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#6B6156]">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[#6B6156] shrink-0">
                       <Clock size={12} />
                       {u.lastLogin
                         ? new Date(u.lastLogin).toLocaleDateString('id-ID')
                         : 'Belum login'}
                     </span>
                   </div>
+
+                  {wilayahBadge && (
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#FBF3E0] text-[#9A6714] text-[11px] font-bold">
+                      <MapPin size={12} />
+                      Wilayah: {wilayahBadge}
+                    </div>
+                  )}
 
                   <div className="space-y-1.5">
                     <p className="text-[10px] font-bold text-[#8B7F72] uppercase tracking-wider">
@@ -294,6 +337,7 @@ export default function UserManagementClient({ initialUsers }: { initialUsers: a
                   <th className="px-5 py-3.5 text-xs font-bold uppercase">Nama Petugas</th>
                   <th className="px-5 py-3.5 text-xs font-bold uppercase">Username</th>
                   <th className="px-5 py-3.5 text-xs font-bold uppercase">Peran</th>
+                  <th className="px-5 py-3.5 text-xs font-bold uppercase">Wilayah</th>
                   <th className="px-5 py-3.5 text-xs font-bold uppercase">Status</th>
                   <th className="px-5 py-3.5 text-xs font-bold uppercase text-right">Aksi</th>
                 </tr>
@@ -304,6 +348,13 @@ export default function UserManagementClient({ initialUsers }: { initialUsers: a
                     <td className="px-5 py-3.5 font-bold text-[#26201B]">{u.namaPetugas}</td>
                     <td className="px-5 py-3.5 font-mono text-xs text-[#6B6156]">{u.username}</td>
                     <td className="px-5 py-3.5 text-xs font-bold text-[#1B4332]">{u.peran}</td>
+                    <td className="px-5 py-3.5 text-xs text-[#6B6156]">
+                      {u.wilayahRt
+                        ? `RT ${u.wilayahRt.rt}/RW ${u.wilayahRt.rw}`
+                        : u.wilayahDusun
+                          ? `Dusun ${u.wilayahDusun.nama}`
+                          : 'Desa'}
+                    </td>
                     <td className="px-5 py-3.5">
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
@@ -347,10 +398,10 @@ export default function UserManagementClient({ initialUsers }: { initialUsers: a
       {/* Modal Tambah/Edit */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-[#122E22]/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="px-6 py-4 bg-[#1B4332] text-[#FFFDF8] flex items-center justify-between">
+          <div className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="px-6 py-4 bg-[#1B4332] text-[#FFFDF8] flex items-center justify-between shrink-0">
               <h3 className="font-serif text-base font-bold">
-                {editingUser ? 'Edit Akun Petugas' : 'Tambah Petugas Desa Baru'}
+                {editingUser ? 'Edit Akun Perangkat / RT' : 'Tambah Akun Perangkat / RT Baru'}
               </h3>
               <button
                 type="button"
@@ -361,10 +412,10 @@ export default function UserManagementClient({ initialUsers }: { initialUsers: a
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
               <div>
                 <label className="block text-xs font-bold text-[#6B6156] mb-1.5">
-                  Nama Petugas / Lengkap
+                  Nama Lengkap / Jabatan
                 </label>
                 <input
                   type="text"
@@ -372,61 +423,103 @@ export default function UserManagementClient({ initialUsers }: { initialUsers: a
                   defaultValue={editingUser?.namaPetugas}
                   required
                   className="w-full px-3.5 py-2.5 bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl text-xs font-semibold text-[#26201B]"
-                  placeholder="Contoh: Budi Santoso"
+                  placeholder="Contoh: Sutrisno (Ketua RT 02)"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-[#6B6156] mb-1.5">Username</label>
-                <input
-                  type="text"
-                  name="username"
-                  defaultValue={editingUser?.username}
-                  required
-                  disabled={editingUser?.username === 'admin'}
-                  className="w-full px-3.5 py-2.5 bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl text-xs font-semibold text-[#26201B] disabled:opacity-60"
-                  placeholder="Contoh: budi.s"
-                />
-                {editingUser?.username === 'admin' && (
-                  <input type="hidden" name="username" value="admin" />
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#6B6156] mb-1.5">
-                  Password{' '}
-                  {editingUser && (
-                    <span className="font-normal text-[#8B7F72]">(kosongkan jika tetap)</span>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-[#6B6156] mb-1.5">Username</label>
+                  <input
+                    type="text"
+                    name="username"
+                    defaultValue={editingUser?.username}
+                    required
+                    disabled={editingUser?.username === 'admin'}
+                    className="w-full px-3.5 py-2.5 bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl text-xs font-semibold text-[#26201B] disabled:opacity-60"
+                    placeholder="Contoh: rt02.kediren"
+                  />
+                  {editingUser?.username === 'admin' && (
+                    <input type="hidden" name="username" value="admin" />
                   )}
-                </label>
-                <input
-                  type="password"
-                  name="password"
-                  required={!editingUser}
-                  className="w-full px-3.5 py-2.5 bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl text-xs font-semibold text-[#26201B]"
-                  placeholder="Masukkan password"
-                />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#6B6156] mb-1.5">
+                    Password{' '}
+                    {editingUser && <span className="font-normal text-[#8B7F72]">(opsional)</span>}
+                  </label>
+                  <input
+                    type="password"
+                    name="password"
+                    required={!editingUser}
+                    className="w-full px-3.5 py-2.5 bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl text-xs font-semibold text-[#26201B]"
+                    placeholder="Password login"
+                  />
+                </div>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#6B6156] mb-1.5">
-                  Hak Akses / Peran
+                  Hak Akses / Peran Pemerintahan Desa
                 </label>
                 <select
                   name="peran"
-                  defaultValue={editingUser?.peran || 'Operator'}
+                  value={selectedRole}
+                  onChange={(e) => setSelectedRole(e.target.value)}
                   disabled={editingUser?.username === 'admin'}
-                  className="w-full px-3.5 py-2.5 bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl text-xs font-semibold text-[#26201B] disabled:opacity-60"
+                  className="w-full px-3.5 py-2.5 bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl text-xs font-bold text-[#26201B] disabled:opacity-60"
                 >
-                  <option value="Admin">Admin Utama</option>
-                  <option value="Kepala Desa">Kepala Desa</option>
-                  <option value="Kasi Pemerintahan">Kasi Pemerintahan</option>
-                  <option value="Operator">Operator</option>
+                  {VILLAGE_ROLES.map((role) => (
+                    <option key={role} value={role}>
+                      {role}
+                    </option>
+                  ))}
                 </select>
                 {editingUser?.username === 'admin' && (
                   <input type="hidden" name="peran" value="Admin" />
                 )}
               </div>
+
+              {/* Optional Wilayah Assignment for Ketua RT / Kepala Dusun */}
+              {isWilayahRole && (
+                <div className="p-4 rounded-2xl bg-[#FBF3E0]/70 border border-[#C68B2C]/30 grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#9A6714] mb-1">
+                      Cakupan Dusun
+                    </label>
+                    <select
+                      name="dusunAksesId"
+                      defaultValue={editingUser?.dusunAksesId || ''}
+                      className="w-full px-3 py-2 bg-[#FFFDF8] border border-[#E3DAC8] rounded-xl text-xs font-semibold text-[#26201B]"
+                    >
+                      <option value="">-- Semua Dusun --</option>
+                      {dusunList.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          Dusun {d.nama}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#9A6714] mb-1">
+                      Cakupan RT / RW
+                    </label>
+                    <select
+                      name="rtAksesId"
+                      defaultValue={editingUser?.rtAksesId || ''}
+                      className="w-full px-3 py-2 bg-[#FFFDF8] border border-[#E3DAC8] rounded-xl text-xs font-semibold text-[#26201B]"
+                    >
+                      <option value="">-- Semua RT --</option>
+                      {rtList.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          RT {r.rt}/RW {r.rw} {r.dusun ? `(${r.dusun.nama})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-[#6B6156] mb-2">Akses Modul</label>
@@ -434,7 +527,7 @@ export default function UserManagementClient({ initialUsers }: { initialUsers: a
                   {MODUL_OPTIONS.map((modul) => (
                     <label key={modul.id} className="flex items-center gap-2 cursor-pointer">
                       <div
-                        className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
+                        className={`w-4 h-4 rounded flex items-center justify-center border transition-colors shrink-0 ${
                           selectedModules.includes(modul.id)
                             ? 'bg-[#1B4332] border-[#1B4332] text-white'
                             : 'bg-[#FFFDF8] border-[#D6CBB8] text-transparent'
@@ -449,7 +542,9 @@ export default function UserManagementClient({ initialUsers }: { initialUsers: a
                         onChange={() => handleModuleToggle(modul.id)}
                         disabled={editingUser?.username === 'admin'}
                       />
-                      <span className="text-[11px] font-semibold text-[#26201B]">{modul.label}</span>
+                      <span className="text-[11px] font-semibold text-[#26201B]">
+                        {modul.label}
+                      </span>
                     </label>
                   ))}
                 </div>

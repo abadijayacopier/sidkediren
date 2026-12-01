@@ -689,3 +689,86 @@ model ActivityLog {
   @@index([createdAt])
   @@map("activity_log")
 }
+
+// --- FITUR 1: LAPOR PENGADUAN & ASPIRASI WARGA ---
+model LaporanWarga {
+  id             Int      @id @default(autoincrement())
+  kodeTiket      String   @unique @map("kode_tiket") @db.VarChar(30)
+  pelaporNik     String?  @map("pelapor_nik") @db.VarChar(16)
+  pelaporNama    String   @map("pelapor_nama") @db.VarChar(150)
+  pelaporHp      String?  @map("pelapor_hp") @db.VarChar(25)
+  kategori       String   @db.VarChar(60) // Infrastruktur, Pelayanan, Sosial, Keamanan, Kebersihan, Aspirasi
+  judul          String   @db.VarChar(200)
+  isiLaporan     String   @map("isi_laporan") @db.Text
+  lokasi         String?  @db.VarChar(200)
+  dusun          String?  @db.VarChar(80)
+  rt             String?  @db.VarChar(10)
+  fotoBukti      String?  @map("foto_bukti") @db.Text
+  prioritas      String   @default("Normal") @db.VarChar(20) // Rendah, Normal, Mendesak
+  status         String   @default("Menunggu") @db.VarChar(30) // Menunggu, Diproses, Selesai, Ditolak
+  tanggapanAdmin String?  @map("tanggapan_admin") @db.Text
+  ditanganiOleh  String?  @map("ditangani_oleh") @db.VarChar(150)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([kategori])
+  @@map("laporan_warga")
+}
+
+// --- FITUR 4: KEUANGAN RT, DESA, PKK, KARANG TARUNA & BUMDES (STANDAR PERMENDAGRI 20/2018) ---
+model KeuanganKas {
+  id            Int      @id @default(autoincrement())
+  unitKas       String   @map("unit_kas") @db.VarChar(40) // DESA, RT, PKK, POSYANDU, KARANG_TARUNA, BUMDES
+  wilayahLabel  String?  @map("wilayah_label") @db.VarChar(100) // Misal: RT 001 / RW 001 Dusun Krajan
+  kodeRekening  String?  @map("kode_rekening") @db.VarChar(50) // Misal: 4.1.1 / 5.2.1 (Permendagri 20/2018)
+  tahunAnggaran Int      @default(2026) @map("tahun_anggaran")
+  tanggal       DateTime @default(now())
+  jenis         String   @db.VarChar(20) // MASUK, KELUAR
+  kategori      String   @db.VarChar(100) // Dana Desa, ADD, PADes, Iuran Warga, Swadaya, Operasional, Pembangunan
+  uraian        String   @db.Text
+  nominal       Decimal  @db.Decimal(15, 2)
+  sumberDana    String?  @map("sumber_dana") @db.VarChar(80)
+  buktiRef      String?  @map("bukti_ref") @db.VarChar(120)
+  petugas       String?  @db.VarChar(120)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([unitKas])
+  @@index([tahunAnggaran])
+  @@index([tanggal])
+  @@map("keuangan_kas")
+}
+
+// --- FITUR 8: LAYANAN CHAT ADMIN DESA BERBASIS AI ---
+model ChatSession {
+  id            String        @id @default(cuid())
+  sessionCode   String        @unique @map("session_code") @db.VarChar(40)
+  pengirimNama  String        @default("Warga Desa") @map("pengirim_nama") @db.VarChar(150)
+  pengirimNik   String?       @map("pengirim_nik") @db.VarChar(16)
+  pengirimRole  String        @default("Warga") @map("pengirim_role") @db.VarChar(40)
+  channel       String        @default("WEB") @db.VarChar(20) // WEB, ANDROID
+  eskalasiAdmin Boolean       @default(false) @map("eskalasi_admin")
+  status        String        @default("Aktif") @db.VarChar(30) // Aktif, Menunggu Admin, Selesai
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  messages      ChatMessage[]
+
+  @@index([eskalasiAdmin])
+  @@index([updatedAt])
+  @@map("chat_session")
+}
+
+model ChatMessage {
+  id        Int         @id @default(autoincrement())
+  sessionId String      @map("session_id")
+  sender    String      @db.VarChar(20) // USER, AI, ADMIN
+  content   String      @db.Text
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("chat_message")
+}

@@ -4,7 +4,7 @@ import { auth } from '@/auth';
 
 export async function GET(
   request: Request,
-  { params }: { params: { noKk: string } }
+  { params }: { params: Promise<{ noKk: string }> }
 ) {
   // Pengamanan: Hanya pengguna terautentikasi (admin/staff) yang bisa mencari KK
   const session = await auth();

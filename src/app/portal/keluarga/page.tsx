@@ -22,15 +22,15 @@ export default async function KeluargaWargaPage() {
         </Link>
       </div>
 
-      <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden mb-8">
-        <div className="p-6 md:p-8 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-slate-200">
+      <div className="bg-[#FFFDF8] rounded-3xl shadow-sm border border-[#E3DAC8] overflow-hidden mb-8">
+        <div className="p-6 md:p-8 bg-gradient-to-r from-[#E6F0EA] to-[#F6F2EA] border-b border-[#E3DAC8]">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-blue-600 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-blue-200">
+            <div className="w-14 h-14 bg-[#1B4332] text-[#E8B85C] rounded-2xl flex items-center justify-center shadow-sm">
               <Users size={28} />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-slate-800 tracking-tight">Kartu Keluarga</h1>
-              <p className="text-blue-600 font-mono font-bold">{keluarga.noKk}</p>
+              <h1 className="font-serif text-2xl font-bold text-[#26201B] tracking-tight">Kartu Keluarga</h1>
+              <p className="text-[#2D6A4F] font-mono font-bold">{keluarga.noKk}</p>
             </div>
           </div>
         </div>

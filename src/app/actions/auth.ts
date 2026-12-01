@@ -37,7 +37,20 @@ export async function loginAdmin(prevState: any, formData: FormData) {
       await prisma.$disconnect();
     }
 
-    formData.append('redirectTo', '/admin');
+    const { default: prismaClient } = await import('@/lib/prisma');
+    const foundUser = await prismaClient.pengguna
+      .findUnique({ where: { username }, select: { peran: true } })
+      .catch(() => null);
+    const normalizedRole = String(foundUser?.peran || '').toLowerCase();
+    const targetRedirect =
+      normalizedRole === 'ketua rt' ||
+      normalizedRole === 'rt' ||
+      normalizedRole === 'kepala dusun' ||
+      normalizedRole === 'kasun'
+        ? '/rt'
+        : '/admin';
+
+    formData.append('redirectTo', targetRedirect);
     await signIn('admin-login', formData);
     return { error: null };
   } catch (error) {

@@ -16,6 +16,10 @@ import {
   LogOut,
   FileSpreadsheet,
   MapPin,
+  Wallet,
+  Megaphone,
+  Bot,
+  Info,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -84,17 +88,35 @@ export default function BottomNav() {
       matchFn: (p) => p.startsWith('/admin/surat'),
     },
     {
-      href: '/admin/settings/transparansi',
-      icon: <PieChart size={20} />,
-      label: 'APBDes',
-      modulId: 'transparansi',
-      matchFn: (p) => p.startsWith('/admin/settings/transparansi'),
+      href: '/admin/keuangan',
+      icon: <Wallet size={20} />,
+      label: 'Kas',
+      matchFn: (p) => p.startsWith('/admin/keuangan'),
     },
   ];
 
   const visiblePrimary = primaryItems.filter((item) => !item.modulId || hasAccess(item.modulId));
 
   const secondaryItems: NavItem[] = [
+    {
+      href: '/admin/lapor',
+      icon: <Megaphone size={19} />,
+      label: 'Lapor Warga',
+      matchFn: (p) => p.startsWith('/admin/lapor'),
+    },
+    {
+      href: '/admin/chat-ai',
+      icon: <Bot size={19} />,
+      label: 'Chat AI & Inbox Admin',
+      matchFn: (p) => p.startsWith('/admin/chat-ai'),
+    },
+    {
+      href: '/admin/settings/transparansi',
+      icon: <PieChart size={19} />,
+      label: 'Transparansi APBDes',
+      modulId: 'transparansi',
+      matchFn: (p) => p.startsWith('/admin/settings/transparansi'),
+    },
     {
       href: '/admin/penduduk/mutasi',
       icon: <RefreshCcw size={19} />,
@@ -157,6 +179,12 @@ export default function BottomNav() {
       label: 'Pusat Pengaturan',
       modulId: 'pengaturan',
       matchFn: (p) => p === '/admin/settings',
+    },
+    {
+      href: '/tentang',
+      icon: <Info size={19} />,
+      label: 'Tentang Aplikasi',
+      matchFn: (p) => p === '/tentang',
     },
   ];
 

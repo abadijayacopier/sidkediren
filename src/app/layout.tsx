@@ -4,6 +4,7 @@ import "./globals.css";
 
 import { AuthProvider } from "@/components/providers/session-provider";
 import PWARegister from "@/components/providers/PWARegister";
+import SmartDesaChatWidget from "@/components/chat/SmartDesaChatWidget";
 import { auth } from "@/auth";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -41,6 +42,7 @@ export default async function RootLayout({
         <AuthProvider session={session}>
           <PWARegister />
           {children}
+          <SmartDesaChatWidget />
         </AuthProvider>
       </body>
     </html>

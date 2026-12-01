@@ -6,11 +6,12 @@ import { LogOut } from 'lucide-react';
 
 export default function WargaLogoutButton() {
   return (
-    <button 
-      onClick={() => signOut({ callbackUrl: '/portal/login' })}
-      className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-red-600 transition-colors"
+    <button
+      type="button"
+      onClick={() => signOut({ callbackUrl: '/login?tab=warga' })}
+      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold text-[#B8502A] bg-[#FAEDE7] hover:bg-[#B8502A] hover:text-white transition-colors cursor-pointer"
     >
-      <LogOut size={16} />
+      <LogOut size={15} />
       <span>Keluar</span>
     </button>
   );

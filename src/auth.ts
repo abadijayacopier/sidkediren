@@ -35,6 +35,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         if (!isPasswordCorrect) return null;
 
+        await prisma.pengguna
+          .update({ where: { id: user.id }, data: { lastLogin: new Date() } })
+          .catch(() => {});
+
         return {
           id: user.id.toString(),
           name: user.namaPetugas,
@@ -42,6 +46,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           role: user.peran,
           loginType: "admin",
           aksesModul: (user as any).aksesModul || '[]',
+          dusunAksesId: user.dusunAksesId ?? null,
+          rtAksesId: user.rtAksesId ?? null,
         } as any;
       },
     }),

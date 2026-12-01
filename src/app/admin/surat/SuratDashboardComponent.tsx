@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { getRiwayatSurat, getMasterSurat } from '@/app/actions/surat';
+import SeedMasterSuratButton from '@/components/surat/SeedMasterSuratButton';
 
 export default async function SuratDashboardComponent() {
   const riwayat = await getRiwayatSurat();
@@ -28,13 +29,16 @@ export default async function SuratDashboardComponent() {
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#26201B] tracking-tight">Persuratan Desa</h1>
           <p className="text-[#6B6156] text-sm mt-1">Manajemen administrasi dan pengarsipan surat resmi Desa Kediren.</p>
         </div>
-        <Link 
-          href="/admin/surat/buat"
-          className="flex items-center justify-center gap-2 px-5 py-3 bg-[#1B4332] text-[#FFFDF8] rounded-xl font-bold text-sm hover:bg-[#2D6A4F] transition-all shadow-sm"
-        >
-          <Plus size={18} />
-          <span>Buat Surat Baru</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <SeedMasterSuratButton compact />
+          <Link 
+            href="/admin/surat/buat"
+            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-[#1B4332] text-[#FFFDF8] rounded-xl font-bold text-xs sm:text-sm hover:bg-[#2D6A4F] transition-all shadow-sm"
+          >
+            <Plus size={18} />
+            <span>Buat Surat Baru</span>
+          </Link>
+        </div>
       </div>
 
       {/* Stats Grid */}

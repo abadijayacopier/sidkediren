@@ -18,6 +18,11 @@ import {
   FileSpreadsheet,
   Newspaper,
   MapPin,
+  Wallet,
+  Megaphone,
+  Bot,
+  Info,
+  Home,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -149,13 +154,21 @@ export default function Sidebar({
               isCollapsed={isCollapsed}
               onClick={() => setIsMobileOpen(false)}
             />
+            <SidebarLink
+              href="/rt"
+              icon={<Home size={19} />}
+              label="Workspace RT / Kasun"
+              active={pathname.startsWith('/rt')}
+              isCollapsed={isCollapsed}
+              onClick={() => setIsMobileOpen(false)}
+            />
           </div>
         )}
 
         {/* Layanan Desa */}
-        {(hasAccess('surat') || hasAccess('transparansi') || hasAccess('gis')) && (
+        {(hasAccess('surat') || hasAccess('transparansi') || hasAccess('gis') || hasAccess('keuangan') || hasAccess('lapor') || hasAccess('chat_ai')) && (
           <div className="pt-4 space-y-1">
-            <SectionLabel label="Layanan & Wilayah" isCollapsed={isCollapsed} />
+            <SectionLabel label="Layanan & Keuangan" isCollapsed={isCollapsed} />
             {hasAccess('surat') && (
               <SidebarCollapse
                 icon={<FileText size={19} />}
@@ -169,10 +182,19 @@ export default function Sidebar({
                   { href: '/admin/surat/buat', label: 'Buat Surat' },
                   { href: '/admin/surat/riwayat', label: 'Arsip Surat Keluar' },
                   { href: '/admin/surat/masuk', label: 'Surat Masuk' },
-                  { href: '/admin/surat/master', label: 'Master Template' },
+                  { href: '/admin/surat/master', label: 'Master Template (14)' },
                 ]}
               />
             )}
+
+            <SidebarLink
+              href="/admin/keuangan"
+              icon={<Wallet size={19} />}
+              label="Keuangan Kas (BKU)"
+              active={pathname.startsWith('/admin/keuangan')}
+              isCollapsed={isCollapsed}
+              onClick={() => setIsMobileOpen(false)}
+            />
 
             {hasAccess('transparansi') && (
               <SidebarLink
@@ -184,6 +206,24 @@ export default function Sidebar({
                 onClick={() => setIsMobileOpen(false)}
               />
             )}
+
+            <SidebarLink
+              href="/admin/lapor"
+              icon={<Megaphone size={19} />}
+              label="Lapor Warga"
+              active={pathname.startsWith('/admin/lapor')}
+              isCollapsed={isCollapsed}
+              onClick={() => setIsMobileOpen(false)}
+            />
+
+            <SidebarLink
+              href="/admin/chat-ai"
+              icon={<Bot size={19} />}
+              label="Chat AI & Inbox"
+              active={pathname.startsWith('/admin/chat-ai')}
+              isCollapsed={isCollapsed}
+              onClick={() => setIsMobileOpen(false)}
+            />
 
             {hasAccess('gis') && (
               <SidebarLink
@@ -267,6 +307,15 @@ export default function Sidebar({
             />
           </>
         )}
+
+        <SidebarLink
+          href="/tentang"
+          icon={<Info size={19} />}
+          label="Tentang Aplikasi"
+          active={pathname === '/tentang'}
+          isCollapsed={isCollapsed}
+          onClick={() => setIsMobileOpen(false)}
+        />
 
         <button
           onClick={() => signOut({ callbackUrl: '/login' })}

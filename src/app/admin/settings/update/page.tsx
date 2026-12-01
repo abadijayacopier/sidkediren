@@ -15,9 +15,23 @@ import { getSystemHealth } from '@/app/actions/system-settings';
 
 const CHANGELOG = [
   {
-    version: 'v2.2.0',
-    date: 'Pembaruan Terbaru',
+    version: 'v3.0.0',
+    date: 'Rilis Smart Desa Terpadu',
     current: true,
+    changes: [
+      'Fitur Lapor Warga bertiket (LPR-YYYY-XXXX) dengan lacak status publik & dashboard admin',
+      'Layanan Surat Lengkap: 14 template surat standar nasional Kemendagri siap sinkron 1-klik',
+      'Integrasi Multi-Role Login terpadu (Warga → /portal, Ketua RT/Kasun → /rt, Kaur/Kasi/Admin → /admin)',
+      'Keuangan Kas Desa (BKU), Kas RT, TP PKK, Posyandu, Karang Taruna & BUMDes (Permendagri 20/2018) + Ekspor Excel & PDF',
+      'Portal Berita Smart Desa, Halaman Tentang Aplikasi (Developer Supriyanto — Abadi Jaya 085655620979)',
+      'Asisten Chat AI Desa Hybrid (Gemini API + Smart Desa Knowledge Engine) & Inbox Eskalasi Admin',
+      'Aplikasi Android Flutter Smart Desa (/mobile_flutter) + Auto-Build APK via GitHub Actions',
+    ],
+  },
+  {
+    version: 'v2.2.0',
+    date: 'Rilis Cloud Neon',
+    current: false,
     changes: [
       'Migrasi penuh database dari MySQL ke Neon PostgreSQL (Serverless Cloud)',
       'Fitur baru Google Sheets Auto-Create & Sync (6 modul laporan desa otomatis)',
@@ -92,7 +106,7 @@ export default function UpdatePage() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Package size={18} className="text-[#E8B85C]" />
-            <span className="font-serif font-bold text-lg">SID Desa Kediren v2.2.0</span>
+            <span className="font-serif font-bold text-lg">SID Desa Kediren v3.0.0 — Smart Desa</span>
           </div>
           <p className="text-xs text-[#D8E8DF]/85 flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1">

@@ -7,7 +7,11 @@ import { revalidatePath } from 'next/cache';
 export async function getPengguna() {
   try {
     return await prisma.pengguna.findMany({
-      orderBy: { createdAt: 'desc' }
+      include: {
+        wilayahDusun: { select: { id: true, nama: true } },
+        wilayahRt: { select: { id: true, rt: true, rw: true, dusunId: true } },
+      },
+      orderBy: { createdAt: 'desc' },
     });
   } catch (error) {
     console.error('Error fetching pengguna:', error);
@@ -17,14 +21,18 @@ export async function getPengguna() {
 
 export async function createPengguna(formData: FormData) {
   try {
-    const username = formData.get('username') as string;
+    const username = (formData.get('username') as string)?.trim();
     const password = formData.get('password') as string;
     const peran = formData.get('peran') as string;
-    const namaPetugas = formData.get('namaPetugas') as string;
+    const namaPetugas = (formData.get('namaPetugas') as string)?.trim();
     const isActive = formData.get('isActive') === 'true';
     const aksesModul = formData.get('aksesModul') as string;
+    const dusunRaw = formData.get('dusunAksesId') as string;
+    const rtRaw = formData.get('rtAksesId') as string;
 
-    // Validate
+    const dusunAksesId = dusunRaw && Number(dusunRaw) > 0 ? Number(dusunRaw) : null;
+    const rtAksesId = rtRaw && Number(rtRaw) > 0 ? Number(rtRaw) : null;
+
     if (!username || !password || !peran || !namaPetugas) {
       return { error: 'Semua kolom wajib diisi.' };
     }
@@ -43,8 +51,10 @@ export async function createPengguna(formData: FormData) {
         peran,
         namaPetugas,
         isActive,
-        aksesModul
-      } as any
+        aksesModul,
+        dusunAksesId,
+        rtAksesId,
+      },
     });
 
     revalidatePath('/admin/settings/users');
@@ -58,23 +68,27 @@ export async function createPengguna(formData: FormData) {
 export async function updatePengguna(formData: FormData) {
   try {
     const id = Number(formData.get('id'));
-    const username = formData.get('username') as string;
-    const password = formData.get('password') as string; // Optional for update
+    const username = (formData.get('username') as string)?.trim();
+    const password = formData.get('password') as string;
     const peran = formData.get('peran') as string;
-    const namaPetugas = formData.get('namaPetugas') as string;
+    const namaPetugas = (formData.get('namaPetugas') as string)?.trim();
     const isActive = formData.get('isActive') === 'true';
     const aksesModul = formData.get('aksesModul') as string;
+    const dusunRaw = formData.get('dusunAksesId') as string;
+    const rtRaw = formData.get('rtAksesId') as string;
+
+    const dusunAksesId = dusunRaw && Number(dusunRaw) > 0 ? Number(dusunRaw) : null;
+    const rtAksesId = rtRaw && Number(rtRaw) > 0 ? Number(rtRaw) : null;
 
     if (!id || !username || !peran || !namaPetugas) {
       return { error: 'Data tidak lengkap.' };
     }
 
-    // Check if updating username to one that already exists
     const existingUser = await prisma.pengguna.findFirst({
       where: {
         username,
-        id: { not: id }
-      }
+        id: { not: id },
+      },
     });
 
     if (existingUser) {
@@ -86,25 +100,26 @@ export async function updatePengguna(formData: FormData) {
       peran,
       namaPetugas,
       isActive,
-      aksesModul
+      aksesModul,
+      dusunAksesId,
+      rtAksesId,
     };
 
     if (password) {
       updateData.passwordHash = await bcrypt.hash(password, 10);
     }
 
-    // Protect main admin
     const currentUser = await prisma.pengguna.findUnique({ where: { id } });
     if (currentUser?.username === 'admin' && !isActive) {
-       return { error: 'Akun admin utama tidak boleh dinonaktifkan.' };
+      return { error: 'Akun admin utama tidak boleh dinonaktifkan.' };
     }
     if (currentUser?.username === 'admin' && peran !== 'Admin') {
-       return { error: 'Peran akun admin utama tidak boleh diubah.' };
+      return { error: 'Peran akun admin utama tidak boleh diubah.' };
     }
 
     await prisma.pengguna.update({
       where: { id },
-      data: updateData as any
+      data: updateData,
     });
 
     revalidatePath('/admin/settings/users');
@@ -118,7 +133,7 @@ export async function updatePengguna(formData: FormData) {
 export async function deletePengguna(id: number) {
   try {
     const user = await prisma.pengguna.findUnique({ where: { id } });
-    
+
     if (!user) {
       return { error: 'User tidak ditemukan.' };
     }
@@ -128,7 +143,7 @@ export async function deletePengguna(id: number) {
     }
 
     await prisma.pengguna.delete({
-      where: { id }
+      where: { id },
     });
 
     revalidatePath('/admin/settings/users');

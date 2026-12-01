@@ -4,7 +4,7 @@ import { auth } from '@/auth';
 
 export async function GET(
   request: Request,
-  { params }: { params: { nik: string } }
+  { params }: { params: Promise<{ nik: string }> }
 ) {
   // Pengamanan: Hanya pengguna terautentikasi (admin/staff) yang bisa mencari NIK
   const session = await auth();

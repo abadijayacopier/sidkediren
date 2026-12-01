@@ -20,9 +20,11 @@ export default function Navbar({ profil }: { profil: any }) {
     { name: 'Beranda', href: '/' },
     { name: 'Profil', href: '/profil' },
     { name: 'Layanan', href: '/layanan' },
+    { name: 'Lapor', href: '/lapor' },
     { name: 'Berita', href: '/berita' },
     { name: 'Potensi', href: '/potensi' },
     { name: 'Transparansi', href: '/transparansi' },
+    { name: 'Tentang', href: '/tentang' },
   ];
 
   return (
@@ -37,32 +39,32 @@ export default function Navbar({ profil }: { profil: any }) {
           {profil?.logoDesa ? (
             <img src={profil.logoDesa} alt="Logo Desa" className="w-9 h-9 sm:w-10 sm:h-10 object-contain" />
           ) : (
-            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#1a6b3c] flex items-center justify-center rounded-full">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 bg-[#1B4332] flex items-center justify-center rounded-full">
               <Globe className="text-white w-5 h-5" />
             </div>
           )}
           <div className="flex flex-col leading-tight">
-            <span className="font-bold text-[#333] text-sm sm:text-base">
+            <span className="font-bold text-[#26201B] text-sm sm:text-base">
               Desa {profil?.namaDesa || 'Kediren'}
             </span>
-            <span className="text-[10px] sm:text-[11px] text-gray-400 leading-none">
+            <span className="text-[10px] sm:text-[11px] text-[#6B6156] leading-none">
               Kecamatan {profil?.kecamatan || 'Lembeyan'} Kabupaten {profil?.kabupaten || 'Magetan'}
             </span>
           </div>
         </Link>
         
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden lg:flex items-center gap-0.5">
           {navLinks.map((link) => {
             const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
             return (
               <Link 
                 key={link.name} 
                 href={link.href} 
-                className={`px-3 py-2 text-[13px] font-medium transition-colors ${
+                className={`px-2.5 py-2 text-[13px] font-medium transition-colors ${
                   isActive 
-                    ? 'text-[#1a6b3c] font-semibold' 
-                    : 'text-gray-600 hover:text-[#1a6b3c]'
+                    ? 'text-[#1B4332] font-bold' 
+                    : 'text-gray-600 hover:text-[#1B4332]'
                 }`}
               >
                 {link.name}
@@ -70,10 +72,10 @@ export default function Navbar({ profil }: { profil: any }) {
             );
           })}
           <Link 
-            href="/admin" 
-            className="ml-2 px-4 py-1.5 bg-[#1a6b3c] text-white rounded text-[12px] font-semibold hover:bg-[#145a30] transition-colors flex items-center gap-1.5"
+            href="/login" 
+            className="ml-2 px-4 py-1.5 bg-[#1B4332] text-white rounded-lg text-[12px] font-bold hover:bg-[#2D6A4F] transition-colors flex items-center gap-1.5"
           >
-            <LogIn size={13} /> Login
+            <LogIn size={13} /> Masuk
           </Link>
         </nav>
 
@@ -99,7 +101,7 @@ export default function Navbar({ profil }: { profil: any }) {
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={`px-6 py-3 text-sm border-l-3 transition-colors ${
                     isActive 
-                      ? 'text-[#1a6b3c] font-semibold bg-green-50 border-l-[3px] border-[#1a6b3c]' 
+                      ? 'text-[#1B4332] font-bold bg-[#E6F0EA] border-l-[3px] border-[#1B4332]' 
                       : 'text-gray-600 hover:bg-gray-50 border-l-[3px] border-transparent'
                   }`}
                 >
@@ -108,11 +110,11 @@ export default function Navbar({ profil }: { profil: any }) {
               );
             })}
             <Link 
-              href="/admin" 
+              href="/login" 
               onClick={() => setIsMobileMenuOpen(false)}
-              className="mx-4 mt-2 mb-3 py-2.5 bg-[#1a6b3c] text-white rounded text-sm font-semibold text-center hover:bg-[#145a30] transition-colors flex items-center justify-center gap-1.5"
+              className="mx-4 mt-2 mb-3 py-2.5 bg-[#1B4332] text-white rounded-lg text-sm font-bold text-center hover:bg-[#2D6A4F] transition-colors flex items-center justify-center gap-1.5"
             >
-              <LogIn size={14} /> Login Admin
+              <LogIn size={14} /> Masuk (Warga / RT / Perangkat)
             </Link>
           </div>
         </div>

@@ -21,7 +21,10 @@ function getPageTitle(pathname: string): { title: string; subtitle: string } {
   if (pathname.startsWith('/admin/penduduk/mutasi')) return { title: 'Riwayat Mutasi Warga', subtitle: 'Pencatatan Lahir, Mati, Pindah & Datang' };
   if (pathname.startsWith('/admin/penduduk')) return { title: 'Data Kependudukan', subtitle: 'Buku Induk Warga & Kartu Keluarga' };
   if (pathname.startsWith('/admin/wilayah')) return { title: 'Wilayah Administrasi', subtitle: 'Pembagian Dusun, RW, dan RT' };
-  if (pathname.startsWith('/admin/surat')) return { title: 'Layanan Persuratan', subtitle: 'Arsip, Antrean & Template Surat Resmi' };
+  if (pathname.startsWith('/admin/surat')) return { title: 'Layanan Persuratan', subtitle: 'Arsip, Antrean & 14 Template Surat Nasional' };
+  if (pathname.startsWith('/admin/keuangan')) return { title: 'Keuangan Kas Desa & Unit', subtitle: 'Buku Kas Umum Desa, RT, PKK, Posyandu & BUMDes' };
+  if (pathname.startsWith('/admin/lapor')) return { title: 'Lapor Warga Terpadu', subtitle: 'Pengaduan, Aspirasi & Tindak Lanjut Tiket' };
+  if (pathname.startsWith('/admin/chat-ai')) return { title: 'Asisten AI & Inbox Admin', subtitle: 'Layanan Chat AI Hybrid & Eskalasi Perangkat Desa' };
   if (pathname.startsWith('/admin/gis')) return { title: 'Pemetaan Wilayah (GIS)', subtitle: 'Peta Interaktif & Bidang Tanah Desa' };
   if (pathname.startsWith('/admin/posyandu')) return { title: 'e-KMS & Posyandu', subtitle: 'Pemantauan Tumbuh Kembang Balita' };
   if (pathname.startsWith('/admin/pkk')) return { title: 'TP PKK & Dasawisma', subtitle: 'Administrasi Pokja I–IV & Kelompok Dasawisma' };

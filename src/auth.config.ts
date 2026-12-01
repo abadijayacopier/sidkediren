@@ -11,6 +11,8 @@ export const authConfig = {
         token.nik = user.nik || null;
         token.noKk = user.noKk || null;
         token.aksesModul = user.aksesModul || null;
+        token.dusunAksesId = user.dusunAksesId ?? null;
+        token.rtAksesId = user.rtAksesId ?? null;
       }
       return token;
     },
@@ -21,6 +23,8 @@ export const authConfig = {
         session.user.nik = token.nik;
         session.user.noKk = token.noKk;
         session.user.aksesModul = token.aksesModul;
+        session.user.dusunAksesId = token.dusunAksesId ?? null;
+        session.user.rtAksesId = token.rtAksesId ?? null;
       }
       return session;
     },

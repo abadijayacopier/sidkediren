@@ -1,0 +1,74 @@
+name: Build Smart Desa Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'mobile_flutter/**'
+      - '.github/workflows/build-flutter-apk.yml'
+
+jobs:
+  build-android-apk:
+    name: Build Release APK (Flutter)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Scaffold Android platform files while preserving Smart Desa source
+        working-directory: mobile_flutter
+        run: |
+          mkdir -p /tmp/smart_desa_src
+          cp -r lib /tmp/smart_desa_src/lib
+          cp pubspec.yaml /tmp/smart_desa_src/pubspec.yaml
+          flutter create --platforms=android --org id.desa.kediren --project-name smart_desa_kediren .
+          rm -rf lib
+          cp -r /tmp/smart_desa_src/lib ./lib
+          cp /tmp/smart_desa_src/pubspec.yaml ./pubspec.yaml
+          rm -rf test
+
+      - name: Configure AndroidManifest (INTERNET permission, Queries & App Label)
+        working-directory: mobile_flutter
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
+            sed -i 's|<application|    <uses-permission android:name="android.permission.INTERNET"/>\n    <application|' "$MANIFEST"
+          fi
+          if ! grep -q 'android:scheme="https"' "$MANIFEST"; then
+            sed -i 's|</manifest>|    <queries>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="https" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.DIAL" />\n            <data android:scheme="tel" />\n        </intent>\n    </queries>\n</manifest>|' "$MANIFEST"
+          fi
+          sed -i 's|android:label="[^"]*"|android:label="Smart Desa Kediren"|g' "$MANIFEST"
+
+      - name: Install dependencies & analyze Dart code
+        working-directory: mobile_flutter
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+
+      - name: Build Release APK
+        working-directory: mobile_flutter
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/SID-Kediren-SmartDesa-v3.apk
+
+      - name: Upload Smart Desa Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SID-Kediren-SmartDesa-v3-APK
+          path: mobile_flutter/build/app/outputs/flutter-apk/SID-Kediren-SmartDesa-v3.apk
+          retention-days: 90
