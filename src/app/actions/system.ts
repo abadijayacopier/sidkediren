@@ -7,6 +7,11 @@ import path from 'path';
 let isSyncing = false;
 
 export async function syncDatabaseStructure() {
+  if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+    console.warn('[syncDatabaseStructure] Skipped in production/serverless environment.');
+    return { success: false, message: 'Schema sync is disabled in production/serverless runtime.' };
+  }
+
   if (isSyncing) {
     console.log('Sync already in progress, waiting...');
     await new Promise(resolve => setTimeout(resolve, 2000));

@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -186,8 +186,8 @@ model MasterSurat {
   namaSurat       String           @map("nama_surat") @db.VarChar(200)
   klasifikasiId   Int              @map("klasifikasi_id")
   formatNomor     String           @map("format_nomor") @db.VarChar(200)
-  formSchema      String           @map("form_schema") @db.LongText
-  templateContent String?          @map("template_content") @db.LongText
+  formSchema      String           @map("form_schema") @db.Text
+  templateContent String?          @map("template_content") @db.Text
   isActive        Boolean          @default(true) @map("is_active")
   createdAt       DateTime         @default(now()) @map("created_at")
 
@@ -206,7 +206,7 @@ model RiwayatSurat {
   tanggalSurat  DateTime    @default(now()) @map("tanggal_surat")
   statusSurat   String      @default("Pending") @map("status_surat") @db.VarChar(30)
   keterangan    String?     @db.Text
-  metaData      String      @map("meta_data") @db.LongText
+  metaData      String      @map("meta_data") @db.Text
   qrCodeData    String?     @map("qr_code_data") @db.Text
   createdAt     DateTime    @default(now()) @map("created_at")
 
@@ -229,7 +229,7 @@ model ProfilDesa {
   telepon        String? @db.VarChar(20)
   email          String? @db.VarChar(100)
   website        String? @db.VarChar(100)
-  sejarah        String? @db.LongText
+  sejarah        String? @db.Text
   visi           String? @db.Text
   misi           String? @db.Text
   instagram      String? @db.VarChar(100)
@@ -242,13 +242,13 @@ model ProfilDesa {
   heroTitle      String? @map("hero_title") @db.VarChar(200)
   heroSubtitle   String? @map("hero_subtitle") @db.Text
   welcomeTitle   String? @map("welcome_title") @db.VarChar(200)
-  welcomeMessage String? @map("welcome_message") @db.LongText
+  welcomeMessage String? @map("welcome_message") @db.Text
   heroImage      String? @map("hero_image") @db.Text
   welcomeImage   String? @map("welcome_image") @db.Text
 
   // User Requested Features
   runningText    String? @map("running_text") @db.Text
-  sliderImages   String? @map("slider_images") @db.LongText
+  sliderImages   String? @map("slider_images") @db.Text
 
   @@map("profil_desa")
 }
@@ -326,8 +326,8 @@ model ProgramKerja {
   sumberDana  String?  @map("sumber_dana") @db.VarChar(100)
   status      String   @default("Rencana") @db.VarChar(50) // Rencana, Berjalan, Selesai
   fotoProgres String?  @map("foto_progres") @db.Text
-  latitude    Float?   @db.Double
-  longitude   Float?   @db.Double
+  latitude    Float?   @db.DoublePrecision
+  longitude   Float?   @db.DoublePrecision
   gambar      String?  @db.Text
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
@@ -341,7 +341,7 @@ model Berita {
   judul       String   @db.VarChar(200)
   slug        String   @unique @db.VarChar(191)
   ringkasan   String?  @db.Text
-  konten      String   @db.LongText
+  konten      String   @db.Text
   gambar      String?  @db.Text
   penulis     String?  @db.VarChar(100)
   tanggal     DateTime @default(now())
@@ -574,7 +574,7 @@ model PermohonanSurat {
   status          String       @default("Pending") @map("status_surat") @db.VarChar(30) // Pending, Disetujui, Ditolak
   keteranganBatal String?      @map("keterangan_batal") @db.Text
   keperluan       String       @db.Text
-  metaData        String       @map("meta_data") @db.LongText // Data dinamis formulir (JSON)
+  metaData        String       @map("meta_data") @db.Text // Data dinamis formulir (JSON)
   
   penduduk        Penduduk     @relation(fields: [nikPemohon], references: [nik])
   masterSurat     MasterSurat  @relation(fields: [masterSuratId], references: [id])

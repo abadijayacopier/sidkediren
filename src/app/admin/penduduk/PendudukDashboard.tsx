@@ -31,11 +31,11 @@ export default async function PendudukDashboard({
   // Build Filter
   const whereFilter: any = {
     AND: [
-      { OR: [{ namaLengkap: { contains: query } }, { nik: { contains: query } }] },
-      kkQuery ? { noKk: { contains: kkQuery } } : {},
-      dusunFilter ? { keluarga: { dusun: { contains: dusunFilter } } } : {},
-      rtFilter ? { keluarga: { rt: { contains: rtFilter } } } : {},
-      rwFilter ? { keluarga: { rw: { contains: rwFilter } } } : {},
+      { OR: [{ namaLengkap: { contains: query, mode: 'insensitive' } }, { nik: { contains: query, mode: 'insensitive' } }] },
+      kkQuery ? { noKk: { contains: kkQuery, mode: 'insensitive' } } : {},
+      dusunFilter ? { keluarga: { dusun: { contains: dusunFilter, mode: 'insensitive' } } } : {},
+      rtFilter ? { keluarga: { rt: { contains: rtFilter, mode: 'insensitive' } } } : {},
+      rwFilter ? { keluarga: { rw: { contains: rwFilter, mode: 'insensitive' } } } : {},
       statusFilter ? { statusRekam: statusFilter } : {},
       onlyKK ? { statusDalamKeluarga: 'KEPALA KELUARGA' } : {},
       // Secara default hanya tampilkan yang HIDUP

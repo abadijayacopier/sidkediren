@@ -166,8 +166,8 @@ export async function searchWargaAktif(query: string) {
         isHidup: true,
         statusDasar: 'Hidup',
         OR: [
-          { namaLengkap: { contains: query } },
-          { nik: { contains: query } },
+          { namaLengkap: { contains: query, mode: 'insensitive' } },
+          { nik: { contains: query, mode: 'insensitive' } },
         ],
       },
       include: {

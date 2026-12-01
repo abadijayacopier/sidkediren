@@ -4,21 +4,11 @@ import prisma from '@/lib/prisma';
 
 export async function getDatabaseSize() {
   try {
-    let dbName = 'desa_kediren';
-    const dbUrl = process.env.DATABASE_URL || '';
-    if (dbUrl.includes('/')) {
-      const parts = dbUrl.split('/');
-      const lastPart = parts[parts.length - 1];
-      dbName = lastPart.split('?')[0]; // Handle ?connection_limit= etc
-    }
+    const sizeQuery = await prisma.$queryRaw<Array<{ size_mb: string | number | null }>>`
+      SELECT ROUND(pg_database_size(current_database())::numeric / 1024 / 1024, 2) AS size_mb
+    `;
 
-    const sizeQuery: any = await prisma.$queryRawUnsafe(`
-      SELECT ROUND(SUM(data_length + index_length) / 1024 / 1024, 2) AS size_mb 
-      FROM information_schema.tables 
-      WHERE table_schema = '${dbName}'
-    `);
-
-    if (sizeQuery && sizeQuery.length > 0 && sizeQuery[0].size_mb) {
+    if (sizeQuery && sizeQuery.length > 0 && sizeQuery[0].size_mb !== null) {
       return `${sizeQuery[0].size_mb} MB`;
     }
     return '~ MB';

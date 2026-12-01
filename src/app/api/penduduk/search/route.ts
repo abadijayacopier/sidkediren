@@ -21,8 +21,8 @@ export async function GET(request: Request) {
     const penduduk = await prisma.penduduk.findMany({
       where: {
         OR: [
-          { nik: { contains: q } },
-          { namaLengkap: { contains: q } }
+          { nik: { contains: q, mode: 'insensitive' } },
+          { namaLengkap: { contains: q, mode: 'insensitive' } }
         ]
       },
       select: {

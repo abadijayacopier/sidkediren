@@ -1,66 +1,155 @@
 import { NextResponse } from 'next/server';
-import mysqldump from 'mysqldump';
-import fs from 'fs';
-import path from 'path';
-import os from 'os';
+import prisma from '@/lib/prisma';
+import { auth } from '@/auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const tempFilePath = path.join(os.tmpdir(), `temp_backup_${Date.now()}.sql`);
-
-    // Extract connection info from env
-    // Assuming format: mysql://root:admin@localhost:3306/desa_kediren
-    const dbUrl = process.env.DATABASE_URL || '';
-    
-    // Fallback default info just in case
-    let host = 'localhost';
-    let user = 'root';
-    let password = '';
-    let database = 'desa_kediren';
-    let port = 3306;
-
-    if (dbUrl.startsWith('mysql://')) {
-      const parts = dbUrl.replace('mysql://', '').split('@');
-      if (parts.length === 2) {
-        const credentials = parts[0].split(':');
-        user = credentials[0];
-        password = credentials[1] || '';
-        
-        const hostDb = parts[1].split('/');
-        database = hostDb[1] || 'desa_kediren';
-        
-        const hostPort = hostDb[0].split(':');
-        host = hostPort[0];
-        port = hostPort[1] ? parseInt(hostPort[1]) : 3306;
-      }
+    const session = await auth();
+    if (!session || !session.user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    await mysqldump({
-      connection: { host, user, password, database, port },
-      dumpToFile: tempFilePath,
-    });
+    const [
+      wilayahDusun,
+      wilayahRt,
+      keluarga,
+      penduduk,
+      mutasi,
+      klasifikasiSurat,
+      masterSurat,
+      riwayatSurat,
+      suratMasuk,
+      permohonanSurat,
+      profilDesa,
+      jabatan,
+      perangkatDesa,
+      apbdesKategori,
+      apbdesItem,
+      programKerja,
+      berita,
+      potensi,
+      posyandu,
+      kaderPkk,
+      jadwalPosyandu,
+      balitaKms,
+      kmsPengukuran,
+      kegiatanPkk,
+      bukuProgramKerja,
+      bukuPelaksanaan,
+      bukuKegiatan,
+      bukuNotulen,
+    ] = await Promise.all([
+      prisma.wilayahDusun.findMany(),
+      prisma.wilayahRt.findMany(),
+      prisma.keluarga.findMany(),
+      prisma.penduduk.findMany({
+        select: {
+          nik: true,
+          noKk: true,
+          namaLengkap: true,
+          tempatLahir: true,
+          tanggalLahir: true,
+          jenisKelamin: true,
+          golonganDarah: true,
+          agama: true,
+          statusPerkawinan: true,
+          pekerjaan: true,
+          pendidikanTerakhir: true,
+          kewarganegaraan: true,
+          statusDalamKeluarga: true,
+          namaAyah: true,
+          namaIbu: true,
+          statusDasar: true,
+          statusRekam: true,
+          noPaspor: true,
+          noKitas: true,
+          isHidup: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      }),
+      prisma.mutasi.findMany(),
+      prisma.klasifikasiSurat.findMany(),
+      prisma.masterSurat.findMany(),
+      prisma.riwayatSurat.findMany(),
+      prisma.suratMasuk.findMany(),
+      prisma.permohonanSurat.findMany(),
+      prisma.profilDesa.findMany(),
+      prisma.jabatan.findMany(),
+      prisma.perangkatDesa.findMany(),
+      prisma.apbdesKategori.findMany(),
+      prisma.apbdesItem.findMany(),
+      prisma.programKerja.findMany(),
+      prisma.berita.findMany(),
+      prisma.potensi.findMany(),
+      prisma.posyandu.findMany(),
+      prisma.kaderPkk.findMany(),
+      prisma.jadwalPosyandu.findMany(),
+      prisma.balitaKms.findMany(),
+      prisma.kmsPengukuran.findMany(),
+      prisma.kegiatanPkk.findMany(),
+      prisma.bukuProgramKerja.findMany(),
+      prisma.bukuPelaksanaan.findMany(),
+      prisma.bukuKegiatan.findMany(),
+      prisma.bukuNotulen.findMany(),
+    ]);
 
-    const fileBuffer = fs.readFileSync(tempFilePath);
-    
-    // Hapus file sementara
-    try {
-      fs.unlinkSync(tempFilePath);
-    } catch (e) {}
+    const backupPayload = {
+      metadata: {
+        app: 'SID Desa Kediren',
+        database: 'PostgreSQL (Neon)',
+        exportedAt: new Date().toISOString(),
+        exportedBy: session.user.name || 'Admin',
+      },
+      data: {
+        wilayahDusun,
+        wilayahRt,
+        keluarga,
+        penduduk,
+        mutasi,
+        klasifikasiSurat,
+        masterSurat,
+        riwayatSurat,
+        suratMasuk,
+        permohonanSurat,
+        profilDesa,
+        jabatan,
+        perangkatDesa,
+        apbdesKategori,
+        apbdesItem,
+        programKerja,
+        berita,
+        potensi,
+        posyandu,
+        kaderPkk,
+        jadwalPosyandu,
+        balitaKms,
+        kmsPengukuran,
+        kegiatanPkk,
+        bukuProgramKerja,
+        bukuPelaksanaan,
+        bukuKegiatan,
+        bukuNotulen,
+      },
+    };
 
+    const jsonBuffer = Buffer.from(JSON.stringify(backupPayload, null, 2), 'utf-8');
     const safeDate = new Date().toISOString().split('T')[0];
-    const fileName = `Backup_Desa_Kediren_${safeDate}.sql`;
+    const fileName = `Backup_Desa_Kediren_${safeDate}.json`;
 
-    return new NextResponse(fileBuffer, {
+    return new NextResponse(jsonBuffer, {
       headers: {
-        'Content-Type': 'application/sql',
+        'Content-Type': 'application/json; charset=utf-8',
         'Content-Disposition': `attachment; filename="${fileName}"`,
       },
     });
-
   } catch (error: any) {
     console.error('Backup API Error:', error);
-    return NextResponse.json({ error: 'Gagal melakukan backup database.', details: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Gagal melakukan backup database.', details: error.message },
+      { status: 500 }
+    );
   }
 }

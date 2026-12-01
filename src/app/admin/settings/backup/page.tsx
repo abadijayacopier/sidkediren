@@ -36,7 +36,7 @@ export default function BackupPage() {
       a.href = url;
       
       const safeDate = new Date().toISOString().split('T')[0];
-      a.download = `Backup_Desa_Kediren_${safeDate}.sql`;
+      a.download = `Backup_Desa_Kediren_${safeDate}.json`;
       
       document.body.appendChild(a);
       a.click();
