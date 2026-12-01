@@ -65,8 +65,7 @@ jobs:
           mkdir -p ~/.gradle/init.d
           cat <<'EOF' > ~/.gradle/init.d/maven-mirror.gradle
           def GOOGLE_MIRROR = "https://maven-central.storage-download.googleapis.com/maven2"
-          def patchRepos = { RepositoryHandler repos ->
-              repos.maven { url = GOOGLE_MIRROR }
+          def rewriteOnly = { RepositoryHandler repos ->
               repos.all { ArtifactRepository repo ->
                   if (repo instanceof MavenArtifactRepository) {
                       def url = repo.url.toString()
@@ -77,12 +76,14 @@ jobs:
               }
           }
           beforeSettings { settings ->
-              patchRepos(settings.pluginManagement.repositories)
-              patchRepos(settings.dependencyResolutionManagement.repositories)
+              settings.pluginManagement.repositories.maven { url = GOOGLE_MIRROR }
+              rewriteOnly(settings.pluginManagement.repositories)
+              rewriteOnly(settings.dependencyResolutionManagement.repositories)
           }
           allprojects {
-              patchRepos(buildscript.repositories)
-              patchRepos(repositories)
+              buildscript.repositories.maven { url = GOOGLE_MIRROR }
+              rewriteOnly(buildscript.repositories)
+              rewriteOnly(repositories)
           }
           EOF
 
