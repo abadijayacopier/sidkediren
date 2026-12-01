@@ -38,7 +38,7 @@ async function main() {
       rt: '006',
       rw: '001',
       kodePos: '63372',
-      tanggalDiterbitkan: new Date('2021-01-27'),
+      tanggalDiterbitkan: '2021-01-27',
     },
   });
 
