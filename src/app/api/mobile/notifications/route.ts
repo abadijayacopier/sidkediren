@@ -56,13 +56,15 @@ export async function GET(request: Request) {
   const items: MobileNotifItem[] = [];
 
   // 1. App Update notification (top priority if newer build exists)
-  let serverBuild = 2;
-  let serverVersion = '3.1.0';
+  let serverBuild = 3;
+  let serverVersion = '3.2.0';
   if (releaseRow?.value) {
     try {
       const cfg = JSON.parse(releaseRow.value);
-      if (cfg.buildNumber) serverBuild = Number(cfg.buildNumber);
-      if (cfg.latestVersion) serverVersion = String(cfg.latestVersion);
+      if (cfg.buildNumber && Number(cfg.buildNumber) >= serverBuild) {
+        serverBuild = Number(cfg.buildNumber);
+        if (cfg.latestVersion) serverVersion = String(cfg.latestVersion);
+      }
     } catch {}
   }
 

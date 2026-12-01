@@ -1,7 +1,7 @@
 name: smart_desa_kediren
 description: Aplikasi Android Smart Desa Kediren (Warga, Ketua RT/Kasun & Perangkat Desa) — Developer by Supriyanto Abadi Jaya (085655620979).
 publish_to: 'none'
-version: 3.1.0+2
+version: 3.2.0+3
 
 environment:
   sdk: '>=3.3.0 <4.0.0'

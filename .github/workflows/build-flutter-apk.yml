@@ -176,13 +176,14 @@ jobs:
           TAG="v${APP_VER}"
           APK_STABLE="mobile_flutter/build/app/outputs/flutter-apk/SID-Kediren-SmartDesa.apk"
           APK_VERSIONED="mobile_flutter/build/app/outputs/flutter-apk/SID-Kediren-SmartDesa-v${APP_VER}.apk"
-          NOTES="Rilis Resmi Aplikasi Android **Smart Desa Kediren ${TAG}** (Developer: Supriyanto — Abadi Jaya 085655620979).
+          NOTES="Rilis Resmi Aplikasi Android **Smart Desa Kediren ${TAG}** — Tampilan Modern Super-App ala Gojek (Developer: Supriyanto — Abadi Jaya 085655620979).
 
-          **Apa yang Baru:**
-          - Icon aplikasi modern HD resmi Smart Desa Kediren
-          - Popup Pembaruan Aplikasi otomatis saat dibuka (Perbarui / Nanti) dengan progress download 0–100%
-          - Lonceng Notifikasi real-time di Dashboard (Pembaruan, Status Surat, Lapor Warga & Berita)
-          - Menu Pengaturan & Cek Pembaruan Aplikasi beserta catatan perubahan"
+          **Apa yang Baru di ${TAG}:**
+          - Desain ulang UI/UX modern bergaya Super-App Gojek (Hijau segar, bersih & responsif)
+          - Bar ringkasan cepat ala GoPay di Dashboard Warga & Pengurus/RT
+          - Grid 8 ikon layanan desa warna-warni (Surat, Lapor, AI Desa, Berita, APBDes, Posyandu, UMKM, Pengaturan)
+          - Carousel kartu informasi interaktif & Floating Pill Bottom Navigation
+          - Auto-Update In-App + Progress Bar Download (0–100%), Lonceng Notifikasi & Icon HD Smart Desa Kediren"
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_STABLE" "$APK_VERSIONED" --clobber

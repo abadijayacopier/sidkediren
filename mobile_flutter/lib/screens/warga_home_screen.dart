@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
 import '../theme/desa_theme.dart';
+import '../widgets/gojek_widgets.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/update_dialog.dart';
 import 'lapor_screen.dart';
@@ -58,10 +60,130 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
     }
   }
 
+  Future<void> _openWebPath(String path) async {
+    try {
+      final base = await ApiService.getBaseUrl();
+      await launchUrl(
+        Uri.parse('$base$path'),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _openWaDev() async {
+    try {
+      await launchUrl(
+        Uri.parse('https://wa.me/6285655620979'),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {}
+  }
+
+  void _openQuickSearchSheet() {
+    final searchCtrl = TextEditingController();
+    final allShortcuts = [
+      (title: 'Ajukan Surat Mandiri (14 Jenis)', sub: 'SKTM, Domisili, SKU, Pengantar RT/RW', icon: Icons.description_rounded, color: DesaColors.goGreen, action: () => setState(() => _tabIndex = 1)),
+      (title: 'Kirim Lapor Warga', sub: 'Pengaduan infrastruktur & aspirasi bertiket', icon: Icons.campaign_rounded, color: DesaColors.goRed, action: () => setState(() => _tabIndex = 2)),
+      (title: 'Tanya Asisten AI Desa', sub: 'Chat 24 jam layanan & syarat administrasi', icon: Icons.smart_toy_rounded, color: DesaColors.goGold, action: () => setState(() => _tabIndex = 3)),
+      (title: 'Transparansi APBDes', sub: 'Lihat anggaran & realisasi Desa Kediren', icon: Icons.account_balance_rounded, color: DesaColors.goTealDark, action: () => _openWebPath('/transparansi')),
+      (title: 'Berita Smart Desa', sub: 'Kabar & pengumuman terbaru Balai Desa', icon: Icons.newspaper_rounded, color: DesaColors.goTeal, action: () => _openWebPath('/berita')),
+      (title: 'Potensi & UMKM Desa', sub: 'Produk lokal & wisata Desa Kediren', icon: Icons.storefront_rounded, color: DesaColors.goOrange, action: () => _openWebPath('/potensi')),
+      (title: 'Cek Pembaruan & Pengaturan', sub: 'Versi aplikasi, Apa yang Baru & kontak dev', icon: Icons.settings_rounded, color: DesaColors.goSlate, action: () => setState(() => _tabIndex = 4)),
+    ];
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) {
+        String query = '';
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            final filtered = allShortcuts.where((item) {
+              if (query.isEmpty) return true;
+              final q = query.toLowerCase();
+              return item.title.toLowerCase().contains(q) ||
+                  item.sub.toLowerCase().contains(q);
+            }).toList();
+
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 18,
+                right: 18,
+                top: 14,
+                bottom: MediaQuery.of(ctx).viewInsets.bottom + 18,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: DesaColors.borderLight,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: searchCtrl,
+                    autofocus: true,
+                    onChanged: (v) => setModalState(() => query = v),
+                    decoration: const InputDecoration(
+                      hintText: 'Cari layanan surat, lapor, UMKM, APBDes...',
+                      prefixIcon: Icon(Icons.search_rounded, color: DesaColors.goGreen),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 340),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, __) => const Divider(height: 1, color: DesaColors.borderLight),
+                      itemBuilder: (_, i) {
+                        final item = filtered[i];
+                        return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                          leading: CircleAvatar(
+                            backgroundColor: item.color.withAlpha(30),
+                            child: Icon(item.icon, color: item.color, size: 20),
+                          ),
+                          title: Text(
+                            item.title,
+                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+                          ),
+                          subtitle: Text(
+                            item.sub,
+                            style: const TextStyle(fontSize: 11.5, color: DesaColors.mutedInk),
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded, color: DesaColors.mutedInk),
+                          onTap: () {
+                            Navigator.pop(ctx);
+                            item.action();
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _openAjukanSuratSheet() {
     if (_templates.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Template surat sedang dimuat atau belum disinkronkan admin.')),
+        const SnackBar(
+          content: Text('Template surat sedang dimuat atau belum disinkronkan admin.'),
+        ),
       );
       return;
     }
@@ -73,7 +195,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: DesaColors.ivorySurface,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -93,7 +215,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
                 children: [
                   const Text(
                     'Ajukan Surat Mandiri',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<int>(
@@ -141,7 +263,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text('Permohonan surat terkirim ke Balai Desa!'),
-                                  backgroundColor: DesaColors.forest,
+                                  backgroundColor: DesaColors.goGreen,
                                 ),
                               );
                               _loadData();
@@ -159,151 +281,453 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
     );
   }
 
-  Widget _buildBeranda() {
+  Widget _buildGojekHome() {
+    final firstName = widget.user.name.split(' ').first;
+    final services = [
+      GoServiceItem(
+        label: 'Surat',
+        icon: Icons.description_rounded,
+        color: DesaColors.goGreenBright,
+        softBg: DesaColors.goGreenSoft,
+        badge: '${_templates.length > 0 ? _templates.length : 14}',
+        onTap: () => setState(() => _tabIndex = 1),
+      ),
+      GoServiceItem(
+        label: 'Lapor',
+        icon: Icons.campaign_rounded,
+        color: DesaColors.goRed,
+        softBg: DesaColors.goRedSoft,
+        onTap: () => setState(() => _tabIndex = 2),
+      ),
+      GoServiceItem(
+        label: 'AI Desa',
+        icon: Icons.smart_toy_rounded,
+        color: DesaColors.goGold,
+        softBg: DesaColors.goGoldSoft,
+        badge: '24J',
+        onTap: () => setState(() => _tabIndex = 3),
+      ),
+      GoServiceItem(
+        label: 'Berita',
+        icon: Icons.newspaper_rounded,
+        color: DesaColors.goTeal,
+        softBg: DesaColors.goTealSoft,
+        onTap: () => _openWebPath('/berita'),
+      ),
+      GoServiceItem(
+        label: 'APBDes',
+        icon: Icons.account_balance_rounded,
+        color: DesaColors.goGreenDeep,
+        softBg: DesaColors.goGreenSoft,
+        onTap: () => _openWebPath('/transparansi'),
+      ),
+      GoServiceItem(
+        label: 'Posyandu',
+        icon: Icons.favorite_rounded,
+        color: DesaColors.goCoral,
+        softBg: DesaColors.goRedSoft,
+        onTap: () => _openWebPath('/layanan'),
+      ),
+      GoServiceItem(
+        label: 'UMKM',
+        icon: Icons.storefront_rounded,
+        color: DesaColors.goOrange,
+        softBg: DesaColors.goOrangeSoft,
+        onTap: () => _openWebPath('/potensi'),
+      ),
+      GoServiceItem(
+        label: 'Pengaturan',
+        icon: Icons.settings_rounded,
+        color: DesaColors.goSlate,
+        softBg: DesaColors.goTealSoft,
+        onTap: () => setState(() => _tabIndex = 4),
+      ),
+    ];
+
+    final banners = [
+      GoBannerItem(
+        tag: 'LAYANAN SURAT',
+        title: '14 Surat Standar Nasional',
+        subtitle: 'Urus SKTM, Domisili, SKU & Pengantar langsung dari rumah.',
+        cta: 'Buat Surat',
+        startColor: DesaColors.goGreen,
+        endColor: DesaColors.goGreenBright,
+        icon: Icons.description_rounded,
+        onTap: () => setState(() => _tabIndex = 1),
+      ),
+      GoBannerItem(
+        tag: 'LAPOR WARGA',
+        title: 'Aduan Cepat Bertiket',
+        subtitle: 'Laporkan jalan rusak, PJU padam, atau aspirasi & pantau progresnya.',
+        cta: 'Lapor Sekarang',
+        startColor: const Color(0xFFD91E2A),
+        endColor: DesaColors.goOrange,
+        icon: Icons.campaign_rounded,
+        onTap: () => setState(() => _tabIndex = 2),
+      ),
+      GoBannerItem(
+        tag: 'ASISTEN AI',
+        title: 'Tanya Admin AI 24 Jam',
+        subtitle: 'Cek persyaratan surat, jadwal Posyandu & info Balai Desa seketika.',
+        cta: 'Mulai Chat',
+        startColor: DesaColors.goTealDark,
+        endColor: DesaColors.goTeal,
+        icon: Icons.smart_toy_rounded,
+        onTap: () => setState(() => _tabIndex = 3),
+      ),
+      GoBannerItem(
+        tag: 'ABADI JAYA',
+        title: 'Dukungan Smart Desa',
+        subtitle: 'Dikembangkan oleh Supriyanto — Abadi Jaya (085655620979).',
+        cta: 'Chat WA',
+        startColor: const Color(0xFFCC7A00),
+        endColor: DesaColors.goGold,
+        icon: Icons.support_agent_rounded,
+        onTap: _openWaDev,
+      ),
+    ];
+
     return RefreshIndicator(
       onRefresh: _loadData,
-      color: DesaColors.forest,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // Welcome Banner
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: DesaColors.forest,
-              borderRadius: BorderRadius.circular(26),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      color: DesaColors.goGreen,
+      child: CustomScrollView(
+        slivers: [
+          // Iconic Gojek Curved Green Top Bar + Search Pill + Floating GoPay-Style Summary Card
+          SliverToBoxAdapter(
+            child: Stack(
               children: [
-                const Text(
-                  'PORTAL WARGA SMART DESA',
-                  style: TextStyle(
-                    color: Color(0xFFE8B85C),
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.2,
+                // Curved Green Background
+                Container(
+                  height: 215,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [DesaColors.goGreenDeep, DesaColors.goGreen, DesaColors.goGreenBright],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  'Sugeng Rawuh, ${widget.user.name}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
+
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Row 1: App Icon + Greeting + Notification Bell + Settings
+                        Row(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.asset(
+                                'assets/icon/app_icon.png',
+                                width: 40,
+                                height: 40,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Halo, $firstName!',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16.5,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Warga · Dusun ${widget.user.dusun ?? 'Kediren'} RT ${widget.user.rt ?? '-'}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: Colors.white.withAlpha(220),
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            NotificationBell(
+                              onTapNotification: (type) {
+                                if (type == 'SURAT') setState(() => _tabIndex = 1);
+                                if (type == 'LAPOR') setState(() => _tabIndex = 2);
+                                if (type == 'BERITA') setState(() => _tabIndex = 0);
+                              },
+                            ),
+                            InkWell(
+                              onTap: () => setState(() => _tabIndex = 4),
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withAlpha(40),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.person_rounded,
+                                  color: Colors.white,
+                                  size: 21,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 14),
+
+                        // Row 2: Iconic Gojek White Pill Search Bar
+                        InkWell(
+                          onTap: _openQuickSearchSheet,
+                          borderRadius: BorderRadius.circular(26),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(26),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withAlpha(22),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: const Row(
+                              children: [
+                                Icon(Icons.search_rounded, color: DesaColors.ink, size: 21),
+                                SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'Cari surat, lapor, APBDes, atau tanya AI...',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: DesaColors.mutedInk,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 14),
+
+                        // Row 3: Iconic GoPay-style Overlapping Teal Quick Bar
+                        GoSummaryBarCard(
+                          title: 'Portal Warga',
+                          primaryValue: '${_permohonan.length} Pengajuan',
+                          subtitle: 'NIK ${widget.user.nik != null && widget.user.nik!.length >= 4 ? '••••${widget.user.nik!.substring(widget.user.nik!.length - 4)}' : 'Terverifikasi'}',
+                          badgeIcon: Icons.verified_user_rounded,
+                          actions: [
+                            GoQuickAction(
+                              label: 'Ajukan',
+                              icon: Icons.post_add_rounded,
+                              onTap: _openAjukanSuratSheet,
+                            ),
+                            GoQuickAction(
+                              label: 'Lapor',
+                              icon: Icons.campaign_rounded,
+                              onTap: () => setState(() => _tabIndex = 2),
+                            ),
+                            GoQuickAction(
+                              label: 'Tanya AI',
+                              icon: Icons.auto_awesome_rounded,
+                              onTap: () => setState(() => _tabIndex = 3),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'NIK: ${widget.user.nik ?? '-'} · Dusun ${widget.user.dusun ?? '-'} RT ${widget.user.rt ?? '-'}',
-                  style: const TextStyle(color: Color(0xFFD8E8DF), fontSize: 12),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 16),
-
-          // Quick Menu Cards
-          Row(
-            children: [
-              _quickCard(
-                icon: Icons.description_outlined,
-                label: 'Ajukan Surat',
-                bg: DesaColors.sage,
-                fg: DesaColors.forest,
-                onTap: () => setState(() => _tabIndex = 1),
-              ),
-              const SizedBox(width: 10),
-              _quickCard(
-                icon: Icons.campaign_outlined,
-                label: 'Lapor Warga',
-                bg: DesaColors.terracottaSoft,
-                fg: DesaColors.terracotta,
-                onTap: () => setState(() => _tabIndex = 2),
-              ),
-              const SizedBox(width: 10),
-              _quickCard(
-                icon: Icons.smart_toy_outlined,
-                label: 'Tanya AI',
-                bg: DesaColors.harvestSoft,
-                fg: DesaColors.harvestGold,
-                onTap: () => setState(() => _tabIndex = 3),
-              ),
-            ],
+          // 8-Icon Gojek Service Grid
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            sliver: SliverToBoxAdapter(
+              child: GoServiceGrid(items: services),
+            ),
           ),
 
-          const SizedBox(height: 20),
-
-          const Text(
-            'Berita Smart Desa Terbaru',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: DesaColors.ink),
+          // Section Title: Info & Layanan Unggulan
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(16, 20, 16, 10),
+            sliver: SliverToBoxAdapter(
+              child: Text(
+                'Layanan Unggulan Desa',
+                style: TextStyle(
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w900,
+                  color: DesaColors.ink,
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: 10),
 
-          if (_loading)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator(color: DesaColors.forest)),
-            )
-          else if (_berita.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: DesaColors.ivorySurface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: DesaColors.border),
-              ),
-              child: const Text(
-                'Belum ada berita desa terbaru.',
-                style: TextStyle(fontSize: 12.5, color: DesaColors.mutedInk),
-              ),
-            )
-          else
-            ..._berita.map((b) {
-              final item = b as Map<String, dynamic>;
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: DesaColors.ivorySurface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: DesaColors.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      (item['kategori'] ?? 'Kabar Desa').toString().toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: 10,
+          // Gojek Horizontal Promo/Info Carousel
+          SliverToBoxAdapter(
+            child: GoBannerCarousel(banners: banners),
+          ),
+
+          // Section Title: Kabar Smart Desa Terbaru
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 22, 16, 10),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Kabar Smart Desa Terbaru',
+                    style: TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w900,
+                      color: DesaColors.ink,
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () => _openWebPath('/berita'),
+                    child: const Text(
+                      'Lihat Semua',
+                      style: TextStyle(
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w800,
-                        color: DesaColors.leaf,
+                        color: DesaColors.goGreen,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      (item['judul'] ?? '').toString(),
-                      style: const TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
-                        color: DesaColors.ink,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // News Cards Feed
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+            sliver: _loading
+                ? const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(
+                        child: CircularProgressIndicator(color: DesaColors.goGreen),
                       ),
                     ),
-                    if (item['ringkasan'] != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        item['ringkasan'].toString(),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: DesaColors.mutedInk),
+                  )
+                : _berita.isEmpty
+                    ? SliverToBoxAdapter(
+                        child: Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: DesaColors.borderLight),
+                          ),
+                          child: const Text(
+                            'Belum ada kabar desa terbaru saat ini.',
+                            style: TextStyle(fontSize: 12.5, color: DesaColors.mutedInk),
+                          ),
+                        ),
+                      )
+                    : SliverList(
+                        delegate: SliverChildBuilderDelegate(
+                          (ctx, idx) {
+                            final item = _berita[idx] as Map<String, dynamic>;
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: DesaColors.borderLight),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: DesaColors.goGreenSoft,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: const Icon(
+                                      Icons.article_rounded,
+                                      color: DesaColors.goGreen,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: DesaColors.goTealSoft,
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                          child: Text(
+                                            (item['kategori'] ?? 'Kabar Desa')
+                                                .toString()
+                                                .toUpperCase(),
+                                            style: const TextStyle(
+                                              fontSize: 9.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: DesaColors.goTealDark,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 5),
+                                        Text(
+                                          (item['judul'] ?? '').toString(),
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w800,
+                                            color: DesaColors.ink,
+                                          ),
+                                        ),
+                                        if (item['ringkasan'] != null) ...[
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            item['ringkasan'].toString(),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: DesaColors.mutedInk,
+                                              height: 1.35,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                          childCount: _berita.length,
+                        ),
                       ),
-                    ],
-                  ],
-                ),
-              );
-            }),
+          ),
         ],
       ),
     );
@@ -311,45 +735,59 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
 
   Widget _buildSuratTab() {
     return Scaffold(
-      backgroundColor: DesaColors.creamBg,
+      backgroundColor: DesaColors.canvasGrey,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAjukanSuratSheet,
-        backgroundColor: DesaColors.forest,
+        backgroundColor: DesaColors.goGreen,
         foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Ajukan Surat'),
+        label: const Text('Ajukan Surat', style: TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: RefreshIndicator(
         onRefresh: _loadData,
-        color: DesaColors.forest,
+        color: DesaColors.goGreen,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
           children: [
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: DesaColors.sage,
-                borderRadius: BorderRadius.circular(18),
+                color: DesaColors.goGreenSoft,
+                borderRadius: BorderRadius.circular(20),
               ),
-              child: Text(
-                'Tersedia ${_templates.length} jenis surat standar desa yang dapat diajukan online dari rumah.',
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: DesaColors.forest,
-                ),
+              child: Row(
+                children: [
+                  const Icon(Icons.verified_rounded, color: DesaColors.goGreen),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Tersedia ${_templates.length} jenis surat standar desa yang bisa diajukan langsung dari HP.',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: DesaColors.goGreenDeep,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             const Text(
               'Riwayat Permohonan Surat Anda',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 10),
             if (_permohonan.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 32),
-                child: Text(
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: DesaColors.borderLight),
+                ),
+                child: const Text(
                   'Belum ada pengajuan surat. Tekan tombol "Ajukan Surat" di kanan bawah.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12.5, color: DesaColors.mutedInk),
@@ -360,11 +798,11 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
                 final item = p as Map<String, dynamic>;
                 return Container(
                   margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(15),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: DesaColors.ivorySurface,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: DesaColors.border),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: DesaColors.borderLight),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,21 +819,21 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: DesaColors.harvestSoft,
-                              borderRadius: BorderRadius.circular(16),
+                              color: DesaColors.goGoldSoft,
+                              borderRadius: BorderRadius.circular(14),
                             ),
                             child: Text(
                               (item['status'] ?? 'Pending').toString(),
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
-                                color: DesaColors.harvestGold,
+                                color: DesaColors.goGold,
                               ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 5),
                       Text(
                         'Keperluan: ${(item['keperluan'] ?? '-').toString()}',
                         style: const TextStyle(fontSize: 12, color: DesaColors.mutedInk),
@@ -410,52 +848,18 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
     );
   }
 
-  Widget _quickCard({
-    required IconData icon,
-    required String label,
-    required Color bg,
-    required Color fg,
-    required VoidCallback onTap,
-  }) {
-    return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-          decoration: BoxDecoration(
-            color: DesaColors.ivorySurface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: DesaColors.border),
-          ),
-          child: Column(
-            children: [
-              CircleAvatar(backgroundColor: bg, child: Icon(icon, color: fg)),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final titles = [
       'Smart Desa Kediren',
-      'Layanan Surat Mandiri',
+      'Layanan Surat',
       'Lapor Warga',
       'Asisten AI Desa',
       'Pengaturan & Tentang',
     ];
 
     final pages = [
-      _buildBeranda(),
+      _buildGojekHome(),
       _buildSuratTab(),
       LaporScreen(user: widget.user),
       ChatAiScreen(user: widget.user),
@@ -463,50 +867,32 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            if (_tabIndex == 0) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.asset(
-                  'assets/icon/app_icon.png',
-                  width: 30,
-                  height: 30,
-                  fit: BoxFit.cover,
+      backgroundColor: DesaColors.canvasGrey,
+      appBar: _tabIndex == 0
+          ? null
+          : AppBar(
+              title: Text(titles[_tabIndex]),
+              actions: [
+                NotificationBell(
+                  onTapNotification: (type) {
+                    if (type == 'SURAT') setState(() => _tabIndex = 1);
+                    if (type == 'LAPOR') setState(() => _tabIndex = 2);
+                    if (type == 'BERITA') setState(() => _tabIndex = 0);
+                  },
                 ),
-              ),
-              const SizedBox(width: 10),
-            ],
-            Expanded(
-              child: Text(
-                titles[_tabIndex],
-                overflow: TextOverflow.ellipsis,
-              ),
+                const SizedBox(width: 4),
+              ],
             ),
-          ],
-        ),
-        actions: [
-          NotificationBell(
-            onTapNotification: (type) {
-              if (type == 'SURAT') setState(() => _tabIndex = 1);
-              if (type == 'LAPOR') setState(() => _tabIndex = 2);
-              if (type == 'BERITA') setState(() => _tabIndex = 0);
-            },
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
       body: pages[_tabIndex],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tabIndex,
-        onDestinationSelected: (idx) => setState(() => _tabIndex = idx),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Beranda'),
-          NavigationDestination(icon: Icon(Icons.description_outlined), selectedIcon: Icon(Icons.description_rounded), label: 'Surat'),
-          NavigationDestination(icon: Icon(Icons.campaign_outlined), selectedIcon: Icon(Icons.campaign_rounded), label: 'Lapor'),
-          NavigationDestination(icon: Icon(Icons.smart_toy_outlined), selectedIcon: Icon(Icons.smart_toy_rounded), label: 'AI Desa'),
-          NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings_rounded), label: 'Pengaturan'),
+      bottomNavigationBar: GoFloatingBottomBar(
+        currentIndex: _tabIndex,
+        onTap: (idx) => setState(() => _tabIndex = idx),
+        items: const [
+          (label: 'Beranda', icon: Icons.home_outlined, activeIcon: Icons.home_rounded),
+          (label: 'Surat', icon: Icons.description_outlined, activeIcon: Icons.description_rounded),
+          (label: 'Lapor', icon: Icons.campaign_outlined, activeIcon: Icons.campaign_rounded),
+          (label: 'AI Desa', icon: Icons.smart_toy_outlined, activeIcon: Icons.smart_toy_rounded),
+          (label: 'Pengaturan', icon: Icons.settings_outlined, activeIcon: Icons.settings_rounded),
         ],
       ),
     );

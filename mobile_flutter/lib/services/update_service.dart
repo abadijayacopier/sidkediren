@@ -78,11 +78,11 @@ class UpdateService {
     try {
       final info = await PackageInfo.fromPlatform();
       return InstalledAppInfo(
-        version: info.version.isNotEmpty ? info.version : '3.1.0',
-        buildNumber: int.tryParse(info.buildNumber) ?? 2,
+        version: info.version.isNotEmpty ? info.version : '3.2.0',
+        buildNumber: int.tryParse(info.buildNumber) ?? 3,
       );
     } catch (_) {
-      return const InstalledAppInfo(version: '3.1.0', buildNumber: 2);
+      return const InstalledAppInfo(version: '3.2.0', buildNumber: 3);
     }
   }
 

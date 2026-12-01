@@ -23,26 +23,38 @@ import {
 } from '@/app/actions/system-settings';
 
 const DEFAULT_ANDROID_RELEASE = {
-  latestVersion: '3.1.0',
-  buildNumber: 2,
+  latestVersion: '3.2.0',
+  buildNumber: 3,
   forceUpdate: false,
-  releaseTitle: 'Smart Desa Kediren v3.1.0',
+  releaseTitle: 'Smart Desa Kediren v3.2.0 — Gojek Modern UI',
   apkUrl:
     'https://github.com/abadijayacopier/sidkediren/releases/latest/download/SID-Kediren-SmartDesa.apk',
   releaseDate: '2026-12-01',
   changelog: [
-    'Icon aplikasi modern HD resmi Smart Desa Kediren',
-    'Popup Pembaruan Aplikasi otomatis saat dibuka (Perbarui / Nanti) lengkap dengan progress download 0–100%',
-    'Lonceng Notifikasi real-time di Dashboard (Pembaruan, Status Surat, Lapor Warga & Berita Desa)',
-    'Menu Pengaturan & Cek Pembaruan Aplikasi lengkap dengan catatan Apa yang Baru',
+    'Desain ulang UI/UX modern bergaya Super-App Gojek (Hijau segar, bersih & responsif)',
+    'Bar ringkasan cepat ala GoPay di Dashboard Warga & Pengurus/RT',
+    'Grid 8 ikon layanan desa warna-warni (Surat, Lapor, AI Desa, Berita, APBDes, Posyandu, UMKM, Pengaturan)',
+    'Carousel kartu informasi interaktif & floating pill bottom navigation bar',
+    'Tetap dilengkapi Auto-Update In-App, Lonceng Notifikasi real-time & Icon HD Smart Desa Kediren',
   ],
 };
 
 const CHANGELOG = [
   {
-    version: 'v3.1.0',
-    date: 'Pembaruan Terbaru',
+    version: 'v3.2.0',
+    date: 'Pembaruan Terbaru (Gojek Modern UI)',
     current: true,
+    changes: [
+      'Redesign total Aplikasi Android bergaya Super-App Gojek modern (Hijau Gojek segar #00880C + Putih Bersih)',
+      'Header melengkung dengan Search Pill, Lonceng Notifikasi & Bar Ringkasan cepat ala GoPay',
+      'Grid 8 ikon layanan bulat warna-warni, Carousel Banner Interaktif & Floating Pill Bottom Navigation',
+      'Otomatis memicu Popup Auto-Update di HP yang masih memakai v3.1.0 (Build 2 → Build 3)',
+    ],
+  },
+  {
+    version: 'v3.1.0',
+    date: 'Rilis Auto-Update & Icon HD',
+    current: false,
     changes: [
       'Icon aplikasi modern HD Smart Desa Kediren (Android Adaptive Icon & Web PWA)',
       'Auto-Update In-App Android otomatis saat aplikasi dibuka (Popup Perbarui/Nanti + Progress Bar Download + Pasang APK)',
