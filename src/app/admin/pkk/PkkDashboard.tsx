@@ -31,22 +31,22 @@ export default function PkkDashboard() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-3">
-             <div className="w-10 h-10 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center animate-pulse">
+          <h1 className="font-serif text-2xl font-bold text-[#26201B] tracking-tight flex items-center gap-3">
+             <div className="w-10 h-10 bg-[#FAEDE7] text-[#B8502A] rounded-xl flex items-center justify-center">
                <HeartPulse size={20} />
              </div>
-             PKK Desa Kediren
+             TP PKK &amp; Dasawisma Desa Kediren
           </h1>
-          <p className="text-slate-500 text-sm mt-1">Sistem Informasi Pemberdayaan Kesejahteraan Keluarga (PKK) Desa Kediren.</p>
+          <p className="text-[#6B6156] text-sm mt-1">Sistem Informasi Pemberdayaan Kesejahteraan Keluarga (PKK) &amp; Buku Dasawisma.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
            <Link href="/admin/pkk/kegiatan">
-             <button className="px-4 py-2 bg-rose-50 text-rose-600 border border-rose-200 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-rose-100 transition-all">
+             <button className="px-4 py-2.5 bg-[#FBF3E0] text-[#9A6714] border border-[#C68B2C]/30 rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-[#F5E6C3] transition-all cursor-pointer">
                <FileText size={16} /> Log Kegiatan
              </button>
            </Link>
            <Link href="/admin/settings/pkk">
-             <button className="px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-slate-800 shadow-sm transition-all shadow-slate-200">
+             <button className="px-4 py-2.5 bg-[#1B4332] text-[#FFFDF8] rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-[#2D6A4F] shadow-sm transition-all cursor-pointer">
                <Settings size={16} /> Pengaturan Kader
              </button>
            </Link>
@@ -54,40 +54,43 @@ export default function PkkDashboard() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <StatCard icon={<Users size={24} />} label="Total Kader TP PKK" value={loading ? '...' : dataKader.length} suffix="Orang" color="bg-rose-50" textColor="text-rose-600" />
-        <StatCard icon={<Activity size={24} />} label="Kelompok Dasawisma" value="12" suffix="Kelompok" color="bg-emerald-50" textColor="text-emerald-600" />
-        <StatCard icon={<FileText size={24} />} label="Program Kerja Pokja" value="4 Pokja Utama" suffix="" color="bg-amber-50" textColor="text-amber-600" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <StatCard icon={<Users size={22} />} label="Total Kader TP PKK" value={loading ? '...' : dataKader.length} suffix="Orang" color="bg-[#FAEDE7]" textColor="text-[#B8502A]" />
+        <StatCard icon={<Activity size={22} />} label="Kelompok Dasawisma" value="Tersinkron Neon" suffix="" color="bg-[#E6F0EA]" textColor="text-[#1B4332]" />
+        <StatCard icon={<FileText size={22} />} label="Program Kerja Pokja" value="4 Pokja Utama" suffix="" color="bg-[#FBF3E0]" textColor="text-[#9A6714]" />
       </div>
 
       {/* Banner Prestasi PKK */}
-      <div className="bg-gradient-to-br from-rose-600 via-rose-500 to-pink-600 rounded-[2.5rem] p-8 md:p-10 text-white relative overflow-hidden shadow-xl shadow-rose-200/50">
-        <div className="absolute right-0 bottom-0 opacity-10 translate-y-12 translate-x-12 transform scale-150">
-          <Trophy size={300} />
+      <div className="bg-gradient-to-br from-[#1B4332] via-[#245740] to-[#122E22] rounded-3xl p-7 md:p-9 text-[#FFFDF8] relative overflow-hidden shadow-md border border-[#2D6A4F]">
+        <div className="absolute right-0 bottom-0 opacity-10 translate-y-10 translate-x-10 transform scale-125">
+          <Trophy size={260} />
         </div>
-        <div className="relative z-10 space-y-6 max-w-3xl">
-          <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/20 text-xs font-black uppercase tracking-widest">
-            <Award size={14} className="text-amber-300" /> Prestasi Tingkat Kabupaten Magetan
+        <div className="relative z-10 space-y-4 max-w-3xl">
+          <div className="inline-flex items-center gap-2 bg-[#C68B2C]/25 px-3.5 py-1.5 rounded-full border border-[#E8B85C]/40 text-[11px] font-bold uppercase tracking-wider text-[#FBF3E0]">
+            <Award size={14} className="text-[#E8B85C]" /> Prestasi Tingkat Kabupaten Magetan
           </div>
-          <h2 className="text-3xl md:text-4xl font-black tracking-tight leading-tight">
-            Juara II Lomba Pelaksanaan PKK Terbaik Tingkat Kabupaten Magetan 🎉
+          <h2 className="font-serif text-2xl md:text-3xl font-bold tracking-tight leading-snug">
+            Juara II Lomba Pelaksanaan PKK Terbaik Tingkat Kabupaten Magetan
           </h2>
-          <p className="text-rose-100 text-sm md:text-base leading-relaxed font-medium">
-            Selamat dan sukses kepada Tim Penggerak PKK Desa Kediren atas pencapaian luar biasa meraih Juara Dua dalam Lomba PKK Kabupaten Magetan. Apresiasi setinggi-tingginya untuk 12 Kelompok Dasawisma Aktif dan seluruh Kader Posyandu Terintegrasi yang telah bergotong royong menyukseskan program kerja nasional!
+          <p className="text-[#D8E8DF]/90 text-xs sm:text-sm leading-relaxed">
+            Apresiasi setinggi-tingginya kepada Tim Penggerak PKK Desa Kediren, seluruh Kelompok Dasawisma Aktif, dan Kader Posyandu Terintegrasi atas gotong royong menyukseskan pemberdayaan keluarga desa.
           </p>
-          <div className="pt-2 flex flex-wrap gap-4">
-             <Link href="/admin/berita" className="inline-flex items-center gap-2 bg-white text-rose-600 hover:bg-rose-50 px-6 py-3 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all shadow-md">
+          <div className="pt-1 flex flex-wrap gap-3">
+             <Link href="/admin/berita" className="inline-flex items-center gap-2 bg-[#FFFDF8] text-[#1B4332] hover:bg-[#FBF3E0] px-5 py-2.5 rounded-xl font-bold text-xs transition-all shadow-sm">
                 Tinjau Berita Prestasi <ArrowUpRight size={14} />
+             </Link>
+             <Link href="/admin/pkk/dasawisma" className="inline-flex items-center gap-2 bg-[#C68B2C] text-[#FFFDF8] hover:bg-[#B27B22] px-5 py-2.5 rounded-xl font-bold text-xs transition-all shadow-sm">
+                Buka Buku Dasawisma <ArrowUpRight size={14} />
              </Link>
           </div>
         </div>
       </div>
 
       {/* Title Menu Pokja */}
-      <div className="pt-4">
-        <div className="border-l-4 border-rose-600 pl-4">
-          <h2 className="text-xl font-black text-slate-800 uppercase tracking-tight">Kategori Bidang & Kegiatan Pokja PKK</h2>
-          <p className="text-slate-500 text-xs mt-1 font-semibold">Silakan pilih bidang kegiatan PKK untuk melihat log aktivitas khusus masing-masing bidang.</p>
+      <div className="pt-2">
+        <div className="border-l-4 border-[#1B4332] pl-4">
+          <h2 className="font-serif text-lg font-bold text-[#26201B]">Kategori Bidang &amp; Kegiatan Pokja PKK</h2>
+          <p className="text-[#6B6156] text-xs mt-0.5">Pilih bidang Pokja atau Dasawisma untuk mencatat dan memantau administrasi buku baku.</p>
         </div>
       </div>
       {/* Grid Pokja & Dasawisma Cards */}

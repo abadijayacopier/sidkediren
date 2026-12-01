@@ -1,74 +1,172 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Shield, Globe, Lock, Zap, CheckCircle2, XCircle, ArrowLeft, RefreshCw } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  Shield,
+  ArrowLeft,
+  Globe,
+  CheckCircle2,
+  AlertCircle,
+  Save,
+  Loader2,
+} from 'lucide-react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { getSystemSetting, saveSystemSetting } from '@/app/actions/system-settings';
 
-const cfFeatures = [
-  { name: 'SSL/TLS Mode', status: 'Full (Strict)', active: true, desc: 'Enkripsi end-to-end dengan sertifikat SSL teruji.' },
-  { name: 'DDoS Protection', status: 'Auto Mitigated', active: true, desc: 'Proteksi otomatis dari serangan volumetrik.' },
-  { name: 'Firewall Rules', status: '3 Rules Active', active: true, desc: 'Filter permintaan mencurigakan otomatis.' },
-  { name: 'Bot Management', status: 'Challenge Mode', active: true, desc: 'Tantangan CAPTCHA untuk bot tidak dikenal.' },
-  { name: 'Caching', status: 'Standard', active: true, desc: 'Cache aset statis untuk akselerasi load time.' },
-  { name: 'Minify (JS/CSS/HTML)', status: 'Enabled', active: true, desc: 'Kompres kode otomatis untuk performa maksimal.' },
-  { name: 'Always HTTPS', status: 'On', active: true, desc: 'Redirect semua permintaan HTTP ke HTTPS.' },
-  { name: 'Early Hints', status: 'Off', active: false, desc: 'Pre-connect resource untuk load lebih cepat.' },
-];
+interface EdgeSecurityConfig {
+  domain: string;
+  cloudflareZoneId: string;
+  forceHttps: boolean;
+  botProtection: boolean;
+  maintenanceMode: boolean;
+}
+
+const DEFAULT_EDGE: EdgeSecurityConfig = {
+  domain: 'desa-kediren.vercel.app',
+  cloudflareZoneId: '',
+  forceHttps: true,
+  botProtection: true,
+  maintenanceMode: false,
+};
 
 export default function CloudflarePage() {
+  const [config, setConfig] = useState<EdgeSecurityConfig>(DEFAULT_EDGE);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  useEffect(() => {
+    getSystemSetting<EdgeSecurityConfig>('cloudflare', DEFAULT_EDGE)
+      .then((res) => setConfig(res))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleSave = async () => {
+    setSaving(true);
+    setFeedback(null);
+    const res = await saveSystemSetting('cloudflare', config);
+    setSaving(false);
+    setFeedback(
+      res.success
+        ? { type: 'success', message: 'Konfigurasi domain & keamanan Edge berhasil disimpan.' }
+        : { type: 'error', message: res.error || 'Gagal menyimpan konfigurasi.' }
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className="py-16 flex items-center justify-center text-[#6B6156] gap-2 text-sm font-semibold">
+        <Loader2 className="animate-spin text-[#1B4332]" size={20} /> Memuat pengaturan keamanan...
+      </div>
+    );
+  }
+
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-6 pb-10">
       <div className="flex items-center gap-4">
-        <Link href="/admin/settings" className="w-10 h-10 bg-white rounded-xl border border-slate-200 flex items-center justify-center text-slate-400 hover:text-orange-600 hover:border-orange-200 transition-all">
+        <Link
+          href="/admin/settings"
+          className="w-10 h-10 bg-[#FFFDF8] rounded-xl border border-[#E3DAC8] flex items-center justify-center text-[#6B6156] hover:text-[#1B4332] hover:border-[#2D6A4F] transition-colors"
+        >
           <ArrowLeft size={18} />
         </Link>
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3">
-            <div className="w-10 h-10 bg-orange-50 rounded-xl flex items-center justify-center text-orange-600">
-              <Shield size={22} />
-            </div>
-            Keamanan Cloudflare
+          <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#26201B] flex items-center gap-3">
+            <span className="w-10 h-10 bg-[#FBF3E0] text-[#9A6714] rounded-xl flex items-center justify-center">
+              <Shield size={20} />
+            </span>
+            Domain &amp; Keamanan Edge
           </h1>
-          <p className="text-slate-500 text-sm mt-1">Proteksi DDoS, SSL, dan performa web desa.</p>
+          <p className="text-[#6B6156] text-xs sm:text-sm mt-1">
+            Pengaturan domain resmi desa, proteksi SSL/HTTPS Vercel Edge, dan Cloudflare DNS.
+          </p>
         </div>
       </div>
 
-      {/* Connection Status */}
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-orange-500 to-amber-500 rounded-2xl p-5 sm:p-6 text-white flex items-center gap-4 shadow-lg shadow-orange-200">
-        <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center shrink-0">
-          <Globe size={24} />
+      {feedback && (
+        <div
+          className={`p-4 rounded-2xl border flex items-center gap-2.5 text-xs font-bold ${
+            feedback.type === 'success'
+              ? 'bg-[#E6F0EA] border-[#2D6A4F]/30 text-[#1B4332]'
+              : 'bg-[#FAEDE7] border-[#B8502A]/30 text-[#B8502A]'
+          }`}
+        >
+          {feedback.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+          <span>{feedback.message}</span>
         </div>
-        <div className="flex-1">
-          <p className="text-xs font-bold uppercase tracking-widest opacity-80">Status Koneksi</p>
-          <p className="text-lg font-black">Terhubung — desakediren.id</p>
-        </div>
-        <div className="px-3 py-1.5 bg-white/20 backdrop-blur rounded-lg text-xs font-black uppercase tracking-wider">Active</div>
-      </motion.div>
+      )}
 
-      {/* Features Grid */}
-      <div className="grid sm:grid-cols-2 gap-4">
-        {cfFeatures.map((f, i) => (
-          <motion.div key={f.name} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-            className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start gap-3">
-            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${f.active ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>
-              {f.active ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-slate-800 truncate">{f.name}</h3>
-                <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md shrink-0 ${f.active ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>{f.status}</span>
+      <div className="bg-[#FFFDF8] p-6 rounded-3xl border border-[#E3DAC8] shadow-sm space-y-5">
+        <div className="flex items-center gap-2.5 pb-4 border-b border-[#ECE5D8]">
+          <Globe size={18} className="text-[#2D6A4F]" />
+          <h2 className="font-bold text-[#26201B] text-sm">Domain &amp; Proteksi Akses</h2>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-[#6B6156] mb-1.5">Domain Aktif</label>
+            <input
+              type="text"
+              value={config.domain}
+              onChange={(e) => setConfig({ ...config, domain: e.target.value })}
+              placeholder="kediren.desa.id"
+              className="w-full bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-[#26201B]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-[#6B6156] mb-1.5">
+              Cloudflare Zone ID (Opsional)
+            </label>
+            <input
+              type="text"
+              value={config.cloudflareZoneId}
+              onChange={(e) => setConfig({ ...config, cloudflareZoneId: e.target.value })}
+              placeholder="Kosongkan jika langsung via Vercel DNS"
+              className="w-full bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#26201B]"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2.5">
+          {[
+            { key: 'forceHttps' as const, label: 'Paksa Koneksi HTTPS / SSL Penuh', desc: 'Mengamankan seluruh data NIK, surat, dan sesi admin.' },
+            { key: 'botProtection' as const, label: 'Filter Trafik & Proteksi DDoS Edge', desc: 'Aktif otomatis pada jaringan Edge Vercel / Cloudflare.' },
+            { key: 'maintenanceMode' as const, label: 'Penanda Mode Pemeliharaan', desc: 'Tandai status pemeliharaan saat dilakukan migrasi besar.' },
+          ].map((opt) => (
+            <div
+              key={opt.key}
+              className="flex items-center justify-between gap-3 p-3.5 bg-[#F6F2EA] rounded-2xl border border-[#E3DAC8]"
+            >
+              <div>
+                <p className="text-xs font-bold text-[#26201B]">{opt.label}</p>
+                <p className="text-[11px] text-[#6B6156]">{opt.desc}</p>
               </div>
-              <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">{f.desc}</p>
+              <button
+                type="button"
+                onClick={() => setConfig({ ...config, [opt.key]: !config[opt.key] })}
+                className={`w-11 h-6 rounded-full relative transition-colors shrink-0 cursor-pointer ${
+                  config[opt.key] ? 'bg-[#1B4332]' : 'bg-[#D6CBB8]'
+                }`}
+              >
+                <span
+                  className={`w-5 h-5 bg-[#FFFDF8] rounded-full absolute top-0.5 shadow-sm transition-all ${
+                    config[opt.key] ? 'left-[22px]' : 'left-0.5'
+                  }`}
+                />
+              </button>
             </div>
-          </motion.div>
-        ))}
-      </div>
+          ))}
+        </div>
 
-      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex items-start gap-4">
-        <Lock size={18} className="text-slate-400 shrink-0 mt-0.5" />
-        <p className="text-xs text-slate-500 leading-relaxed">Konfigurasi Cloudflare hanya dapat diubah melalui dashboard resmi Cloudflare. Halaman ini menampilkan status terkini dari API zona yang terdaftar.</p>
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={saving}
+          className="px-5 py-2.5 bg-[#1B4332] hover:bg-[#2D6A4F] text-[#FFFDF8] rounded-xl text-xs font-bold flex items-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
+        >
+          {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+          Simpan Pengaturan Keamanan
+        </button>
       </div>
     </div>
   );

@@ -1,172 +1,241 @@
 'use client';
 
-import React, { useState } from 'react';
-import { 
-  Printer, 
-  RefreshCw, 
-  Settings2, 
-  CheckCircle2, 
-  AlertCircle, 
-  FileText, 
+import React, { useEffect, useState } from 'react';
+import {
+  Printer,
+  Settings2,
+  CheckCircle2,
+  AlertCircle,
+  FileText,
   ArrowLeft,
-  Search,
-  Monitor
+  Save,
+  Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { getSystemSetting, saveSystemSetting } from '@/app/actions/system-settings';
 
-const mockPrinters = [
-  { id: '1', name: 'EPSON L3210 Series', type: 'Inkjet', status: 'Online', isDefault: true },
-  { id: '2', name: 'HP LaserJet Pro M404n', type: 'Laser', status: 'Offline', isDefault: false },
-  { id: '3', name: 'Canon G3010 series', type: 'Inkjet', status: 'Online', isDefault: false },
-];
+interface PrinterConfig {
+  defaultPrinterName: string;
+  paperSize: 'A4' | 'F4' | 'Legal';
+  orientation: 'Portrait' | 'Landscape';
+  marginMm: number;
+  showKopSurat: boolean;
+  showQrVerifikasi: boolean;
+}
+
+const DEFAULT_PRINTER: PrinterConfig = {
+  defaultPrinterName: 'Printer Default Perangkat (Browser)',
+  paperSize: 'F4',
+  orientation: 'Portrait',
+  marginMm: 20,
+  showKopSurat: true,
+  showQrVerifikasi: true,
+};
 
 export default function PrinterSettings() {
-  const [isScanning, setIsScanning] = useState(false);
-  const [selectedPrinter, setSelectedPrinter] = useState('1');
+  const [config, setConfig] = useState<PrinterConfig>(DEFAULT_PRINTER);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  const handleScan = () => {
-    setIsScanning(true);
-    setTimeout(() => setIsScanning(false), 2000);
+  useEffect(() => {
+    getSystemSetting<PrinterConfig>('printer', DEFAULT_PRINTER)
+      .then((res) => setConfig(res))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleSave = async () => {
+    setSaving(true);
+    setFeedback(null);
+    const res = await saveSystemSetting('printer', config);
+    setSaving(false);
+    setFeedback(
+      res.success
+        ? { type: 'success', message: 'Preferensi cetak & standar kertas berhasil disimpan ke Neon.' }
+        : { type: 'error', message: res.error || 'Gagal menyimpan preferensi.' }
+    );
   };
 
+  if (loading) {
+    return (
+      <div className="py-16 flex items-center justify-center text-[#6B6156] gap-2 text-sm font-semibold">
+        <Loader2 className="animate-spin text-[#1B4332]" size={20} /> Memuat preferensi printer...
+      </div>
+    );
+  }
+
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-20">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+    <div className="max-w-4xl mx-auto space-y-6 pb-10">
+      <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Link href="/admin/settings" className="p-2 hover:bg-slate-100 rounded-full transition-all text-slate-500">
-            <ArrowLeft size={24} />
+          <Link
+            href="/admin/settings"
+            className="w-10 h-10 bg-[#FFFDF8] rounded-xl border border-[#E3DAC8] flex items-center justify-center text-[#6B6156] hover:text-[#1B4332] hover:border-[#2D6A4F] transition-colors"
+          >
+            <ArrowLeft size={18} />
           </Link>
           <div>
-            <h1 className="text-2xl font-black text-slate-800 tracking-tight">Pengaturan Printer</h1>
-            <p className="text-slate-500 text-sm font-medium">Konfigurasi perangkat cetak untuk dokumen SID.</p>
+            <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#26201B] flex items-center gap-3">
+              <span className="w-10 h-10 bg-[#FBF3E0] text-[#9A6714] rounded-xl flex items-center justify-center">
+                <Printer size={20} />
+              </span>
+              Preferensi Printer &amp; Cetak Surat
+            </h1>
+            <p className="text-[#6B6156] text-xs sm:text-sm mt-1">
+              Standarisasi kertas F4/A4, margin, dan tampilan kop surat untuk seluruh dokumen desa.
+            </p>
           </div>
         </div>
-        <button 
-          onClick={handleScan}
-          disabled={isScanning}
-          className="flex items-center gap-2 px-6 py-3 bg-slate-800 text-white rounded-2xl font-bold hover:bg-slate-700 transition-all disabled:opacity-50"
-        >
-          <RefreshCw size={18} className={isScanning ? 'animate-spin' : ''} />
-          {isScanning ? 'Mencari...' : 'Pindai Perangkat'}
-        </button>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-8">
-        {/* Printer List */}
-        <div className="md:col-span-2 space-y-6">
-           <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
-              <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-                 <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Printer Terdeteksi</h3>
-                 <span className="px-2 py-1 bg-emerald-100 text-emerald-600 rounded text-[10px] font-bold uppercase">{mockPrinters.length} Perangkat</span>
-              </div>
-              <div className="divide-y divide-slate-100">
-                 {mockPrinters.map((printer) => (
-                   <div 
-                    key={printer.id}
-                    onClick={() => setSelectedPrinter(printer.id)}
-                    className={`p-6 flex items-center justify-between cursor-pointer transition-all hover:bg-slate-50 ${
-                      selectedPrinter === printer.id ? 'bg-emerald-50/30 border-l-4 border-emerald-500' : ''
-                    }`}
-                   >
-                      <div className="flex items-center gap-4">
-                         <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                           printer.status === 'Online' ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-400'
-                         }`}>
-                            <Printer size={24} />
-                         </div>
-                         <div>
-                            <p className="font-bold text-slate-800 flex items-center gap-2">
-                              {printer.name}
-                              {printer.isDefault && <CheckCircle2 size={14} className="text-emerald-500" />}
-                            </p>
-                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{printer.type} • {printer.status}</p>
-                         </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                         {selectedPrinter === printer.id && (
-                           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-6 h-6 bg-emerald-500 text-white rounded-full flex items-center justify-center shadow-lg shadow-emerald-200">
-                             <CheckCircle2 size={14} />
-                           </motion.div>
-                         )}
-                      </div>
-                   </div>
-                 ))}
-              </div>
-           </div>
+      {feedback && (
+        <div
+          className={`p-4 rounded-2xl border flex items-center gap-2.5 text-xs font-bold ${
+            feedback.type === 'success'
+              ? 'bg-[#E6F0EA] border-[#2D6A4F]/30 text-[#1B4332]'
+              : 'bg-[#FAEDE7] border-[#B8502A]/30 text-[#B8502A]'
+          }`}
+        >
+          {feedback.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+          <span>{feedback.message}</span>
+        </div>
+      )}
 
-           {/* Test Print Box */}
-           <div className="bg-emerald-900 rounded-[2rem] p-8 text-white flex items-center justify-between overflow-hidden relative shadow-xl shadow-emerald-100">
-              <div className="absolute top-0 right-0 p-4 opacity-10">
-                 <FileText size={100} />
+      <div className="grid md:grid-cols-5 gap-6">
+        <div className="md:col-span-3 bg-[#FFFDF8] p-6 rounded-3xl border border-[#E3DAC8] shadow-sm space-y-5">
+          <div className="flex items-center gap-2.5 pb-4 border-b border-[#ECE5D8]">
+            <Settings2 size={18} className="text-[#2D6A4F]" />
+            <h2 className="font-bold text-[#26201B] text-sm">Standar Kertas &amp; Tata Letak</h2>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-[#6B6156] mb-1.5">
+                Label Printer Balai Desa
+              </label>
+              <input
+                type="text"
+                value={config.defaultPrinterName}
+                onChange={(e) => setConfig({ ...config, defaultPrinterName: e.target.value })}
+                placeholder="Contoh: Epson L3210 Loket Pelayanan"
+                className="w-full bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-[#26201B] focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/25 focus:border-[#2D6A4F]"
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-[#6B6156] mb-1.5">Ukuran Kertas</label>
+                <select
+                  value={config.paperSize}
+                  onChange={(e) =>
+                    setConfig({ ...config, paperSize: e.target.value as PrinterConfig['paperSize'] })
+                  }
+                  className="w-full bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl px-3 py-2.5 text-xs font-bold text-[#26201B]"
+                >
+                  <option value="F4">F4 / Folio</option>
+                  <option value="A4">A4</option>
+                  <option value="Legal">Legal</option>
+                </select>
               </div>
-              <div className="relative z-10">
-                 <h4 className="font-bold text-lg mb-1 tracking-tight">Uji Coba Printer</h4>
-                 <p className="text-emerald-200/70 text-xs">Pastikan kertas A4 sudah terpasang.</p>
+
+              <div>
+                <label className="block text-xs font-bold text-[#6B6156] mb-1.5">Orientasi</label>
+                <select
+                  value={config.orientation}
+                  onChange={(e) =>
+                    setConfig({
+                      ...config,
+                      orientation: e.target.value as PrinterConfig['orientation'],
+                    })
+                  }
+                  className="w-full bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl px-3 py-2.5 text-xs font-bold text-[#26201B]"
+                >
+                  <option value="Portrait">Portrait</option>
+                  <option value="Landscape">Landscape</option>
+                </select>
               </div>
-              <button className="relative z-10 px-6 py-3 bg-white text-emerald-900 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-emerald-50 transition-all shadow-lg">
-                 Cetak Test Page
-              </button>
-           </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#6B6156] mb-1.5">Margin (mm)</label>
+                <input
+                  type="number"
+                  min={5}
+                  max={40}
+                  value={config.marginMm}
+                  onChange={(e) => setConfig({ ...config, marginMm: Number(e.target.value) || 20 })}
+                  className="w-full bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl px-3 py-2.5 text-xs font-bold text-[#26201B]"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2.5 pt-1">
+              {[
+                {
+                  key: 'showKopSurat' as const,
+                  label: 'Tampilkan Kop Surat Resmi Desa',
+                  desc: 'Otomatis menyertakan logo & alamat balai desa di bagian atas surat.',
+                },
+                {
+                  key: 'showQrVerifikasi' as const,
+                  label: 'Sertakan QR Code Verifikasi',
+                  desc: 'Menampilkan tautan verifikasi keaslian surat pada bagian tanda tangan.',
+                },
+              ].map((opt) => (
+                <div
+                  key={opt.key}
+                  className="flex items-center justify-between gap-3 p-3.5 bg-[#F6F2EA] rounded-2xl border border-[#E3DAC8]"
+                >
+                  <div>
+                    <p className="text-xs font-bold text-[#26201B]">{opt.label}</p>
+                    <p className="text-[11px] text-[#6B6156]">{opt.desc}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setConfig({ ...config, [opt.key]: !config[opt.key] })}
+                    className={`w-11 h-6 rounded-full relative transition-colors shrink-0 cursor-pointer ${
+                      config[opt.key] ? 'bg-[#1B4332]' : 'bg-[#D6CBB8]'
+                    }`}
+                  >
+                    <span
+                      className={`w-5 h-5 bg-[#FFFDF8] rounded-full absolute top-0.5 shadow-sm transition-all ${
+                        config[opt.key] ? 'left-[22px]' : 'left-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving}
+            className="px-5 py-2.5 bg-[#1B4332] hover:bg-[#2D6A4F] text-[#FFFDF8] rounded-xl text-xs font-bold flex items-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+            Simpan Preferensi Cetak
+          </button>
         </div>
 
-        {/* Configuration */}
-        <div className="md:col-span-1 space-y-6">
-           <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-6">
-              <div className="flex items-center gap-2 text-slate-800 font-bold border-b border-slate-50 pb-4 mb-2">
-                 <Settings2 size={18} className="text-emerald-600" /> Preferensi Cetak
-              </div>
-              
-              <div className="space-y-4">
-                 <div>
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Ukuran Kertas Default</label>
-                    <select className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 outline-none">
-                       <option>A4 (210 x 297 mm)</option>
-                       <option>F4 / Folio (215 x 330 mm)</option>
-                       <option>Letter</option>
-                    </select>
-                 </div>
-                 <div>
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Orientasi</label>
-                    <div className="grid grid-cols-2 gap-2">
-                       <button className="px-3 py-2 bg-emerald-600 text-white rounded-lg text-[10px] font-bold">PORTRAIT</button>
-                       <button className="px-3 py-2 bg-slate-100 text-slate-400 rounded-lg text-[10px] font-bold">LANDSCAPE</button>
-                    </div>
-                 </div>
-                 <div className="pt-4 space-y-3">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-600">
-                       <span>Cetak Background</span>
-                       <div className="w-10 h-5 bg-emerald-500 rounded-full relative">
-                          <div className="w-3 h-3 bg-white rounded-full absolute right-1 top-1"></div>
-                       </div>
-                    </div>
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-600">
-                       <span>Gunakan Watermark Desa</span>
-                       <div className="w-10 h-5 bg-slate-200 rounded-full relative">
-                          <div className="w-3 h-3 bg-white rounded-full absolute left-1 top-1"></div>
-                       </div>
-                    </div>
-                 </div>
-              </div>
+        <div className="md:col-span-2 bg-[#1B4332] text-[#FFFDF8] p-6 rounded-3xl border border-[#275A44] flex flex-col justify-between space-y-6">
+          <div className="space-y-3">
+            <div className="w-11 h-11 rounded-xl bg-[#C68B2C]/25 text-[#E8B85C] flex items-center justify-center">
+              <FileText size={22} />
+            </div>
+            <h3 className="font-serif text-lg font-bold">Uji Cetak Browser</h3>
+            <p className="text-xs text-[#D8E8DF]/85 leading-relaxed">
+              Karena aplikasi berjalan di cloud Vercel, pencetakan dokumen memanfaatkan dialog cetak sistem operasi agar mendukung semua printer USB maupun jaringan kantor desa.
+            </p>
+          </div>
 
-              <div className="pt-6 border-t border-slate-50">
-                 <div className="p-4 bg-amber-50 rounded-2xl border border-amber-100 flex gap-3">
-                    <AlertCircle className="text-amber-600 shrink-0" size={18} />
-                    <p className="text-[10px] text-amber-700 font-medium leading-relaxed">Sistem akan otomatis menggunakan Printer Default Windows jika perangkat yang dipilih tidak merespon.</p>
-                 </div>
-              </div>
-           </div>
-
-           <div className="bg-slate-100 p-6 rounded-[2rem] border border-slate-200 flex items-center gap-4">
-              <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-500 shadow-sm border border-slate-200">
-                 <Monitor size={18} />
-              </div>
-              <div>
-                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Status Client</p>
-                 <p className="text-xs font-bold text-slate-700 tracking-tight">Koneksi PC Aktif</p>
-              </div>
-           </div>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="w-full py-3 bg-[#FFFDF8] hover:bg-[#FBF3E0] text-[#1B4332] rounded-xl text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Buka Dialog Uji Cetak
+          </button>
         </div>
       </div>
     </div>

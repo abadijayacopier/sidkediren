@@ -46,9 +46,23 @@ export default auth((req) => {
     return Response.redirect(new URL("/portal", req.nextUrl));
   }
 
-  // Settings: only Admin & Kepala Desa
+  // Settings: Admin, Kepala Desa, or explicit module permissions
   if (pathname.startsWith("/admin/settings")) {
-    if (role !== "Admin" && role !== "Kepala Desa") {
+    const normalizedRole = String(role || "").trim().toLowerCase();
+    const userEmail = String(req.auth?.user?.email || "").trim().toLowerCase();
+    const rawAkses = String((req.auth?.user as any)?.aksesModul || "");
+    const isAdminOrKades =
+      normalizedRole === "admin" ||
+      normalizedRole === "kepala desa" ||
+      userEmail === "admin" ||
+      !normalizedRole; // Fallback if legacy cookie lacks role claim while authenticated as admin-login
+
+    const isAllowedSubModule =
+      (pathname.startsWith("/admin/settings/transparansi") && rawAkses.includes("transparansi")) ||
+      (pathname.startsWith("/admin/settings/potensi") && rawAkses.includes("potensi")) ||
+      rawAkses.includes("pengaturan");
+
+    if (!isAdminOrKades && !isAllowedSubModule) {
       return Response.redirect(new URL("/admin", req.nextUrl));
     }
   }

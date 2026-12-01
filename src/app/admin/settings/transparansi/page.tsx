@@ -324,21 +324,21 @@ export default function AdminTransparansiPage() {
       </div>
 
       {/* Stats Quick View */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-emerald-600 p-6 rounded-[32px] text-white shadow-xl shadow-emerald-900/10 relative overflow-hidden">
-          <TrendingUp className="absolute right-[-20px] bottom-[-20px] w-32 h-32 text-white/10" />
-          <p className="text-white/60 text-[10px] font-bold uppercase tracking-[0.2em] mb-2">Total Pendapatan</p>
-          <h3 className="text-2xl font-bold">{formatIDR(items.filter(i => i.kategori?.jenis === 'PENDAPATAN').reduce((acc, curr) => acc + Number(curr.anggaran), 0))}</h3>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="bg-[#1B4332] p-6 rounded-3xl text-[#FFFDF8] shadow-md border border-[#2D6A4F] relative overflow-hidden">
+          <TrendingUp className="absolute right-[-16px] bottom-[-16px] w-28 h-28 text-white/10" />
+          <p className="text-[#D8E8DF]/80 text-[10px] font-bold uppercase tracking-[0.18em] mb-2">Total Pendapatan</p>
+          <h3 className="text-2xl font-extrabold">{formatIDR(items.filter(i => i.kategori?.jenis === 'PENDAPATAN').reduce((acc, curr) => acc + Number(curr.anggaran), 0))}</h3>
         </div>
-        <div className="bg-slate-800 p-6 rounded-[32px] text-white shadow-xl shadow-slate-900/10 relative overflow-hidden">
-          <BarChart className="absolute right-[-20px] bottom-[-20px] w-32 h-32 text-white/10" />
-          <p className="text-white/60 text-[10px] font-bold uppercase tracking-[0.2em] mb-2">Total Belanja</p>
-          <h3 className="text-2xl font-bold">{formatIDR(items.filter(i => i.kategori?.jenis === 'BELANJA').reduce((acc, curr) => acc + Number(curr.anggaran), 0))}</h3>
+        <div className="bg-[#26201B] p-6 rounded-3xl text-[#FFFDF8] shadow-md border border-[#3D342C] relative overflow-hidden">
+          <BarChart className="absolute right-[-16px] bottom-[-16px] w-28 h-28 text-[#E8B85C]/15" />
+          <p className="text-[#E8D5C4]/80 text-[10px] font-bold uppercase tracking-[0.18em] mb-2">Total Belanja</p>
+          <h3 className="text-2xl font-extrabold">{formatIDR(items.filter(i => i.kategori?.jenis === 'BELANJA').reduce((acc, curr) => acc + Number(curr.anggaran), 0))}</h3>
         </div>
-        <div className="bg-white p-6 rounded-[32px] border border-slate-100 shadow-lg relative overflow-hidden">
-          <LayoutDashboard className="absolute right-[-20px] bottom-[-20px] w-32 h-32 text-slate-50" />
-          <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em] mb-2">Pembiayaan / Silpa</p>
-          <h3 className="text-2xl font-bold text-slate-800">{formatIDR(items.filter(i => i.kategori?.jenis === 'PEMBIAYAAN').reduce((acc, curr) => acc + Number(curr.anggaran), 0))}</h3>
+        <div className="bg-[#FFFDF8] p-6 rounded-3xl border border-[#E3DAC8] shadow-sm relative overflow-hidden">
+          <LayoutDashboard className="absolute right-[-16px] bottom-[-16px] w-28 h-28 text-[#C68B2C]/15" />
+          <p className="text-[#6B6156] text-[10px] font-bold uppercase tracking-[0.18em] mb-2">Pembiayaan / Silpa</p>
+          <h3 className="text-2xl font-extrabold text-[#26201B]">{formatIDR(items.filter(i => i.kategori?.jenis === 'PEMBIAYAAN').reduce((acc, curr) => acc + Number(curr.anggaran), 0))}</h3>
         </div>
       </div>
 

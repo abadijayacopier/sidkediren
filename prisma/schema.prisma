@@ -664,3 +664,12 @@ model GisCustomLayer {
   @@index([layerType])
   @@map("gis_custom_layer")
 }
+
+// --- PENGATURAN SISTEM KEY-VALUE ---
+model SystemSetting {
+  key       String   @id @db.VarChar(100)
+  value     String   @db.Text // JSON payload
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_setting")
+}

@@ -203,7 +203,7 @@ export default function PosyanduDashboard() {
 
     if (isStunted) {
       status = status === 'Normal' ? 'Stunting' : `${status} & Stunting`;
-      if (status.includes('Stunting')) color = 'bg-purple-50 text-purple-600 border-purple-200';
+      if (status.includes('Stunting')) color = 'bg-[#FAEDE7] text-[#B8502A] border-[#B8502A]/30';
     }
 
     return { status, color, isStunted, statusTb, idealBb, idealTb, sdDown, sdUp, tbSdDown };
@@ -1048,10 +1048,10 @@ export default function PosyanduDashboard() {
                        type="button"
                        onClick={() => setHasPmt(!hasPmt)}
                        className={`flex items-center gap-3 p-3 rounded-2xl border transition-all ${
-                         hasPmt ? 'bg-purple-50 border-purple-400 text-purple-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                         hasPmt ? 'bg-[#FBF3E0] border-[#C68B2C] text-[#9A6714]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                        }`}
                      >
-                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${hasPmt ? 'bg-purple-100' : 'bg-slate-100'}`}>🍲</div>
+                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${hasPmt ? 'bg-[#C68B2C]/20' : 'bg-slate-100'}`}>🍲</div>
                        <div className="text-left">
                          <p className="text-xs font-bold">Pemberian PMT</p>
                          <p className="text-[9px] text-slate-400">Nutrisi Tambahan</p>
@@ -1380,7 +1380,7 @@ export default function PosyanduDashboard() {
                                     <td className="px-4 py-3 text-center font-bold text-slate-800">{p.beratBadan} kg</td>
                                     <td className="px-4 py-3 text-center text-slate-600">{p.tinggiBadan} cm</td>
                                     <td className="px-4 py-3 text-center">
-                                      <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wide ${st.isStunted ? 'bg-purple-100 text-purple-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                                      <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wide ${st.isStunted ? 'bg-[#FAEDE7] text-[#B8502A]' : 'bg-[#E6F0EA] text-[#1B4332]'}`}>
                                         {p.statusGizi}
                                       </span>
                                     </td>

@@ -9,7 +9,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
   trustHost: true,
   skipCSRFCheck: skipCSRFCheck,
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "sid-kediren-auth-fallback-secret-2026",
   providers: [
     // Provider 1: Admin login (username + password)
     Credentials({

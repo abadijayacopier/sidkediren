@@ -3,24 +3,77 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #F6F2EA;
+  --foreground: #26201B;
+  --desa-canvas: #F6F2EA;
+  --desa-surface: #FFFDF8;
+  --desa-border: #E3DAC8;
+  --desa-forest: #1B4332;
+  --desa-leaf: #2D6A4F;
+  --desa-harvest: #C68B2C;
+  --desa-clay: #B8502A;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Custom classes for premium feel */
+/* Rural subtle woven linen grain background for Admin Workspace */
+.rural-canvas {
+  background-color: #F6F2EA;
+  background-image:
+    radial-gradient(rgba(27, 67, 50, 0.04) 1px, transparent 0),
+    radial-gradient(rgba(198, 139, 44, 0.035) 1px, transparent 0);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+/* Warm card surface & harmonized tokens across all admin sub-modules */
+.admin-rural-theme .bg-white {
+  background-color: #FFFDF8;
+}
+
+.admin-rural-theme .border-slate-200,
+.admin-rural-theme .border-slate-100 {
+  border-color: #E3DAC8;
+}
+
+.admin-rural-theme .bg-slate-50 {
+  background-color: #F3EEE3;
+}
+
+.admin-rural-theme .text-slate-800,
+.admin-rural-theme .text-slate-900 {
+  color: #26201B;
+}
+
+.admin-rural-theme .text-slate-500,
+.admin-rural-theme .text-slate-600 {
+  color: #6B6156;
+}
+
+/* Custom subtle warm scrollbars */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(227, 218, 200, 0.45);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(198, 139, 44, 0.55);
+}
+
+/* Custom classes for warm rural feel */
 .glass-card {
-  @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-xl;
+  @apply bg-[#FFFDF8]/90 backdrop-blur-md border border-[#E3DAC8] shadow-sm;
 }

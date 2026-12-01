@@ -1,253 +1,444 @@
 'use client';
 
-import React from 'react';
-import { 
-  Settings, 
-  Building, 
-  Database, 
-  Shield, 
-  Send, 
-  MessageCircle, 
-  Printer, 
-  Lock, 
+import React, { useEffect, useState } from 'react';
+import {
+  Settings,
+  Building,
+  Building2,
+  Database,
+  Shield,
+  Send,
+  MessageCircle,
+  Printer,
+  Lock,
   RefreshCw,
   ChevronRight,
-  ArrowUpCircle,
   TrendingUp,
-  Cloud,
-  QrCode,
-  Fingerprint,
-  Zap,
   Newspaper,
   Palmtree,
   HeartPulse,
   Users,
   MapPin,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Search,
+  Activity,
+  CheckCircle2,
+  Loader2,
+  Sprout,
 } from 'lucide-react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { getSystemHealth } from '@/app/actions/system-settings';
 
-const settingMenus = [
+interface SettingItem {
+  title: string;
+  description: string;
+  href: string;
+  statusKey?: keyof HealthData['statuses'];
+  defaultStatus: string;
+  icon: React.ReactNode;
+  tone: 'forest' | 'leaf' | 'harvest' | 'clay';
+}
+
+interface SettingGroup {
+  id: string;
+  heading: string;
+  subheading: string;
+  items: SettingItem[];
+}
+
+type HealthData = Awaited<ReturnType<typeof getSystemHealth>>;
+
+const SETTING_GROUPS: SettingGroup[] = [
   {
-    title: 'Profil Desa Kediren',
-    description: 'Data wilayah, visi misi, and struktur organisasi sesuai standar Kemendes.',
-    icon: <Building className="text-emerald-600" />,
-    href: '/admin/settings/profil',
-    status: 'Lengkap',
-    color: 'bg-emerald-50'
+    id: 'pemerintahan',
+    heading: 'Identitas & Pemerintahan Desa',
+    subheading: 'Profil resmi desa, struktur perangkat, batas wilayah dusun, dan hak akses operator.',
+    items: [
+      {
+        title: 'Profil Desa & Struktur',
+        description: 'Visi misi, sejarah, landing page, logo desa, dan susunan perangkat desa.',
+        icon: <Building size={20} />,
+        href: '/admin/settings/profil',
+        statusKey: 'profil',
+        defaultStatus: 'Aktif',
+        tone: 'forest',
+      },
+      {
+        title: 'Identitas Kop Surat',
+        description: 'Atur alamat resmi, kode desa, kepala desa, dan NIP untuk header surat keluar.',
+        icon: <Building2 size={20} />,
+        href: '/admin/settings/desa',
+        statusKey: 'profil',
+        defaultStatus: 'Aktif',
+        tone: 'leaf',
+      },
+      {
+        title: 'Manajemen Wilayah',
+        description: 'Kelola pembagian wilayah Dusun, RW, RT, dan data aparatur kewilayahan.',
+        icon: <MapPin size={20} />,
+        href: '/admin/wilayah',
+        defaultStatus: 'Aktif',
+        tone: 'leaf',
+      },
+      {
+        title: 'Manajemen Pengguna & RBAC',
+        description: 'Kelola akun admin, perangkat desa, kepala desa, serta izin akses tiap modul.',
+        icon: <Users size={20} />,
+        href: '/admin/settings/users',
+        defaultStatus: 'Aktif',
+        tone: 'harvest',
+      },
+    ],
   },
   {
-    title: 'Manajemen Wilayah',
-    description: 'Atur data pembagian area Dusun, RT, RW, dan aparatur kewilayahan desa.',
-    icon: <MapPin className="text-teal-600" />,
-    href: '/admin/wilayah',
-    status: 'Aktif',
-    color: 'bg-teal-50'
+    id: 'layanan',
+    heading: 'Konten Publik & Pemberdayaan',
+    subheading: 'Pengelolaan informasi warga, transparansi anggaran, ekonomi lokal, dan kader desa.',
+    items: [
+      {
+        title: 'Transparansi & APBDes',
+        description: 'Kelola anggaran pendapatan, belanja desa, realisasi, serta ekspor/impor Excel.',
+        icon: <TrendingUp size={20} />,
+        href: '/admin/settings/transparansi',
+        defaultStatus: 'Aktif',
+        tone: 'forest',
+      },
+      {
+        title: 'Berita & Pengumuman Desa',
+        description: 'Tulis, terbitkan, dan arsipkan kabar kegiatan desa untuk portal publik.',
+        icon: <Newspaper size={20} />,
+        href: '/admin/berita',
+        defaultStatus: 'Aktif',
+        tone: 'leaf',
+      },
+      {
+        title: 'Potensi, UMKM & Wisata',
+        description: 'Katalog produk unggulan warga, destinasi wisata desa, dan titik lokasi.',
+        icon: <Palmtree size={20} />,
+        href: '/admin/settings/potensi',
+        defaultStatus: 'Aktif',
+        tone: 'harvest',
+      },
+      {
+        title: 'Master Posyandu',
+        description: 'Atur daftar posyandu aktif dan cakupan wilayah dusun untuk e-KMS balita.',
+        icon: <HeartPulse size={20} />,
+        href: '/admin/settings/posyandu',
+        defaultStatus: 'Aktif',
+        tone: 'clay',
+      },
+      {
+        title: 'Master Kader TP PKK',
+        description: 'Kelola daftar pengurus TP PKK, jabatan, wilayah tugas, dan kontak aktif.',
+        icon: <Users size={20} />,
+        href: '/admin/settings/pkk',
+        defaultStatus: 'Aktif',
+        tone: 'clay',
+      },
+    ],
   },
   {
-    title: 'Manajemen Posyandu',
-    description: 'Kelola nama posyandu, alamat cakupan dusun, and operasional pos pelayanan.',
-    icon: <HeartPulse className="text-rose-600" />,
-    href: '/admin/settings/posyandu',
-    status: 'Aktif',
-    color: 'bg-rose-50'
+    id: 'integrasi',
+    heading: 'Integrasi Cloud & Notifikasi',
+    subheading: 'Hubungkan SID Kediren dengan Google Sheets, Telegram, WhatsApp, dan domain desa.',
+    items: [
+      {
+        title: 'Google Sheets Auto-Sync',
+        description: 'Otomatis buat Spreadsheet & sinkronkan rekap e-KMS, LAMPID, Surat, APBDes & PKK.',
+        icon: <FileSpreadsheet size={20} />,
+        href: '/admin/settings/sheets',
+        statusKey: 'sheets',
+        defaultStatus: 'Siap',
+        tone: 'forest',
+      },
+      {
+        title: 'Bot Telegram Desa',
+        description: 'Kirim notifikasi otomatis permohonan surat & mutasi ke grup perangkat desa.',
+        icon: <Send size={20} />,
+        href: '/admin/settings/telegram',
+        statusKey: 'telegram',
+        defaultStatus: 'Belum Diatur',
+        tone: 'leaf',
+      },
+      {
+        title: 'WhatsApp Gateway',
+        description: 'Integrasikan API WhatsApp (Fonnte/Wablas/WAHA) untuk kabar layanan warga.',
+        icon: <MessageCircle size={20} />,
+        href: '/admin/settings/whatsapp',
+        statusKey: 'whatsapp',
+        defaultStatus: 'Belum Diatur',
+        tone: 'leaf',
+      },
+      {
+        title: 'Domain & Keamanan Edge',
+        description: 'Pengaturan domain desa, proteksi SSL/HTTPS, dan mode pemeliharaan.',
+        icon: <Shield size={20} />,
+        href: '/admin/settings/cloudflare',
+        statusKey: 'cloudflare',
+        defaultStatus: 'Vercel Edge SSL',
+        tone: 'harvest',
+      },
+    ],
   },
   {
-    title: 'Manajemen Kader PKK',
-    description: 'Kelola daftar pengurus TP PKK, jabatan, wilayah tugas dusun, dan kontak aktif.',
-    icon: <Users className="text-rose-600" />,
-    href: '/admin/settings/pkk',
-    status: 'Aktif',
-    color: 'bg-rose-50'
+    id: 'sistem',
+    heading: 'Backup, Perangkat & Sistem',
+    subheading: 'Pencadangan basis data Neon, standar cetak surat, keamanan 2FA, dan versi aplikasi.',
+    items: [
+      {
+        title: 'Backup & Restore Neon',
+        description: 'Unduh cadangan penuh seluruh data desa dalam format JSON terenkripsi sesi.',
+        icon: <Database size={20} />,
+        href: '/admin/settings/backup',
+        defaultStatus: 'Neon Cloud',
+        tone: 'forest',
+      },
+      {
+        title: 'Preferensi Printer & Cetak',
+        description: 'Atur ukuran kertas default (A4/F4), margin, kop surat, dan uji cetak dokumen.',
+        icon: <Printer size={20} />,
+        href: '/admin/settings/printer',
+        statusKey: 'printer',
+        defaultStatus: 'Default A4',
+        tone: 'harvest',
+      },
+      {
+        title: 'Keamanan 2FA Admin',
+        description: 'Aktifkan autentikasi dua faktor untuk perlindungan tambahan panel admin.',
+        icon: <Lock size={20} />,
+        href: '/admin/settings/2fa',
+        statusKey: 'twoFa',
+        defaultStatus: 'Nonaktif',
+        tone: 'clay',
+      },
+      {
+        title: 'Versi & Pembaruan Sistem',
+        description: 'Riwayat pembaruan SID Desa Kediren v2.2 dan informasi deploy Vercel + GitHub.',
+        icon: <RefreshCw size={20} />,
+        href: '/admin/settings/update',
+        defaultStatus: 'v2.2.0',
+        tone: 'leaf',
+      },
+    ],
   },
-  {
-    title: 'Manajemen Pengguna',
-    description: 'Kelola akun administrator, staf desa, operator, dan penugasan hak akses.',
-    icon: <Users className="text-cyan-600" />,
-    href: '/admin/settings/users',
-    status: 'Aktif',
-    color: 'bg-cyan-50'
-  },
-  {
-    title: 'Berita Desa',
-    description: 'Kelola artikel berita, pengumuman, dan kegiatan terbaru untuk warga.',
-    icon: <Newspaper className="text-emerald-600" />,
-    href: '/admin/berita',
-    status: 'Aktif',
-    color: 'bg-emerald-50'
-  },
-  {
-    title: 'Transparansi & APBDes',
-    description: 'Manajemen data anggaran desa, realisasi belanja, dan monitoring program kerja.',
-    icon: <TrendingUp className="text-emerald-600" />,
-    href: '/admin/settings/transparansi',
-    status: 'Aktif',
-    color: 'bg-emerald-50'
-  },
-  {
-    title: 'Potensi & Wisata',
-    description: 'Manajemen destinasi wisata desa, galeri foto pesona alam, dan produk unggulan UMKM.',
-    icon: <Palmtree className="text-emerald-600" />,
-    href: '/admin/settings/potensi',
-    status: 'Aktif',
-    color: 'bg-emerald-50'
-  },
-  {
-    title: 'Backup & Restore',
-    description: 'Amankan data penduduk dan riwayat transaksi desa ke storage lokal atau cloud.',
-    icon: <Database className="text-blue-600" />,
-    href: '/admin/settings/backup',
-    status: 'Harian Aktif',
-    color: 'bg-blue-50'
-  },
-  {
-    title: 'Google Sheets Auto-Sync',
-    description: 'Otomatis buat Spreadsheet & sinkronkan rekap e-KMS, LAMPID, Surat, APBDes, dan PKK.',
-    icon: <FileSpreadsheet className="text-emerald-600" />,
-    href: '/admin/settings/sheets',
-    status: 'Baru',
-    color: 'bg-emerald-50'
-  },
-  {
-    title: 'Keamanan Cloudflare',
-    description: 'Konfigurasi proteksi DDoS, SSL, dan optimalisasi performa web desa.',
-    icon: <Shield className="text-orange-600" />,
-    href: '/admin/settings/cloudflare',
-    status: 'Terhubung',
-    color: 'bg-orange-50'
-  },
-  {
-    title: 'Bot Telegram Desa',
-    description: 'Notifikasi otomatis laporan mutasi dan persuratan ke grup perangkat desa.',
-    icon: <Send className="text-sky-500" />,
-    href: '/admin/settings/telegram',
-    status: 'Siap',
-    color: 'bg-sky-50'
-  },
-  {
-    title: 'WhatsApp Integration',
-    description: 'Tautkan nomor WhatsApp desa untuk pengiriman undangan digital.',
-    icon: <MessageCircle className="text-green-600" />,
-    href: '/admin/settings/whatsapp',
-    status: 'Perlu Scan',
-    color: 'bg-green-50'
-  },
-  {
-    title: 'Pengaturan Printer',
-    description: 'Deteksi printer yang terhubung ke PC untuk cetak dokumen langsung.',
-    icon: <Printer className="text-slate-600" />,
-    href: '/admin/settings/printer',
-    status: 'Default',
-    color: 'bg-slate-50'
-  },
-  {
-    title: 'Keamanan 2FA',
-    description: 'Tambah lapisan keamanan login menggunakan aplikasi authenticator.',
-    icon: <Lock className="text-red-600" />,
-    href: '/admin/settings/2fa',
-    status: 'Belum Aktif',
-    color: 'bg-red-50'
-  },
-  {
-    title: 'Update Fitur Otomatis',
-    description: 'Perbarui sistem langsung dari repositori Github (Release V2026.1.0.1).',
-    icon: <RefreshCw className="text-indigo-600" />,
-    href: '/admin/settings/update',
-    status: 'Coming Soon',
-    color: 'bg-indigo-50'
-  }
 ];
 
+const TONE_MAP = {
+  forest: 'bg-[#E6F0EA] text-[#1B4332] border-[#1B4332]/15',
+  leaf: 'bg-[#E8F3EC] text-[#2D6A4F] border-[#2D6A4F]/15',
+  harvest: 'bg-[#FBF3E0] text-[#9A6714] border-[#C68B2C]/20',
+  clay: 'bg-[#FAEDE7] text-[#B8502A] border-[#B8502A]/20',
+};
+
 export default function SettingsPage() {
+  const [search, setSearch] = useState('');
+  const [health, setHealth] = useState<HealthData | null>(null);
+  const [checkingHealth, setCheckingHealth] = useState(true);
+
+  const loadHealth = async () => {
+    setCheckingHealth(true);
+    try {
+      const res = await getSystemHealth();
+      setHealth(res);
+    } finally {
+      setCheckingHealth(false);
+    }
+  };
+
+  useEffect(() => {
+    loadHealth();
+  }, []);
+
+  const query = search.trim().toLowerCase();
+  const filteredGroups = SETTING_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter(
+      (item) =>
+        !query ||
+        item.title.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query) ||
+        group.heading.toLowerCase().includes(query)
+    ),
+  })).filter((g) => g.items.length > 0);
+
   return (
-    <div className="max-w-6xl mx-auto space-y-10 pb-20">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-           <h1 className="text-3xl font-black text-slate-800 tracking-tight flex items-center gap-3">
-             <div className="w-12 h-12 bg-white rounded-2xl shadow-sm border border-slate-200 flex items-center justify-center text-emerald-600">
-                <Settings size={28} />
-             </div>
-             Pusat Pengaturan
-           </h1>
-           <p className="text-slate-500 mt-2 font-medium">Konfigurasi infrastruktur digital dan identitas Desa Kediren.</p>
+    <div className="space-y-8 pb-8">
+      {/* Header Banner */}
+      <section className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] p-6 sm:p-7 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#1B4332] text-[#FBF3E0] flex items-center justify-center shrink-0 shadow-sm">
+            <Settings size={24} />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#26201B] tracking-tight">
+                Pusat Pengaturan
+              </h1>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#E6F0EA] text-[#1B4332] border border-[#1B4332]/15">
+                {health?.namaDesa || 'Desa Kediren'}
+              </span>
+            </div>
+            <p className="text-sm text-[#6B6156] mt-1">
+              Kelola profil desa, integrasi Google Sheets &amp; notifikasi, hingga pencadangan database Neon.
+            </p>
+          </div>
         </div>
-        <div className="px-4 py-2 bg-emerald-50 text-emerald-700 rounded-xl text-xs font-black uppercase tracking-widest border border-emerald-100 flex items-center gap-2">
-            <Fingerprint size={14} /> System Verified
-        </div>
-      </div>
 
-      {/* Grid Menu */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {settingMenus.map((menu, idx) => (
-          <motion.div
-            key={idx}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.05 }}
+        {/* Live Search Box */}
+        <div className="relative w-full lg:w-80">
+          <Search
+            size={16}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8B7F72]"
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari menu pengaturan..."
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-sm text-[#26201B] placeholder:text-[#8B7F72] focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/25 focus:border-[#2D6A4F]"
+          />
+        </div>
+      </section>
+
+      {/* Grouped Settings Cards */}
+      {filteredGroups.length === 0 ? (
+        <div className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] p-12 text-center space-y-2">
+          <p className="font-bold text-[#26201B] text-sm">
+            Pengaturan &ldquo;{search}&rdquo; tidak ditemukan
+          </p>
+          <button
+            type="button"
+            onClick={() => setSearch('')}
+            className="text-xs font-bold text-[#1B4332] hover:underline cursor-pointer"
           >
-            <Link 
-              href={menu.href}
-              className="group block bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm hover:shadow-xl hover:border-emerald-300 transition-all relative overflow-hidden"
-            >
-              {/* Decorative Background Icon */}
-              <div className="absolute -right-4 -bottom-4 opacity-[0.03] group-hover:opacity-[0.07] transition-all transform group-hover:scale-110">
-                {React.cloneElement(menu.icon as React.ReactElement, { size: 100 })}
-              </div>
-
-              <div className="flex flex-col h-full space-y-4">
-                <div className="flex items-start justify-between">
-                  <div className={`w-14 h-14 ${menu.color} rounded-2xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform`}>
-                    {React.cloneElement(menu.icon as React.ReactElement, { size: 28 })}
-                  </div>
-                  <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-tighter ${
-                    menu.status === 'Coming Soon' ? 'bg-slate-100 text-slate-400' : 'bg-emerald-100 text-emerald-600'
-                  }`}>
-                    {menu.status}
-                  </span>
-                </div>
-                
+            Tampilkan semua pengaturan
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-8">
+          {filteredGroups.map((group) => (
+            <section key={group.id} className="space-y-3.5">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1 px-1">
                 <div>
-                  <h3 className="font-bold text-slate-800 text-lg group-hover:text-emerald-700 transition-colors">{menu.title}</h3>
-                  <p className="text-xs text-slate-500 mt-2 leading-relaxed font-medium">{menu.description}</p>
+                  <h2 className="font-serif text-lg font-bold text-[#26201B]">{group.heading}</h2>
+                  <p className="text-xs text-[#6B6156]">{group.subheading}</p>
                 </div>
-
-                <div className="pt-4 flex items-center justify-between border-t border-slate-50">
-                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest group-hover:text-emerald-600 transition-colors">Buka Konfigurasi</span>
-                   <div className="w-8 h-8 bg-slate-50 text-slate-400 rounded-full flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-all">
-                      <ChevronRight size={16} />
-                   </div>
-                </div>
+                <span className="text-[11px] font-bold text-[#8B7F72]">
+                  {group.items.length} menu
+                </span>
               </div>
-            </Link>
-          </motion.div>
-        ))}
-      </div>
 
-      {/* Info Box */}
-      <div className="bg-slate-900 rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl">
-         <div className="absolute top-0 right-0 p-8 opacity-10">
-            <Cloud size={200} />
-         </div>
-         <div className="relative z-10 flex flex-col md:flex-row items-center gap-10">
-            <div className="w-24 h-24 bg-white/10 backdrop-blur-md rounded-3xl flex items-center justify-center shrink-0 border border-white/20">
-               <Zap size={48} className="text-amber-400" />
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {group.items.map((item) => {
+                  const liveStatus =
+                    item.statusKey && health?.statuses
+                      ? health.statuses[item.statusKey]
+                      : item.defaultStatus;
+
+                  const isPendingStatus =
+                    liveStatus.toLowerCase().includes('belum') ||
+                    liveStatus.toLowerCase().includes('perlu') ||
+                    liveStatus.toLowerCase().includes('nonaktif');
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="group bg-[#FFFDF8] p-5 rounded-2xl border border-[#E3DAC8] hover:border-[#2D6A4F] hover:shadow-md transition-all flex flex-col justify-between gap-4"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div
+                            className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-transform group-hover:scale-105 ${TONE_MAP[item.tone]}`}
+                          >
+                            {item.icon}
+                          </div>
+                          <span
+                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold ${
+                              isPendingStatus
+                                ? 'bg-[#FBF3E0] text-[#9A6714]'
+                                : 'bg-[#E6F0EA] text-[#1B4332]'
+                            }`}
+                          >
+                            {liveStatus}
+                          </span>
+                        </div>
+
+                        <div>
+                          <h3 className="font-bold text-[#26201B] text-base group-hover:text-[#1B4332] transition-colors">
+                            {item.title}
+                          </h3>
+                          <p className="text-xs text-[#6B6156] mt-1 leading-relaxed">
+                            {item.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="pt-3 border-t border-[#F0E9DC] flex items-center justify-between">
+                        <span className="text-[11px] font-bold text-[#8B7F72] group-hover:text-[#1B4332] transition-colors">
+                          Kelola Pengaturan
+                        </span>
+                        <div className="w-7 h-7 rounded-lg bg-[#F6F2EA] text-[#6B6156] group-hover:bg-[#1B4332] group-hover:text-[#FFFDF8] flex items-center justify-center transition-colors">
+                          <ChevronRight size={15} />
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {/* Live Infrastructure & Health Panel */}
+      <section className="rounded-3xl bg-[#1B4332] text-[#FFFDF8] p-6 sm:p-8 border border-[#275A44] shadow-md">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#C68B2C]/25 border border-[#E8B85C]/40 flex items-center justify-center text-[#E8B85C] shrink-0">
+              <Sprout size={24} />
             </div>
-            <div className="flex-1 text-center md:text-left">
-               <h2 className="text-2xl font-black tracking-tight mb-3">Enterprise Infrastructure Kediren</h2>
-               <p className="text-slate-400 text-sm max-w-2xl leading-relaxed">Sistem ini didukung oleh arsitektur Cloud yang aman. Semua pengaturan di atas memerlukan hak akses Administrator tertinggi untuk melakukan perubahan. Pastikan backup dilakukan secara berkala sebelum mengubah konfigurasi keamanan.</p>
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-serif text-lg sm:text-xl font-bold">
+                  Infrastruktur Cloud Desa Kediren
+                </h2>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-[#FBF3E0]">
+                  <CheckCircle2 size={12} className="text-[#E8B85C]" />
+                  {health?.ok ? `Neon Aktif (${health.latencyMs} ms)` : 'Memeriksa...'}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-[#D8E8DF]/85 max-w-2xl leading-relaxed">
+                Berjalan di Vercel Serverless + Neon PostgreSQL ({health?.dbSize || '—'}) dengan{' '}
+                {health?.usersCount ?? 0} akun petugas aktif dan {health?.pendudukCount ?? 0} data warga terdaftar.
+              </p>
             </div>
-            <div className="flex flex-col gap-3 shrink-0">
-               <button className="px-6 py-3 bg-white text-slate-900 rounded-2xl font-bold text-sm hover:bg-slate-100 transition-all">
-                  Dokumentasi Sistem
-               </button>
-               <button className="px-6 py-3 bg-white/10 border border-white/20 text-white rounded-2xl font-bold text-sm hover:bg-white/20 transition-all">
-                  Cek Status Server
-               </button>
-            </div>
-         </div>
-      </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={loadHealth}
+              disabled={checkingHealth}
+              className="px-4 py-2.5 rounded-xl bg-[#FFFDF8] hover:bg-[#FBF3E0] text-[#1B4332] font-bold text-xs flex items-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
+            >
+              {checkingHealth ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <Activity size={14} />
+              )}
+              Cek Status Neon
+            </button>
+            <Link
+              href="/admin/settings/backup"
+              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-[#FFFDF8] font-bold text-xs flex items-center gap-2 transition-colors"
+            >
+              <Database size={14} />
+              Backup Data
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

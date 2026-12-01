@@ -461,7 +461,7 @@ export default function PokjaIIBukuBakuPage() {
   return (
     <div className="min-h-screen bg-[#f8fafc] pb-24">
       {/* Header */}
-      <div className="bg-gradient-to-r from-sky-700 to-indigo-850 text-white shadow-lg sticky top-0 z-10 print:hidden">
+      <div className="bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] text-white shadow-lg sticky top-0 z-10 print:hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center space-x-3">
             <Link href="/admin/pkk" className="p-2 bg-white/10 hover:bg-white/20 rounded-lg transition">
@@ -842,7 +842,7 @@ export default function PokjaIIBukuBakuPage() {
                   <div className="space-y-6">
                     {/* Stats */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 print:hidden">
-                      <div className="bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-100 p-5 rounded-2xl">
+                      <div className="bg-gradient-to-br from-[#E6F0EA] to-[#FBF3E0] border border-sky-100 p-5 rounded-2xl">
                         <span className="text-slate-500 font-bold text-xs uppercase block">Total Anak Usia Sekolah</span>
                         <div className="flex items-baseline gap-2 mt-2">
                           <span className="text-3xl font-black text-sky-850">{getFilteredAnakSekolahData().length}</span>
@@ -974,7 +974,7 @@ export default function PokjaIIBukuBakuPage() {
                             <th className="px-4 py-3 border">Nama Dusun</th>
                             <th className="px-4 py-3 border text-center bg-slate-100/50">Total KK</th>
                             <th className="px-4 py-3 border text-center text-sky-700">Industri RT (UP2K)</th>
-                            <th className="px-4 py-3 border text-center text-indigo-750">Koperasi Aktif</th>
+                            <th className="px-4 py-3 border text-center text-[#1B4332]">Koperasi Aktif</th>
                             <th className="px-4 py-3 border text-center text-emerald-700">PAUD / Kejar Paket</th>
                             <th className="px-4 py-3 border text-center text-amber-700">Taman Bacaan (TBM)</th>
                           </tr>
@@ -991,7 +991,7 @@ export default function PokjaIIBukuBakuPage() {
                                 <td className="px-4 py-3 border font-black text-slate-800 uppercase">{item.dusun}</td>
                                 <td className="px-4 py-3 border text-center font-black text-slate-700 bg-slate-100/30">{item.totalKk} KK</td>
                                 <td className="px-4 py-3 border text-center text-sky-700 font-bold bg-sky-50/20">{item.up2kHomeIndustry} Usaha</td>
-                                <td className="px-4 py-3 border text-center text-indigo-700 font-bold bg-indigo-50/20">{item.koperasiActive} Unit</td>
+                                <td className="px-4 py-3 border text-center text-[#1B4332] font-bold bg-[#E6F0EA]/40">{item.koperasiActive} Unit</td>
                                 <td className="px-4 py-3 border text-center text-emerald-700 font-bold bg-emerald-50/20">{item.paudActive} Lembaga</td>
                                 <td className="px-4 py-3 border text-center text-amber-700 font-bold bg-amber-50/20">{item.tbmActive} Unit</td>
                               </tr>
@@ -1012,7 +1012,7 @@ export default function PokjaIIBukuBakuPage() {
       {showModal && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full border border-slate-100 overflow-hidden flex flex-col my-8 max-h-[90vh]">
-            <div className="bg-gradient-to-r from-sky-700 to-indigo-850 text-white px-6 py-4 flex items-center justify-between">
+            <div className="bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] text-white px-6 py-4 flex items-center justify-between">
               <div>
                 <span className="text-[10px] uppercase font-bold tracking-wider bg-white/10 px-2 py-0.5 rounded">
                   Buku Baku Pokja II

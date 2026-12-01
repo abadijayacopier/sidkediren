@@ -26,7 +26,7 @@ interface DusunData {
 const DUSUN_BOUNDARIES = [
   {
     name: 'SELUNGGUH',
-    color: '#a855f7', // purple
+    color: '#C68B2C', // harvest gold
     coords: [
       [-7.755, 111.365],
       [-7.755, 111.373],
@@ -382,8 +382,8 @@ export default function GisDashboard() {
     if (activeLayer === 'kependudukan') {
       // Render simulated RT markers with real database synchronization
       const rtList = [
-        { dsn: 'SELUNGGUH', rt: '01', rw: '01', lat: -7.757, lng: 111.368, color: '#a855f7' },
-        { dsn: 'SELUNGGUH', rt: '02', rw: '01', lat: -7.758, lng: 111.370, color: '#a855f7' },
+        { dsn: 'SELUNGGUH', rt: '01', rw: '01', lat: -7.757, lng: 111.368, color: '#C68B2C' },
+        { dsn: 'SELUNGGUH', rt: '02', rw: '01', lat: -7.758, lng: 111.370, color: '#C68B2C' },
         { dsn: 'SEKADALAN', rt: '01', rw: '02', lat: -7.763, lng: 111.370, color: '#10b981' },
         { dsn: 'SEKADALAN', rt: '02', rw: '02', lat: -7.765, lng: 111.374, color: '#10b981' },
         { dsn: 'LEDOK', rt: '01', rw: '03', lat: -7.756, lng: 111.376, color: '#3b82f6' },
@@ -417,7 +417,7 @@ export default function GisDashboard() {
             <h4 style="margin: 3px 0 6px 0; font-size: 13px; font-weight: 800; color: #1f2937;">RT ${rt.rt} / RW ${rt.rw}</h4>
             <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
               <span style="color: #4b5563; font-weight: 600;">Total KK:</span>
-              <span style="font-weight: 800; color: #4f46e5;">${totalKk} KK</span>
+              <span style="font-weight: 800; color: #1B4332;">${totalKk} KK</span>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 11px;">
               <span style="color: #4b5563; font-weight: 600;">Total Jiwa:</span>
@@ -453,7 +453,7 @@ export default function GisDashboard() {
         [-7.768, 111.365]
       ];
       const villagePolygon = L.polygon(outerCoords, {
-        color: '#4f46e5', // solid indigo outer border
+        color: '#1B4332', // solid forest green outer border
         fillOpacity: 0.05,
         fillColor: '#6366f1',
         weight: 5,
@@ -549,7 +549,7 @@ export default function GisDashboard() {
         if (t === 'bengkok') return '#eab308';
         if (t === 'bencana') return '#ef4444';
         if (t === 'umkm') return '#ec4899';
-        return '#4f46e5';
+        return '#1B4332';
       };
       const markerColor = getMarkerColor(m.tipe);
       
@@ -667,7 +667,7 @@ export default function GisDashboard() {
           popup: 'rounded-3xl border border-slate-100 shadow-2xl p-6 bg-white max-w-sm w-full text-center',
           title: 'text-xs font-black text-slate-950 uppercase tracking-widest mb-2',
           htmlContainer: 'text-xs font-bold text-slate-500 m-0 p-0',
-          confirmButton: 'bg-indigo-600 hover:bg-indigo-750 text-white font-extrabold py-2 px-5 rounded-xl text-xs transition focus:outline-none cursor-pointer mt-4'
+          confirmButton: 'bg-[#1B4332] hover:bg-[#2D6A4F] text-white font-extrabold py-2 px-5 rounded-xl text-xs transition focus:outline-none cursor-pointer mt-4'
         },
         buttonsStyling: false
       });
@@ -861,7 +861,7 @@ export default function GisDashboard() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-3">
-             <div className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center">
+             <div className="w-10 h-10 bg-[#E6F0EA] text-[#1B4332] rounded-xl flex items-center justify-center">
                <MapIcon size={20} />
              </div>
              Sistem Informasi Geografis (GIS) {dbData?.profil?.namaDesa ? `Desa ${dbData.profil.namaDesa.toUpperCase()}` : 'Desa Kediren'}
@@ -900,7 +900,7 @@ export default function GisDashboard() {
                  onClick={() => { setActiveLayer('kependudukan'); setSelectedEntity(null); }}
                  icon={<Users size={16} />}
                  label="Sebaran Penduduk (RT)"
-                 color="bg-purple-50 text-purple-600"
+                 color="bg-[#FBF3E0] text-[#9A6714]"
                />
                <LayerButton 
                  active={activeLayer === 'batas'} 
@@ -926,7 +926,7 @@ export default function GisDashboard() {
               <button 
                 onClick={() => setMapType('street')}
                 className={`py-2 px-1 text-center rounded-xl font-bold text-[10px] uppercase border transition ${
-                  mapType === 'street' ? 'bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm' : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100'
+                  mapType === 'street' ? 'bg-[#E6F0EA] border-[#2D6A4F]/40 text-[#1B4332] shadow-sm' : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100'
                 }`}
               >
                 Peta Jalan
@@ -934,7 +934,7 @@ export default function GisDashboard() {
               <button 
                 onClick={() => setMapType('satellite')}
                 className={`py-2 px-1 text-center rounded-xl font-bold text-[10px] uppercase border transition ${
-                  mapType === 'satellite' ? 'bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm' : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100'
+                  mapType === 'satellite' ? 'bg-[#E6F0EA] border-[#2D6A4F]/40 text-[#1B4332] shadow-sm' : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100'
                 }`}
               >
                 Satelit
@@ -942,7 +942,7 @@ export default function GisDashboard() {
               <button 
                 onClick={() => setMapType('dark')}
                 className={`py-2 px-1 text-center rounded-xl font-bold text-[10px] uppercase border transition ${
-                  mapType === 'dark' ? 'bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm' : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100'
+                  mapType === 'dark' ? 'bg-[#E6F0EA] border-[#2D6A4F]/40 text-[#1B4332] shadow-sm' : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100'
                 }`}
               >
                 Modus Gelap
@@ -1003,7 +1003,7 @@ export default function GisDashboard() {
                     <>
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-500 font-bold">Jumlah Kepala Keluarga:</span>
-                        <span className="text-indigo-600 font-black">{selectedEntity.totalKk} KK</span>
+                        <span className="text-[#1B4332] font-black">{selectedEntity.totalKk} KK</span>
                       </div>
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-500 font-bold">Total Warga (Jiwa):</span>
@@ -1026,7 +1026,7 @@ export default function GisDashboard() {
                     <div className="space-y-2.5">
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-500 font-bold">Kategori Pemetaan:</span>
-                        <span className="text-indigo-600 font-black capitalize">
+                        <span className="text-[#1B4332] font-black capitalize">
                           {selectedEntity.kategori === 'rumah' ? '🏠 Rumah Warga' : 
                            selectedEntity.kategori === 'wisata' ? '🌳 Potensi/Wisata' : 
                            selectedEntity.kategori === 'faskes' ? '🏛️ Fasilitas Umum' : 
@@ -1102,7 +1102,7 @@ export default function GisDashboard() {
                   setTempCoords(null);
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition ${
-                  isAddingMarker ? 'bg-rose-50 text-rose-600 border border-rose-100' : 'bg-indigo-55 text-indigo-700 hover:bg-indigo-100'
+                  isAddingMarker ? 'bg-rose-50 text-rose-600 border border-rose-100' : 'bg-[#E6F0EA] text-[#1B4332] hover:bg-[#D5E6DC]'
                 }`}
               >
                 {isAddingMarker ? 'Batal' : <><Plus size={13} /> Tambah Marker</>}
@@ -1132,7 +1132,7 @@ export default function GisDashboard() {
                     value={newMarkerName}
                     onChange={(e) => setNewMarkerName(e.target.value)}
                     placeholder="Contoh: Keluarga Budi RT 03"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F] focus:outline-none"
                   />
                 </div>
 
@@ -1141,7 +1141,7 @@ export default function GisDashboard() {
                   <select
                     value={newMarkerType}
                     onChange={(e) => setNewMarkerType(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]"
                   >
                     <option value="rumah">🏠 Persil Rumah Warga</option>
                     <option value="wisata">🌳 Potensi Wisata / Ruang Terbuka</option>
@@ -1155,7 +1155,7 @@ export default function GisDashboard() {
 
                 <button
                   onClick={handleSaveCustomMarker}
-                  className="w-full bg-indigo-600 hover:bg-indigo-750 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-md shadow-indigo-100"
+                  className="w-full bg-[#1B4332] hover:bg-[#2D6A4F] text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-md shadow-[#1B4332]/15"
                 >
                   <CheckCircle2 size={14} /> Simpan Koordinat
                 </button>
@@ -1243,11 +1243,11 @@ export default function GisDashboard() {
 
             {/* Float Overlay Info */}
             <div className="absolute top-4 left-4 z-[400] bg-white/90 backdrop-blur-md px-4 py-3 rounded-2xl shadow-lg border border-white/50 w-64 pointer-events-auto">
-              <p className="text-[10px] font-black uppercase tracking-widest text-indigo-500 mb-2">Legenda Aktif</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-[#2D6A4F] mb-2">Legenda Aktif</p>
               
               {activeLayer === 'kependudukan' && (
                 <div className="space-y-2">
-                   <div className="flex items-center gap-3"><div className="w-3 h-3 rounded-full bg-purple-500 opacity-85 shadow-sm border border-purple-200"></div><span className="text-[10px] font-bold text-slate-700">Dusun Selungguh (Ungu)</span></div>
+                   <div className="flex items-center gap-3"><div className="w-3 h-3 rounded-full bg-[#C68B2C] opacity-85 shadow-sm border border-[#E8B85C]"></div><span className="text-[10px] font-bold text-slate-700">Dusun Selungguh (Emas Panen)</span></div>
                    <div className="flex items-center gap-3"><div className="w-3 h-3 rounded-full bg-emerald-500 opacity-85 shadow-sm border border-emerald-200"></div><span className="text-[10px] font-bold text-slate-700">Dusun Sekadalan (Hijau)</span></div>
                    <div className="flex items-center gap-3"><div className="w-3 h-3 rounded-full bg-blue-500 opacity-85 shadow-sm border border-blue-200"></div><span className="text-[10px] font-bold text-slate-700">Dusun Ledok (Biru)</span></div>
                 </div>
@@ -1255,8 +1255,8 @@ export default function GisDashboard() {
 
               {activeLayer === 'batas' && (
                 <div className="space-y-2">
-                   <div className="flex items-center gap-3"><div className="w-3 h-1.5 rounded-sm bg-indigo-600 opacity-95"></div><span className="text-[10px] font-bold text-slate-800 uppercase tracking-tight">Batas Luar Desa Kediren</span></div>
-                   <div className="flex items-center gap-3"><div className="w-3 h-3 rounded bg-purple-200 border-2 border-dashed border-purple-500"></div><span className="text-[10px] font-bold text-slate-700">Batas Dusun Selungguh</span></div>
+                   <div className="flex items-center gap-3"><div className="w-3 h-1.5 rounded-sm bg-[#1B4332] opacity-95"></div><span className="text-[10px] font-bold text-slate-800 uppercase tracking-tight">Batas Luar Desa Kediren</span></div>
+                   <div className="flex items-center gap-3"><div className="w-3 h-3 rounded bg-[#FBF3E0] border-2 border-dashed border-[#C68B2C]"></div><span className="text-[10px] font-bold text-slate-700">Batas Dusun Selungguh</span></div>
                    <div className="flex items-center gap-3"><div className="w-3 h-3 rounded bg-emerald-200 border-2 border-dashed border-emerald-500"></div><span className="text-[10px] font-bold text-slate-700">Batas Dusun Sekadalan</span></div>
                    <div className="flex items-center gap-3"><div className="w-3 h-3 rounded bg-blue-200 border-2 border-dashed border-blue-500"></div><span className="text-[10px] font-bold text-slate-700">Batas Dusun Ledok</span></div>
                 </div>
@@ -1264,7 +1264,7 @@ export default function GisDashboard() {
 
               {activeLayer === 'infrastruktur' && (
                 <div className="space-y-2">
-                   <div className="flex items-center gap-3"><div className="w-3.5 h-3.5 bg-indigo-500 border border-white shadow rounded flex items-center justify-center text-[7px] text-white font-bold">K</div><span className="text-[10px] font-bold text-slate-700">Kantor Desa & Pelayanan</span></div>
+                   <div className="flex items-center gap-3"><div className="w-3.5 h-3.5 bg-[#1B4332] border border-white shadow rounded flex items-center justify-center text-[7px] text-white font-bold">K</div><span className="text-[10px] font-bold text-slate-700">Kantor Desa & Pelayanan</span></div>
                    <div className="flex items-center gap-3"><div className="w-3.5 h-3.5 bg-amber-500 border border-white shadow rounded flex items-center justify-center text-[7px] text-white font-bold">S</div><span className="text-[10px] font-bold text-slate-700">Fasilitas Pendidikan / Sekolah</span></div>
                    <div className="flex items-center gap-3"><div className="w-3.5 h-3.5 bg-red-500 border border-white shadow rounded flex items-center justify-center text-[7px] text-white font-bold">H</div><span className="text-[10px] font-bold text-slate-700">Puskesmas Pembantu / Polindes</span></div>
                 </div>
@@ -1288,7 +1288,7 @@ function LayerButton({ active, onClick, icon, label, color }: any) {
     <button 
       onClick={onClick}
       className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all font-bold text-xs border ${
-        active ? 'border-indigo-100 bg-indigo-50/50 text-indigo-700 shadow-inner' : 'border-slate-100 bg-white text-slate-600 hover:bg-slate-50'
+        active ? 'border-[#2D6A4F]/30 bg-[#E6F0EA] text-[#1B4332] shadow-inner' : 'border-slate-100 bg-white text-slate-600 hover:bg-slate-50'
       }`}
     >
       <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${active ? 'bg-white shadow-sm' : color}`}>

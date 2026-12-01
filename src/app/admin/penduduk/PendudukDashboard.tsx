@@ -126,13 +126,13 @@ export default async function PendudukDashboard({
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Kependudukan Kediren</h1>
-          <p className="text-slate-500 text-sm">Total: <span className="font-bold text-emerald-600">{totalItems}</span> Jiwa terdaftar.</p>
+          <h1 className="font-serif text-2xl font-bold text-[#26201B] tracking-tight">Kependudukan Kediren</h1>
+          <p className="text-[#6B6156] text-sm">Total: <span className="font-bold text-[#1B4332]">{totalItems}</span> Jiwa terdaftar aktif.</p>
         </div>
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto">
           <ImportButton />
           <ExportButton />
-          <Link href="/admin/penduduk/tambah" className="flex items-center justify-center gap-2 px-3 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-all font-bold text-sm shadow-lg shadow-emerald-100 col-span-2 sm:col-span-1 w-full sm:w-auto mt-1 sm:mt-0">
+          <Link href="/admin/penduduk/tambah" className="flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1B4332] text-[#FFFDF8] rounded-xl hover:bg-[#2D6A4F] transition-all font-bold text-sm shadow-sm col-span-2 sm:col-span-1 w-full sm:w-auto mt-1 sm:mt-0">
             <UserPlus size={18} className="shrink-0" /> <span>Tambah Warga</span>
           </Link>
         </div>
@@ -220,7 +220,7 @@ export default async function PendudukDashboard({
                 </td>
                 <td className="px-6 py-4">
                     <div className="flex items-center justify-center gap-1 opacity-40 group-hover:opacity-100 transition-all">
-                      <Link href={`/admin/penduduk/view/${warga.nik}`} title="Preview" className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg"><Eye size={16} /></Link>
+                      <Link href={`/admin/penduduk/view/${warga.nik}`} title="Preview" className="p-2 text-slate-500 text-[#1B4332] hover:bg-[#E6F0EA] rounded-lg"><Eye size={16} /></Link>
                       <PrintBiodata warga={warga} iconOnly={true} />
                       <Link href={`/admin/penduduk/edit/${warga.nik}`} title="Edit" className="p-2 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg"><Edit size={16} /></Link>
                       <GeneratePinButton nik={warga.nik} nama={warga.namaLengkap} hasPin={!!warga.pinHash} />
@@ -292,7 +292,7 @@ export default async function PendudukDashboard({
                     RT {warga.keluarga?.rt || '00'}/RW {warga.keluarga?.rw || '00'}
                  </div>
                  <div className="flex items-center gap-1.5">
-                    <Link href={`/admin/penduduk/view/${warga.nik}`} title="Preview" className="p-2 text-slate-500 hover:text-indigo-600 active:bg-indigo-100 rounded-xl transition-all border border-slate-200 bg-slate-50"><Eye size={16} /></Link>
+                    <Link href={`/admin/penduduk/view/${warga.nik}`} title="Preview" className="p-2 text-[#1B4332] hover:bg-[#E6F0EA] active:bg-[#E6F0EA] rounded-xl transition-all border border-[#E3DAC8] bg-[#F6F2EA]"><Eye size={16} /></Link>
                     <PrintBiodata warga={warga} iconOnly={true} />
                     <Link href={`/admin/penduduk/edit/${warga.nik}`} title="Edit" className="p-2 text-slate-500 hover:text-emerald-600 active:bg-emerald-100 rounded-xl transition-all border border-slate-200 bg-slate-50"><Edit size={16} /></Link>
                     <GeneratePinButton nik={warga.nik} nama={warga.namaLengkap} hasPin={!!warga.pinHash} />

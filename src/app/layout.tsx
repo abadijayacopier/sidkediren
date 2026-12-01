@@ -1,8 +1,24 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans, Lora } from "next/font/google";
 import "./globals.css";
 
 import { AuthProvider } from "@/components/providers/session-provider";
 import PWARegister from "@/components/providers/PWARegister";
+import { auth } from "@/auth";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const lora = Lora({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-lora",
+  display: "swap",
+});
 
 export const dynamic = 'force-dynamic';
 
@@ -12,15 +28,17 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await auth().catch(() => null);
+
   return (
-    <html lang="id">
-      <body className="antialiased">
-        <AuthProvider>
+    <html lang="id" className={`${plusJakarta.variable} ${lora.variable}`}>
+      <body className="antialiased font-sans">
+        <AuthProvider session={session}>
           <PWARegister />
           {children}
         </AuthProvider>

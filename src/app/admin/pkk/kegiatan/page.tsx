@@ -201,11 +201,11 @@ export default function KegiatanPkkPage() {
       <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
         {[
           { title: 'Total Kegiatan', value: stats.total, color: 'from-rose-500 to-pink-600', text: 'text-rose-600' },
-          { title: 'Pokja I', value: stats.pokja1, color: 'from-blue-500 to-indigo-600', text: 'text-indigo-600' },
+          { title: 'Pokja I', value: stats.pokja1, color: 'from-[#1B4332] to-[#2D6A4F]', text: 'text-[#1B4332]' },
           { title: 'Pokja II', value: stats.pokja2, color: 'from-amber-500 to-orange-600', text: 'text-amber-600' },
           { title: 'Pokja III', value: stats.pokja3, color: 'from-emerald-500 to-teal-600', text: 'text-emerald-600' },
           { title: 'Pokja IV', value: stats.pokja4, color: 'from-sky-500 to-cyan-600', text: 'text-sky-600' },
-          { title: 'Dasawisma', value: stats.dasawisma, color: 'from-purple-500 to-fuchsia-600', text: 'text-purple-600' }
+          { title: 'Dasawisma', value: stats.dasawisma, color: 'from-[#C68B2C] to-[#B8502A]', text: 'text-[#9A6714]' }
         ].map((stat, idx) => (
           <div key={idx} className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden flex flex-col justify-between">
             <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">{stat.title}</span>
@@ -266,11 +266,11 @@ export default function KegiatanPkkPage() {
             {filteredKegiatan.map((item) => {
               // Bag warna berdasarkan kategori
               let tagColor = 'bg-rose-50 text-rose-600 border-rose-100';
-              if (item.kategori === 'Pokja I') tagColor = 'bg-indigo-50 text-indigo-600 border-indigo-100';
-              if (item.kategori === 'Pokja II') tagColor = 'bg-amber-50 text-amber-600 border-amber-100';
-              if (item.kategori === 'Pokja III') tagColor = 'bg-emerald-50 text-emerald-600 border-emerald-100';
-              if (item.kategori === 'Pokja IV') tagColor = 'bg-sky-50 text-sky-600 border-sky-100';
-              if (item.kategori === 'Dasawisma') tagColor = 'bg-purple-50 text-purple-600 border-purple-100';
+              if (item.kategori === 'Pokja I') tagColor = 'bg-[#E6F0EA] text-[#1B4332] border-[#2D6A4F]/20';
+              if (item.kategori === 'Pokja II') tagColor = 'bg-amber-50 text-amber-700 border-amber-200';
+              if (item.kategori === 'Pokja III') tagColor = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+              if (item.kategori === 'Pokja IV') tagColor = 'bg-sky-50 text-sky-700 border-sky-200';
+              if (item.kategori === 'Dasawisma') tagColor = 'bg-[#FBF3E0] text-[#9A6714] border-[#C68B2C]/25';
 
               return (
                 <div key={item.id} className="p-6 hover:bg-slate-50/50 transition-all flex flex-col lg:flex-row lg:items-start justify-between gap-6">

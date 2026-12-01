@@ -339,14 +339,14 @@ export default function DasawismaPage() {
   return (
     <div className="min-h-screen bg-[#f8fafc] pb-24">
       {/* Header */}
-      <div className="bg-gradient-to-r from-purple-700 to-fuchsia-850 text-white shadow-lg sticky top-0 z-10 print:hidden">
+      <div className="bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] text-white shadow-lg sticky top-0 z-10 print:hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center space-x-3">
             <Link href="/admin/pkk" className="p-2 bg-white/10 hover:bg-white/20 rounded-lg transition">
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
-              <span className="bg-purple-100/20 text-purple-200 text-xs px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
+              <span className="bg-[#C68B2C]/25 text-[#FBF3E0] text-xs px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
                 Kelompok Dasawisma Digital
               </span>
               <h1 className="text-xl sm:text-2xl font-black tracking-tight mt-1">Administrasi & Pantauan Warga</h1>
@@ -356,7 +356,7 @@ export default function DasawismaPage() {
             <button onClick={() => window.print()} className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 transition text-sm">
               <Printer className="w-4 h-4" /> Cetak Log
             </button>
-            <button onClick={handleOpenAdd} className="bg-white text-purple-800 hover:bg-purple-50 px-4 py-2 rounded-lg font-bold flex items-center gap-2 shadow-sm transition text-sm">
+            <button onClick={handleOpenAdd} className="bg-white text-[#1B4332] hover:bg-[#FBF3E0] px-4 py-2 rounded-lg font-bold flex items-center gap-2 shadow-sm transition text-sm">
               <Plus className="w-4 h-4" /> Tambah Data
             </button>
           </div>
@@ -367,7 +367,7 @@ export default function DasawismaPage() {
         {/* Banner Dashboard stats */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 print:hidden">
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
-            <div className="p-3 bg-purple-50 text-purple-600 rounded-xl"><Users className="w-6 h-6" /></div>
+            <div className="p-3 bg-[#E6F0EA] text-[#1B4332] rounded-xl"><Users className="w-6 h-6" /></div>
             <div>
               <span className="text-xs font-bold text-slate-400 block uppercase">Total Kelompok</span>
               <span className="text-2xl font-black text-slate-800">{kelompokList.length}</span>
@@ -375,7 +375,7 @@ export default function DasawismaPage() {
             </div>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
-            <div className="p-3 bg-fuchsia-50 text-fuchsia-600 rounded-xl"><Home className="w-6 h-6" /></div>
+            <div className="p-3 bg-[#FBF3E0] text-[#9A6714] rounded-xl"><Home className="w-6 h-6" /></div>
             <div>
               <span className="text-xs font-bold text-slate-400 block uppercase">KK Didampingi</span>
               <span className="text-2xl font-black text-slate-800">{statKk}</span>
@@ -415,13 +415,13 @@ export default function DasawismaPage() {
                 onClick={() => { setActiveTab(tab.id as TabType); setSearchQuery(''); }}
                 className={`flex-1 min-w-[240px] text-left p-4 rounded-xl border transition ${
                   active 
-                    ? 'bg-purple-50/50 border-purple-200 shadow-sm ring-1 ring-purple-500/20' 
+                    ? 'bg-[#E6F0EA] border-[#2D6A4F]/40 shadow-sm ring-1 ring-[#1B4332]/20' 
                     : 'bg-white border-slate-200 hover:bg-slate-50'
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Icon className={`w-5 h-5 ${active ? 'text-purple-600' : 'text-slate-500'}`} />
-                  <span className={`font-black text-sm ${active ? 'text-purple-800' : 'text-slate-800'}`}>{tab.label}</span>
+                  <Icon className={`w-5 h-5 ${active ? 'text-[#1B4332]' : 'text-slate-500'}`} />
+                  <span className={`font-black text-sm ${active ? 'text-[#1B4332]' : 'text-slate-800'}`}>{tab.label}</span>
                 </div>
                 <p className="text-xs text-slate-500 mt-1">{tab.desc}</p>
               </button>
@@ -468,13 +468,13 @@ export default function DasawismaPage() {
                     getFilteredData().map((item, idx) => (
                       <tr key={item.id} className="hover:bg-slate-50/50 border-b transition">
                         <td className="px-4 py-3 border text-center font-bold text-slate-500">{idx + 1}</td>
-                        <td className="px-4 py-3 border font-black text-purple-950">{item.nama}</td>
+                        <td className="px-4 py-3 border font-black text-[#1B4332]">{item.nama}</td>
                         <td className="px-4 py-3 border">
                           <span className="font-bold text-slate-700 block">Dsn. {item.dusun}</span>
                           <span className="text-[10px] text-slate-400 font-semibold block mt-0.5">RT {item.rt} / RW {item.rw}</span>
                         </td>
                         <td className="px-4 py-3 border font-semibold text-slate-800">{item.ketua}</td>
-                        <td className="px-4 py-3 border text-center font-bold text-slate-700 bg-purple-50/20">{item.jumlahKk} KK</td>
+                        <td className="px-4 py-3 border text-center font-bold text-slate-700 bg-[#E6F0EA]/40">{item.jumlahKk} KK</td>
                         <td className="px-4 py-3 border text-slate-600 font-semibold">{item.airBersih}</td>
                         <td className="px-4 py-3 border text-center">
                           {item.jamban ? (
@@ -499,8 +499,8 @@ export default function DasawismaPage() {
                         </td>
                         <td className="px-4 py-3 border text-center print:hidden">
                           <div className="flex items-center justify-center space-x-1.5">
-                            <button onClick={() => handleEdit('kelompok', item)} className="p-1.5 text-slate-500 hover:text-purple-600 hover:bg-purple-50 rounded transition"><Edit3 className="w-4 h-4" /></button>
-                            <button onClick={() => handleDelete('kelompok', item.id)} className="p-1.5 text-slate-500 hover:text-purple-600 hover:bg-purple-50 rounded transition"><Trash2 className="w-4 h-4" /></button>
+                            <button onClick={() => handleEdit('kelompok', item)} className="p-1.5 text-slate-500 hover:text-[#1B4332] hover:bg-[#E6F0EA] rounded transition"><Edit3 className="w-4 h-4" /></button>
+                            <button onClick={() => handleDelete('kelompok', item.id)} className="p-1.5 text-slate-500 hover:text-[#1B4332] hover:bg-[#E6F0EA] rounded transition"><Trash2 className="w-4 h-4" /></button>
                           </div>
                         </td>
                       </tr>
@@ -540,7 +540,7 @@ export default function DasawismaPage() {
                         <tr key={item.id} className="hover:bg-slate-50/50 border-b transition">
                           <td className="px-4 py-3 border text-center font-bold text-slate-500">{idx + 1}</td>
                           <td className="px-4 py-3 border font-black text-slate-800">{item.namaKk}</td>
-                          <td className="px-4 py-3 border font-semibold text-purple-900">{kelompokNama}</td>
+                          <td className="px-4 py-3 border font-semibold text-[#1B4332]">{kelompokNama}</td>
                           <td className="px-4 py-3 border text-center font-bold text-slate-600">{item.jumlahJiwa} org</td>
                           <td className="px-4 py-3 border text-center font-bold text-blue-700 bg-blue-50/20">{item.balita} balita</td>
                           <td className="px-4 py-3 border text-center">
@@ -560,8 +560,8 @@ export default function DasawismaPage() {
                           </td>
                           <td className="px-4 py-3 border text-center print:hidden">
                             <div className="flex items-center justify-center space-x-1.5">
-                              <button onClick={() => handleEdit('keluarga', item)} className="p-1.5 text-slate-500 hover:text-purple-600 hover:bg-purple-50 rounded transition"><Edit3 className="w-4 h-4" /></button>
-                              <button onClick={() => handleDelete('keluarga', item.id)} className="p-1.5 text-slate-500 hover:text-purple-600 hover:bg-purple-50 rounded transition"><Trash2 className="w-4 h-4" /></button>
+                              <button onClick={() => handleEdit('keluarga', item)} className="p-1.5 text-slate-500 hover:text-[#1B4332] hover:bg-[#E6F0EA] rounded transition"><Edit3 className="w-4 h-4" /></button>
+                              <button onClick={() => handleDelete('keluarga', item.id)} className="p-1.5 text-slate-500 hover:text-[#1B4332] hover:bg-[#E6F0EA] rounded transition"><Trash2 className="w-4 h-4" /></button>
                             </div>
                           </td>
                         </tr>
@@ -600,7 +600,7 @@ export default function DasawismaPage() {
                       <tr key={item.id} className="hover:bg-slate-50/50 border-b transition">
                         <td className="px-4 py-3 border text-center font-bold text-slate-500">{idx + 1}</td>
                         <td className="px-4 py-3 border font-semibold text-slate-700">{new Date(item.tanggal).toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'})}</td>
-                        <td className="px-4 py-3 border font-black text-purple-900">{item.kelompok}</td>
+                        <td className="px-4 py-3 border font-black text-[#1B4332]">{item.kelompok}</td>
                         <td className="px-4 py-3 border font-bold text-slate-800">{item.namaKegiatan}</td>
                         <td className="px-4 py-3 border text-slate-600 font-semibold">{item.jenis}</td>
                         <td className="px-4 py-3 border text-slate-600 font-medium">{item.lokasi}</td>
@@ -608,8 +608,8 @@ export default function DasawismaPage() {
                         <td className="px-4 py-3 border text-center font-bold text-slate-700 bg-slate-50/30">{item.hadir} org</td>
                         <td className="px-4 py-3 border text-center print:hidden">
                           <div className="flex items-center justify-center space-x-1.5">
-                            <button onClick={() => handleEdit('kegiatan', item)} className="p-1.5 text-slate-500 hover:text-purple-600 hover:bg-purple-50 rounded transition"><Edit3 className="w-4 h-4" /></button>
-                            <button onClick={() => handleDelete('kegiatan', item.id)} className="p-1.5 text-slate-500 hover:text-purple-600 hover:bg-purple-50 rounded transition"><Trash2 className="w-4 h-4" /></button>
+                            <button onClick={() => handleEdit('kegiatan', item)} className="p-1.5 text-slate-500 hover:text-[#1B4332] hover:bg-[#E6F0EA] rounded transition"><Edit3 className="w-4 h-4" /></button>
+                            <button onClick={() => handleDelete('kegiatan', item.id)} className="p-1.5 text-slate-500 hover:text-[#1B4332] hover:bg-[#E6F0EA] rounded transition"><Trash2 className="w-4 h-4" /></button>
                           </div>
                         </td>
                       </tr>
@@ -624,10 +624,10 @@ export default function DasawismaPage() {
           {activeTab === 'laporan' && (
             <div className="p-6 space-y-6">
               {/* Toolbar & Filter Laporan */}
-              <div className="bg-purple-50/50 p-4 rounded-xl border border-purple-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="bg-[#E6F0EA]/70 p-4 rounded-xl border border-[#2D6A4F]/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 bg-purple-600 rounded-full animate-ping"></span>
-                  <p className="text-xs font-black text-purple-900 uppercase tracking-wider">Laporan Agregat Realtime Dasawisma</p>
+                  <span className="w-2.5 h-2.5 bg-[#1B4332] rounded-full animate-ping"></span>
+                  <p className="text-xs font-black text-[#1B4332] uppercase tracking-wider">Laporan Agregat Realtime Dasawisma</p>
                 </div>
                 <div className="flex items-center gap-3 self-end sm:self-auto">
                   <div className="flex items-center gap-2">
@@ -635,7 +635,7 @@ export default function DasawismaPage() {
                     <select
                       value={selectedDusunFilter}
                       onChange={(e) => setSelectedDusunFilter(e.target.value)}
-                      className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 font-bold text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 font-bold text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]"
                     >
                       <option value="ALL">Semua Dusun</option>
                       {getUniqueDusuns().map(ds => (
@@ -645,7 +645,7 @@ export default function DasawismaPage() {
                   </div>
                   <button
                     onClick={() => setShowPrintPreview(true)}
-                    className="bg-purple-600 hover:bg-purple-750 text-white font-bold px-4 py-1.5 rounded-lg flex items-center gap-1.5 transition text-xs shadow-sm shadow-purple-500/10"
+                    className="bg-[#1B4332] hover:bg-[#2D6A4F] text-white font-bold px-4 py-1.5 rounded-lg flex items-center gap-1.5 transition text-xs shadow-sm shadow-[#1B4332]/10"
                   >
                     <Printer className="w-3.5 h-3.5" /> Pratinjau A4
                   </button>
@@ -658,7 +658,7 @@ export default function DasawismaPage() {
                   type="button"
                   onClick={() => setActiveReportSubTab('lingkungan')}
                   className={`px-4 py-2 rounded-md font-bold text-xs transition ${
-                    activeReportSubTab === 'lingkungan' ? 'bg-white text-purple-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                    activeReportSubTab === 'lingkungan' ? 'bg-white text-[#1B4332] shadow-sm' : 'text-slate-500 hover:text-slate-700'
                   }`}
                 >
                   Rekap Sanitasi & Lingkungan
@@ -667,7 +667,7 @@ export default function DasawismaPage() {
                   type="button"
                   onClick={() => setActiveReportSubTab('kerawanan')}
                   className={`px-4 py-2 rounded-md font-bold text-xs transition ${
-                    activeReportSubTab === 'kerawanan' ? 'bg-white text-purple-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                    activeReportSubTab === 'kerawanan' ? 'bg-white text-[#1B4332] shadow-sm' : 'text-slate-500 hover:text-slate-700'
                   }`}
                 >
                   Kerawanan Gizi & Sosial KK
@@ -684,7 +684,7 @@ export default function DasawismaPage() {
                           <th className="px-4 py-3 border w-12 text-center">No</th>
                           <th className="px-4 py-3 border">Nama Dasawisma</th>
                           <th className="px-4 py-3 border">Wilayah / Dusun</th>
-                          <th className="px-4 py-3 border text-center bg-purple-50/20">Jumlah KK</th>
+                          <th className="px-4 py-3 border text-center bg-[#E6F0EA]/40">Jumlah KK</th>
                           <th className="px-4 py-3 border">Air Bersih</th>
                           <th className="px-4 py-3 border text-center">Jamban Keluarga</th>
                           <th className="px-4 py-3 border text-center">Tempat Sampah</th>
@@ -700,9 +700,9 @@ export default function DasawismaPage() {
                           getFilteredKelompokList().map((item: any, idx: number) => (
                             <tr key={item.id} className="hover:bg-slate-50/50 border-b transition">
                               <td className="px-4 py-3 border text-center font-bold text-slate-500">{idx + 1}</td>
-                              <td className="px-4 py-3 border font-black text-purple-950">{item.nama}</td>
+                              <td className="px-4 py-3 border font-black text-[#1B4332]">{item.nama}</td>
                               <td className="px-4 py-3 border">Dsn. {item.dusun} (RT {item.rt} / RW {item.rw})</td>
-                              <td className="px-4 py-3 border text-center font-bold text-purple-900 bg-purple-50/10">{item.jumlahKk} KK</td>
+                              <td className="px-4 py-3 border text-center font-bold text-[#1B4332] bg-[#E6F0EA]/30">{item.jumlahKk} KK</td>
                               <td className="px-4 py-3 border font-semibold text-slate-600">{item.airBersih}</td>
                               <td className="px-4 py-3 border text-center">
                                 {item.jamban ? (
@@ -761,7 +761,7 @@ export default function DasawismaPage() {
                               <tr key={item.id} className="hover:bg-slate-50/50 border-b transition">
                                 <td className="px-4 py-3 border text-center font-bold text-slate-500">{idx + 1}</td>
                                 <td className="px-4 py-3 border font-black text-slate-800">{item.namaKk}</td>
-                                <td className="px-4 py-3 border font-semibold text-purple-900">{dsw ? dsw.nama : 'Dasawisma'}</td>
+                                <td className="px-4 py-3 border font-semibold text-[#1B4332]">{dsw ? dsw.nama : 'Dasawisma'}</td>
                                 <td className="px-4 py-3 border text-center font-semibold">{item.jumlahJiwa} Orang</td>
                                 <td className="px-4 py-3 border text-center font-bold text-blue-700 bg-blue-50/10">{item.balita} Balita</td>
                                 <td className="px-4 py-3 border text-center font-bold">
@@ -797,7 +797,7 @@ export default function DasawismaPage() {
       {showModal && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full border border-slate-100 overflow-hidden flex flex-col my-8 max-h-[90vh]">
-            <div className="bg-gradient-to-r from-purple-700 to-fuchsia-850 text-white px-6 py-4 flex items-center justify-between">
+            <div className="bg-gradient-to-r from-[#1B4332] to-[#2D6A4F] text-white px-6 py-4 flex items-center justify-between">
               <div>
                 <span className="text-[10px] uppercase font-bold tracking-wider bg-white/10 px-2 py-0.5 rounded">
                   Buku Baku Dasawisma
@@ -823,7 +823,7 @@ export default function DasawismaPage() {
                         placeholder="e.g. Dasawisma Mawar"
                         value={fKelompokNama} 
                         onChange={(e) => setFKelompokNama(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       />
                     </div>
                     <div>
@@ -833,7 +833,7 @@ export default function DasawismaPage() {
                         placeholder="Nama lengkap ketua..."
                         value={fKelompokKetua} 
                         onChange={(e) => setFKelompokKetua(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       />
                     </div>
                   </div>
@@ -844,7 +844,7 @@ export default function DasawismaPage() {
                       <select 
                         value={fKelompokDusun} 
                         onChange={(e) => setFKelompokDusun(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       >
                         <option value="Krajan">Krajan</option>
                         <option value="Kediren">Kediren</option>
@@ -857,7 +857,7 @@ export default function DasawismaPage() {
                         type="number" 
                         value={fKelompokRt} 
                         onChange={(e) => setFKelompokRt(Number(e.target.value))}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       />
                     </div>
                     <div>
@@ -866,7 +866,7 @@ export default function DasawismaPage() {
                         type="number" 
                         value={fKelompokRw} 
                         onChange={(e) => setFKelompokRw(Number(e.target.value))}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       />
                     </div>
                     <div>
@@ -875,7 +875,7 @@ export default function DasawismaPage() {
                         type="number" 
                         value={fKelompokKk} 
                         onChange={(e) => setFKelompokKk(Number(e.target.value))}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       />
                     </div>
                   </div>
@@ -886,7 +886,7 @@ export default function DasawismaPage() {
                       <select 
                         value={fAirBersih} 
                         onChange={(e) => setFAirBersih(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       >
                         <option value="PDAM">PDAM / PAM Desa</option>
                         <option value="Sumur Bor">Sumur Bor / Pompa</option>
@@ -901,7 +901,7 @@ export default function DasawismaPage() {
                           type="button"
                           onClick={() => setFJamban(!fJamban)}
                           className={`p-2 rounded-lg border font-bold text-[10px] tracking-wide transition ${
-                            fJamban ? 'bg-purple-600 border-purple-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'
+                            fJamban ? 'bg-[#1B4332] border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'
                           }`}
                         >
                           {fJamban ? '✓ Jamban Sehat' : 'x Tanpa Jamban'}
@@ -910,7 +910,7 @@ export default function DasawismaPage() {
                           type="button"
                           onClick={() => setFSampah(!fSampah)}
                           className={`p-2 rounded-lg border font-bold text-[10px] tracking-wide transition ${
-                            fSampah ? 'bg-purple-600 border-purple-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'
+                            fSampah ? 'bg-[#1B4332] border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'
                           }`}
                         >
                           {fSampah ? '✓ Kelola Sampah' : 'x Sampah Bebas'}
@@ -919,7 +919,7 @@ export default function DasawismaPage() {
                           type="button"
                           onClick={() => setFKebunGizi(!fKebunGizi)}
                           className={`p-2 rounded-lg border font-bold text-[10px] tracking-wide transition ${
-                            fKebunGizi ? 'bg-purple-600 border-purple-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'
+                            fKebunGizi ? 'bg-[#1B4332] border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'
                           }`}
                         >
                           {fKebunGizi ? '✓ Kebun Gizi' : 'x Tanpa Kebun'}
@@ -941,7 +941,7 @@ export default function DasawismaPage() {
                         placeholder="Nama lengkap KK..."
                         value={fKeluargaNama} 
                         onChange={(e) => setFKeluargaNama(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       />
                     </div>
                     <div>
@@ -949,7 +949,7 @@ export default function DasawismaPage() {
                       <select 
                         value={fKeluargaKelompokId} 
                         onChange={(e) => setFKeluargaKelompokId(Number(e.target.value))}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       >
                         {kelompokList.map(k => (
                           <option key={k.id} value={k.id}>{k.nama} (Dsn. {k.dusun})</option>
@@ -965,7 +965,7 @@ export default function DasawismaPage() {
                         type="number" 
                         value={fKeluargaJiwa} 
                         onChange={(e) => setFKeluargaJiwa(Number(e.target.value))}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       />
                     </div>
                     <div>
@@ -974,7 +974,7 @@ export default function DasawismaPage() {
                         type="number" 
                         value={fKeluargaBalita} 
                         onChange={(e) => setFKeluargaBalita(Number(e.target.value))}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       />
                     </div>
                     <div>
@@ -983,7 +983,7 @@ export default function DasawismaPage() {
                         type="number" 
                         value={fKeluargaLansia} 
                         onChange={(e) => setFKeluargaLansia(Number(e.target.value))}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       />
                     </div>
                     <div>
@@ -1036,7 +1036,7 @@ export default function DasawismaPage() {
                         type="date" 
                         value={fKegiatanTanggal} 
                         onChange={(e) => setFKegiatanTanggal(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       />
                     </div>
                     <div>
@@ -1044,7 +1044,7 @@ export default function DasawismaPage() {
                       <select 
                         value={fKegiatanKelompok} 
                         onChange={(e) => setFKegiatanKelompok(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       >
                         {kelompokList.map(k => (
                           <option key={k.id} value={k.nama}>{k.nama}</option>
@@ -1056,7 +1056,7 @@ export default function DasawismaPage() {
                       <select 
                         value={fKegiatanJenis} 
                         onChange={(e) => setFKegiatanJenis(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       >
                         <option value="Ketahanan Pangan">Ketahanan Pangan / Kebun Gizi</option>
                         <option value="Kesehatan Lingkungan">Kesehatan Lingkungan / Sampah</option>
@@ -1075,7 +1075,7 @@ export default function DasawismaPage() {
                         placeholder="e.g. Penanaman Bibit Terong & Sayuran Organik"
                         value={fKegiatanNama} 
                         onChange={(e) => setFKegiatanNama(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       />
                     </div>
                     <div>
@@ -1085,7 +1085,7 @@ export default function DasawismaPage() {
                         placeholder="e.g. Kebun Gizi RT 02"
                         value={fKegiatanLokasi} 
                         onChange={(e) => setFKegiatanLokasi(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                       />
                     </div>
                   </div>
@@ -1096,7 +1096,7 @@ export default function DasawismaPage() {
                       type="number" 
                       value={fKegiatanHadir} 
                       onChange={(e) => setFKegiatanHadir(Number(e.target.value))}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-purple-500"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-bold text-slate-800 focus:ring-2 focus:ring-[#2D6A4F]"
                     />
                   </div>
 
@@ -1106,7 +1106,7 @@ export default function DasawismaPage() {
                       placeholder="Jelaskan jalannya kegiatan gotong royong..."
                       value={fKegiatanDeskripsi} 
                       onChange={(e) => setFKegiatanDeskripsi(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold text-slate-800 h-24 focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold text-slate-800 h-24 focus:ring-2 focus:ring-[#2D6A4F] focus:outline-none"
                     />
                   </div>
                 </>
@@ -1123,7 +1123,7 @@ export default function DasawismaPage() {
                 </button>
                 <button 
                   type="submit"
-                  className="bg-purple-600 hover:bg-purple-700 text-white font-bold px-6 py-2.5 rounded-lg flex items-center gap-2 transition shadow-sm"
+                  className="bg-[#1B4332] hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-lg flex items-center gap-2 transition shadow-sm"
                 >
                   <Save className="w-4 h-4" /> Simpan Data
                 </button>
@@ -1140,11 +1140,11 @@ export default function DasawismaPage() {
             {/* Modal Header */}
             <div className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
               <div>
-                <span className="text-[10px] uppercase font-bold tracking-wider bg-purple-50/20 text-purple-300 px-2.5 py-1 rounded-full">
+                <span className="text-[10px] uppercase font-bold tracking-wider bg-[#E6F0EA]/40 text-emerald-300 px-2.5 py-1 rounded-full">
                   Pratinjau Cetak Fisik A4
                 </span>
                 <h3 className="text-base sm:text-lg font-black mt-1.5 flex items-center gap-2">
-                  <Printer className="w-5 h-5 text-purple-400" /> Buku Bantu & e-Laporan Dasawisma
+                  <Printer className="w-5 h-5 text-emerald-400" /> Buku Bantu & e-Laporan Dasawisma
                 </h3>
               </div>
               <button 
@@ -1158,7 +1158,7 @@ export default function DasawismaPage() {
             {/* Modal Action Bar */}
             <div className="bg-slate-850 px-6 py-3 border-b border-slate-850 flex items-center justify-between text-xs text-slate-400 shrink-0">
               <div className="flex items-center gap-2">
-                <Info className="w-4 h-4 text-purple-400" />
+                <Info className="w-4 h-4 text-emerald-400" />
                 <span>Format laporan telah disesuaikan dengan standar A4 portrait resmi TP PKK.</span>
               </div>
               <button
@@ -1199,7 +1199,7 @@ export default function DasawismaPage() {
                     }
                   }
                 }}
-                className="bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-2 rounded-lg flex items-center gap-2 transition"
+                className="bg-[#1B4332] hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg flex items-center gap-2 transition"
               >
                 <Printer className="w-4 h-4" /> Cetak Sekarang
               </button>

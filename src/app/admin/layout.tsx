@@ -5,24 +5,30 @@ import Sidebar from '@/components/layout/Sidebar';
 import Header from '@/components/layout/Header';
 import BottomNav from '@/components/layout/BottomNav';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Sprout } from 'lucide-react';
 
 function AdminFooter() {
   const currentYear = new Date().getFullYear();
   return (
-    <footer className="mt-8 sm:mt-12 pt-4 sm:pt-6 pb-2 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-[10px] sm:text-xs text-slate-400 font-semibold">
-      <p>© {currentYear} <span className="font-bold text-slate-500">Pemerintah Desa Kediren</span>. Seluruh Hak Cipta Dilindungi.</p>
-      <div className="flex items-center gap-3 font-black uppercase tracking-widest text-[9px]">
+    <footer className="mt-10 pt-5 pb-2 border-t border-desa-border flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-desa-muted font-medium">
+      <p className="flex items-center gap-2">
+        <Sprout size={14} className="text-desa-leaf shrink-0" />
+        <span>
+          © {currentYear} <strong className="text-desa-ink font-bold">Pemerintah Desa Kediren</strong> — Sistem Informasi Desa Digital.
+        </span>
+      </p>
+      <div className="flex items-center gap-2.5 text-[10px]">
         <a
           href="https://wa.me/6285655620979"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-slate-500 hover:text-emerald-600 bg-white hover:bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm transition-all flex items-center gap-1.5 normal-case font-bold text-[10px]"
+          className="text-desa-muted hover:text-desa-forest bg-desa-surface hover:bg-desa-sage px-3 py-1.5 rounded-lg border border-desa-border transition-colors flex items-center gap-1.5 font-semibold"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span className="w-1.5 h-1.5 rounded-full bg-desa-leaf animate-pulse" />
           Dev. Supriyanto (085655620979)
         </a>
-        <span className="text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-100 shadow-inner">
-          SID Desa Kediren V 2.1
+        <span className="text-desa-forest bg-desa-sage px-3 py-1.5 rounded-lg border border-desa-leaf/20 font-extrabold uppercase tracking-wider">
+          SID Kediren v2.2
         </span>
       </div>
     </footer>
@@ -38,12 +44,12 @@ export default function AdminLayout({
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
-      <Sidebar 
-        isCollapsed={isCollapsed} 
-        setIsCollapsed={setIsCollapsed} 
-        isMobileOpen={isMobileOpen} 
-        setIsMobileOpen={setIsMobileOpen} 
+    <div className="flex h-screen rural-canvas admin-rural-theme overflow-hidden font-sans text-desa-ink">
+      <Sidebar
+        isCollapsed={isCollapsed}
+        setIsCollapsed={setIsCollapsed}
+        isMobileOpen={isMobileOpen}
+        setIsMobileOpen={setIsMobileOpen}
       />
 
       {/* Backdrop overlay for mobile drawer */}
@@ -54,21 +60,23 @@ export default function AdminLayout({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsMobileOpen(false)}
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 lg:hidden"
+            className="fixed inset-0 bg-[#122E22]/50 backdrop-blur-sm z-40 lg:hidden"
           />
         )}
       </AnimatePresence>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col overflow-hidden">
+      <main className="flex-1 flex flex-col overflow-hidden min-w-0">
         <Header isMobileOpen={isMobileOpen} setIsMobileOpen={setIsMobileOpen} />
 
-        {/* Page Content - extra pb on mobile for bottom nav clearance */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-8 relative flex flex-col pb-24 lg:pb-4">
-          <div className="flex-1">
+        {/* Page Content */}
+        <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8 relative flex flex-col pb-24 lg:pb-6">
+          <div className="flex-1 max-w-[1440px] w-full mx-auto">
             {children}
           </div>
-          <AdminFooter />
+          <div className="max-w-[1440px] w-full mx-auto">
+            <AdminFooter />
+          </div>
         </div>
       </main>
 

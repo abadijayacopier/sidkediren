@@ -15,109 +15,109 @@ export default async function SuratDashboardComponent() {
   const master = await getMasterSurat();
 
   const stats = [
-    { label: 'Total Surat Keluar', value: riwayat.length, icon: <FileText size={20} />, color: 'bg-blue-500' },
-    { label: 'Surat Bulan Ini', value: riwayat.filter(r => new Date(r.createdAt).getMonth() === new Date().getMonth()).length, icon: <TrendingUp size={20} />, color: 'bg-emerald-500' },
-    { label: 'Jenis Surat Aktif', value: master.length, icon: <FileCheck size={20} />, color: 'bg-amber-500' },
+    { label: 'Total Surat Keluar', value: riwayat.length, icon: <FileText size={20} />, color: 'bg-[#1B4332]' },
+    { label: 'Surat Bulan Ini', value: riwayat.filter(r => new Date(r.createdAt).getMonth() === new Date().getMonth()).length, icon: <TrendingUp size={20} />, color: 'bg-[#2D6A4F]' },
+    { label: 'Jenis Surat Aktif', value: master.length, icon: <FileCheck size={20} />, color: 'bg-[#C68B2C]' },
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-slate-800 tracking-tight">Persuratan Desa</h1>
-          <p className="text-slate-500 mt-1 font-medium">Manajemen administrasi and pengarsipan surat resmi desa.</p>
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#26201B] tracking-tight">Persuratan Desa</h1>
+          <p className="text-[#6B6156] text-sm mt-1">Manajemen administrasi dan pengarsipan surat resmi Desa Kediren.</p>
         </div>
         <Link 
           href="/admin/surat/buat"
-          className="flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200"
+          className="flex items-center justify-center gap-2 px-5 py-3 bg-[#1B4332] text-[#FFFDF8] rounded-xl font-bold text-sm hover:bg-[#2D6A4F] transition-all shadow-sm"
         >
-          <Plus size={20} />
+          <Plus size={18} />
           <span>Buat Surat Baru</span>
         </Link>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {stats.map((stat, idx) => (
-          <div key={idx} className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-5">
-            <div className={`${stat.color} p-4 rounded-2xl text-white shadow-lg`}>
+          <div key={idx} className="bg-[#FFFDF8] p-5 rounded-2xl border border-[#E3DAC8] shadow-sm flex items-center gap-4">
+            <div className={`${stat.color} p-3.5 rounded-xl text-[#FFFDF8] shadow-sm`}>
               {stat.icon}
             </div>
             <div>
-              <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">{stat.label}</p>
-              <p className="text-2xl font-black text-slate-800">{stat.value}</p>
+              <p className="text-[#6B6156] text-[11px] font-bold uppercase tracking-wider">{stat.label}</p>
+              <p className="text-2xl font-extrabold text-[#26201B]">{stat.value}</p>
             </div>
           </div>
         ))}
       </div>
 
       {/* Sub-Modul Utama */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link 
           href="/admin/surat/antrean"
-          className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-xl hover:border-amber-200 transition-all flex flex-col justify-between group min-h-[160px]"
+          className="bg-[#FFFDF8] p-6 rounded-3xl border border-[#E3DAC8] shadow-sm hover:shadow-md hover:border-[#C68B2C] transition-all flex flex-col justify-between group min-h-[148px]"
         >
-          <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-500 group-hover:bg-amber-500 group-hover:text-white transition-all shadow-inner">
-            <Clock size={22} />
+          <div className="w-11 h-11 bg-[#FBF3E0] rounded-xl flex items-center justify-center text-[#9A6714] group-hover:bg-[#C68B2C] group-hover:text-white transition-all">
+            <Clock size={20} />
           </div>
           <div>
-            <h3 className="text-base font-black text-slate-800 group-hover:text-amber-600 transition-colors leading-tight">Antrean Pengajuan</h3>
-            <p className="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-wider leading-none">Verifikasi Online Warga</p>
+            <h3 className="text-base font-bold text-[#26201B] group-hover:text-[#9A6714] transition-colors leading-tight">Antrean Pengajuan</h3>
+            <p className="text-[11px] text-[#6B6156] font-semibold mt-1">Verifikasi Online Warga</p>
           </div>
         </Link>
 
         <Link 
           href="/admin/surat/masuk"
-          className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all flex flex-col justify-between group min-h-[160px]"
+          className="bg-[#FFFDF8] p-6 rounded-3xl border border-[#E3DAC8] shadow-sm hover:shadow-md hover:border-[#B8502A] transition-all flex flex-col justify-between group min-h-[148px]"
         >
-          <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-500 group-hover:bg-blue-500 group-hover:text-white transition-all shadow-inner">
-            <TrendingUp size={22} />
+          <div className="w-11 h-11 bg-[#FAEDE7] rounded-xl flex items-center justify-center text-[#B8502A] group-hover:bg-[#B8502A] group-hover:text-white transition-all">
+            <TrendingUp size={20} />
           </div>
           <div>
-            <h3 className="text-base font-black text-slate-800 group-hover:text-blue-600 transition-colors leading-tight">Surat Masuk</h3>
-            <p className="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-wider leading-none">Arsip & Disposisi</p>
+            <h3 className="text-base font-bold text-[#26201B] group-hover:text-[#B8502A] transition-colors leading-tight">Surat Masuk</h3>
+            <p className="text-[11px] text-[#6B6156] font-semibold mt-1">Arsip &amp; Disposisi</p>
           </div>
         </Link>
 
         <Link 
           href="/admin/surat/riwayat"
-          className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-xl hover:border-emerald-200 transition-all flex flex-col justify-between group min-h-[160px]"
+          className="bg-[#FFFDF8] p-6 rounded-3xl border border-[#E3DAC8] shadow-sm hover:shadow-md hover:border-[#2D6A4F] transition-all flex flex-col justify-between group min-h-[148px]"
         >
-          <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-500 group-hover:bg-emerald-500 group-hover:text-white transition-all shadow-inner">
-            <FileText size={22} />
+          <div className="w-11 h-11 bg-[#E6F0EA] rounded-xl flex items-center justify-center text-[#1B4332] group-hover:bg-[#1B4332] group-hover:text-white transition-all">
+            <FileText size={20} />
           </div>
           <div>
-            <h3 className="text-base font-black text-slate-800 group-hover:text-emerald-600 transition-colors leading-tight">Arsip Surat Keluar</h3>
-            <p className="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-wider leading-none">Riwayat Cetak Dokumen</p>
+            <h3 className="text-base font-bold text-[#26201B] group-hover:text-[#1B4332] transition-colors leading-tight">Arsip Surat Keluar</h3>
+            <p className="text-[11px] text-[#6B6156] font-semibold mt-1">Riwayat Cetak Dokumen</p>
           </div>
         </Link>
 
         <Link 
           href="/admin/surat/master"
-          className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-xl hover:border-slate-300 transition-all flex flex-col justify-between group min-h-[160px]"
+          className="bg-[#FFFDF8] p-6 rounded-3xl border border-[#E3DAC8] shadow-sm hover:shadow-md hover:border-[#1B4332] transition-all flex flex-col justify-between group min-h-[148px]"
         >
-          <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-slate-700 group-hover:text-white transition-all shadow-inner">
-            <FileCheck size={22} />
+          <div className="w-11 h-11 bg-[#ECE5D8] rounded-xl flex items-center justify-center text-[#26201B] group-hover:bg-[#26201B] group-hover:text-[#FFFDF8] transition-all">
+            <FileCheck size={20} />
           </div>
           <div>
-            <h3 className="text-base font-black text-slate-800 group-hover:text-slate-700 transition-colors leading-tight">Master Template</h3>
-            <p className="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-wider leading-none">Kelola Format Surat</p>
+            <h3 className="text-base font-bold text-[#26201B] group-hover:text-[#1B4332] transition-colors leading-tight">Master Template</h3>
+            <p className="text-[11px] text-[#6B6156] font-semibold mt-1">Kelola Format Surat</p>
           </div>
         </Link>
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 gap-8">
+      <div className="grid grid-cols-1 gap-6">
         {/* Recent Activity */}
         <div className="w-full">
-          <div className="bg-white rounded-[40px] border border-slate-100 shadow-xl overflow-hidden">
-            <div className="p-8 border-b border-slate-50 flex items-center justify-between bg-white">
-              <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                <Clock size={20} className="text-blue-500" />
+          <div className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] shadow-sm overflow-hidden">
+            <div className="p-6 border-b border-[#ECE5D8] flex items-center justify-between">
+              <h2 className="font-serif text-lg font-bold text-[#26201B] flex items-center gap-2">
+                <Clock size={18} className="text-[#C68B2C]" />
                 Daftar Riwayat Surat Keluar Terbaru
               </h2>
-              <Link href="/admin/surat/riwayat" className="px-4 py-2 bg-slate-50 text-emerald-600 text-xs font-black rounded-xl hover:bg-emerald-100 transition-all flex items-center gap-2 uppercase tracking-tighter">
+              <Link href="/admin/surat/riwayat" className="px-4 py-2 bg-[#E6F0EA] text-[#1B4332] text-xs font-bold rounded-xl hover:bg-[#1B4332] hover:text-white transition-all flex items-center gap-2">
                 Lihat Semua Arsip
                 <ArrowRight size={14} />
               </Link>

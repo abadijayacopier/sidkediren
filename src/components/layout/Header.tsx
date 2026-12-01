@@ -1,27 +1,73 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { UserCircle, Menu, LogOut, Settings, Bell } from 'lucide-react';
+import {
+  UserCircle,
+  Menu,
+  LogOut,
+  Settings,
+  Bell,
+  ExternalLink,
+  CalendarDays,
+  FileSpreadsheet,
+} from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
-import { logoutAction } from '@/app/actions/auth';
+import { usePathname } from 'next/navigation';
 import { getPendingPermohonanSuratCount } from '@/app/actions/permohonan-surat';
 
-export default function Header({ isMobileOpen, setIsMobileOpen }: { isMobileOpen: boolean; setIsMobileOpen: (v: boolean) => void }) {
+function getPageTitle(pathname: string): { title: string; subtitle: string } {
+  if (pathname === '/admin') return { title: 'Beranda Administrasi', subtitle: 'Ringkasan Harian Desa Kediren' };
+  if (pathname.startsWith('/admin/penduduk/mutasi')) return { title: 'Riwayat Mutasi Warga', subtitle: 'Pencatatan Lahir, Mati, Pindah & Datang' };
+  if (pathname.startsWith('/admin/penduduk')) return { title: 'Data Kependudukan', subtitle: 'Buku Induk Warga & Kartu Keluarga' };
+  if (pathname.startsWith('/admin/wilayah')) return { title: 'Wilayah Administrasi', subtitle: 'Pembagian Dusun, RW, dan RT' };
+  if (pathname.startsWith('/admin/surat')) return { title: 'Layanan Persuratan', subtitle: 'Arsip, Antrean & Template Surat Resmi' };
+  if (pathname.startsWith('/admin/gis')) return { title: 'Pemetaan Wilayah (GIS)', subtitle: 'Peta Interaktif & Bidang Tanah Desa' };
+  if (pathname.startsWith('/admin/posyandu')) return { title: 'e-KMS & Posyandu', subtitle: 'Pemantauan Tumbuh Kembang Balita' };
+  if (pathname.startsWith('/admin/pkk')) return { title: 'TP PKK & Dasawisma', subtitle: 'Administrasi Pokja I–IV & Kelompok Dasawisma' };
+  if (pathname.startsWith('/admin/berita')) return { title: 'Berita & Kabar Desa', subtitle: 'Publikasi Informasi Warga Kediren' };
+  if (pathname.startsWith('/admin/settings/transparansi')) return { title: 'Transparansi APBDes', subtitle: 'Anggaran, Realisasi & Program Kerja' };
+  if (pathname.startsWith('/admin/settings/potensi')) return { title: 'Potensi, UMKM & Wisata', subtitle: 'Katalog Ekonomi & Pesona Desa' };
+  if (pathname.startsWith('/admin/settings/sheets')) return { title: 'Google Sheets Auto-Sync', subtitle: 'Sinkronisasi Laporan Otomatis ke Drive' };
+  if (pathname.startsWith('/admin/settings')) return { title: 'Pusat Pengaturan Desa', subtitle: 'Identitas, Integrasi, Keamanan & Backup' };
+  return { title: 'Panel Administrasi', subtitle: 'Sistem Informasi Desa Kediren' };
+}
+
+export default function Header({
+  isMobileOpen,
+  setIsMobileOpen,
+}: {
+  isMobileOpen: boolean;
+  setIsMobileOpen: (v: boolean) => void;
+}) {
+  const pathname = usePathname();
   const { data: session } = useSession();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [todayLabel, setTodayLabel] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
-  
-  const [notifData, setNotifData] = useState<{ count: number, data: any[] }>({ count: 0, data: [] });
-  
+
+  const [notifData, setNotifData] = useState<{ count: number; data: any[] }>({ count: 0, data: [] });
+
   const userEmail = session?.user?.email;
-  const userName = session?.user?.name || 'Admin';
-  const userRole = (session?.user as any)?.role || (userEmail === 'admin' ? 'Admin' : 'Operator Desa');
+  const userName = session?.user?.name || 'Admin Utama';
+  const userRole = (session?.user as any)?.role || (userEmail === 'admin' ? 'Admin' : 'Perangkat Desa');
+  const pageInfo = getPageTitle(pathname);
+
+  useEffect(() => {
+    setTodayLabel(
+      new Intl.DateTimeFormat('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }).format(new Date())
+    );
+  }, []);
 
   const fetchNotifs = async () => {
-    if (userRole === 'Warga') return; // Only admin checks
+    if (userRole === 'Warga') return;
     try {
       const res = await getPendingPermohonanSuratCount();
       setNotifData(res);
@@ -32,11 +78,10 @@ export default function Header({ isMobileOpen, setIsMobileOpen }: { isMobileOpen
 
   useEffect(() => {
     fetchNotifs();
-    const interval = setInterval(fetchNotifs, 30000); // Check every 30s
+    const interval = setInterval(fetchNotifs, 30000);
     return () => clearInterval(interval);
   }, [userRole]);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -51,83 +96,112 @@ export default function Header({ isMobileOpen, setIsMobileOpen }: { isMobileOpen
   }, []);
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 z-10 relative">
-      <div className="flex items-center gap-3">
-        {/* Hamburger - hidden on mobile (bottom nav replaces it), shown on tablet when sidebar is collapsed */}
-        <button 
-          className="hidden text-slate-500 hover:text-emerald-600 transition-colors cursor-pointer"
+    <header className="h-[68px] bg-[#FFFDF8]/95 backdrop-blur-md border-b border-[#E3DAC8] flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0 z-10 relative">
+      {/* Left: Page Title & Breadcrumb */}
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          className="hidden md:flex lg:hidden w-9 h-9 rounded-xl border border-[#E3DAC8] bg-[#F6F2EA] text-[#1B4332] items-center justify-center hover:bg-[#E6F0EA] transition-colors cursor-pointer"
           onClick={() => setIsMobileOpen(!isMobileOpen)}
+          aria-label="Toggle Menu"
         >
-          <Menu size={24} />
+          <Menu size={18} />
         </button>
-        <div>
-          <h1 className="font-bold text-slate-800 text-base sm:text-lg leading-tight tracking-tight">
-            <span className="sm:hidden">Hai, </span>
-            <span className="hidden sm:inline">Selamat Datang, </span>
-            {userName.split(' ')[0]}
+        <div className="min-w-0">
+          <h1 className="font-serif font-bold text-[#26201B] text-base sm:text-lg leading-tight truncate">
+            {pageInfo.title}
           </h1>
-          <p className="text-[9px] text-emerald-600 font-bold uppercase tracking-widest sm:hidden">
-            SID Kediren
+          <p className="text-[11px] text-[#6B6156] font-medium truncate">
+            {pageInfo.subtitle}
           </p>
         </div>
       </div>
-      
-      <div className="flex items-center gap-4">
-        
+
+      {/* Right: Date Pill + Public Portal + Notifications + Profile */}
+      <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+        {todayLabel && (
+          <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-[11px] font-semibold text-[#6B6156]">
+            <CalendarDays size={14} className="text-[#C68B2C]" />
+            <span>{todayLabel}</span>
+          </div>
+        )}
+
+        <Link
+          href="/"
+          target="_blank"
+          className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E6F0EA] hover:bg-[#1B4332] text-[#1B4332] hover:text-white border border-[#1B4332]/15 text-xs font-bold transition-colors"
+        >
+          <span>Lihat Web Desa</span>
+          <ExternalLink size={13} />
+        </Link>
+
         {/* Notifications */}
         {userRole !== 'Warga' && (
           <div className="relative" ref={notifRef}>
-            <button 
+            <button
               onClick={() => {
                 setIsNotifOpen(!isNotifOpen);
                 if (!isNotifOpen) fetchNotifs();
               }}
-              className="w-10 h-10 rounded-full bg-slate-50 text-slate-500 flex items-center justify-center hover:bg-slate-100 transition-colors cursor-pointer relative"
+              aria-label="Notifikasi permohonan surat"
+              className="w-10 h-10 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-[#26201B] flex items-center justify-center hover:bg-[#E6F0EA] hover:text-[#1B4332] transition-colors cursor-pointer relative"
             >
-              <Bell size={20} />
+              <Bell size={18} />
               {notifData.count > 0 && (
-                <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white animate-pulse"></span>
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#B8502A] text-white text-[10px] font-extrabold rounded-full flex items-center justify-center border-2 border-[#FFFDF8]">
+                  {notifData.count > 9 ? '9+' : notifData.count}
+                </span>
               )}
             </button>
 
             {isNotifOpen && (
-              <div className="absolute top-full right-0 mt-3 w-80 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 animate-in fade-in slide-in-from-top-2">
-                <div className="px-4 py-3 border-b border-slate-50 flex justify-between items-center">
-                  <h3 className="font-bold text-slate-800 text-sm">Pemberitahuan</h3>
+              <div className="absolute top-full right-0 mt-2.5 w-80 bg-[#FFFDF8] rounded-2xl shadow-xl border border-[#E3DAC8] py-2 z-50">
+                <div className="px-4 py-3 border-b border-[#E3DAC8] flex justify-between items-center">
+                  <h3 className="font-bold text-[#26201B] text-sm">Antrean Surat Warga</h3>
                   {notifData.count > 0 && (
-                    <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">{notifData.count} Baru</span>
+                    <span className="text-[10px] font-bold text-[#B8502A] bg-[#FAEDE7] px-2.5 py-0.5 rounded-full">
+                      {notifData.count} Menunggu
+                    </span>
                   )}
                 </div>
-                
-                <div className="max-h-72 overflow-y-auto">
+
+                <div className="max-h-72 overflow-y-auto custom-scrollbar">
                   {notifData.data.length === 0 ? (
-                    <div className="p-6 text-center text-slate-400 text-xs">
-                      Tidak ada pemberitahuan baru
+                    <div className="p-6 text-center text-[#6B6156] text-xs">
+                      Semua permohonan surat warga sudah tertangani.
                     </div>
                   ) : (
-                    notifData.data.map(notif => (
-                      <Link 
+                    notifData.data.map((notif) => (
+                      <Link
                         key={notif.id}
                         href="/admin/surat/antrean"
                         onClick={() => setIsNotifOpen(false)}
-                        className="block px-4 py-3 hover:bg-slate-50 border-b border-slate-50 last:border-0 transition-colors"
+                        className="block px-4 py-3 hover:bg-[#F6F2EA] border-b border-[#ECE5D8] last:border-0 transition-colors"
                       >
-                        <p className="text-xs font-bold text-slate-700">{notif.penduduk.namaLengkap}</p>
-                        <p className="text-[10px] text-slate-500 mt-0.5">Meminta <strong>{notif.masterSurat.namaSurat}</strong></p>
-                        <p className="text-[9px] text-slate-400 mt-1">{new Date(notif.tanggalAjuan).toLocaleDateString('id-ID', { hour: '2-digit', minute: '2-digit' })}</p>
+                        <p className="text-xs font-bold text-[#26201B]">{notif.penduduk.namaLengkap}</p>
+                        <p className="text-[11px] text-[#6B6156] mt-0.5">
+                          Mengajukan <strong className="text-[#1B4332]">{notif.masterSurat.namaSurat}</strong>
+                        </p>
+                        <p className="text-[10px] text-[#8B7F72] mt-1">
+                          {new Date(notif.tanggalAjuan).toLocaleDateString('id-ID', {
+                            day: 'numeric',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </p>
                       </Link>
                     ))
                   )}
                 </div>
 
                 {notifData.count > 0 && (
-                  <div className="px-4 py-2 border-t border-slate-50">
-                    <Link 
-                      href="/admin/surat/antrean" 
+                  <div className="px-4 py-2.5 border-t border-[#E3DAC8]">
+                    <Link
+                      href="/admin/surat/antrean"
                       onClick={() => setIsNotifOpen(false)}
-                      className="text-xs font-bold text-emerald-600 hover:text-emerald-700 text-center block w-full"
+                      className="text-xs font-bold text-[#1B4332] hover:text-[#2D6A4F] text-center block w-full"
                     >
-                      Lihat Semua Antrean
+                      Buka Semua Antrean →
                     </Link>
                   </div>
                 )}
@@ -136,41 +210,50 @@ export default function Header({ isMobileOpen, setIsMobileOpen }: { isMobileOpen
           </div>
         )}
 
-        <div className="flex items-center gap-4 relative" ref={dropdownRef}>
+        {/* Profile Dropdown */}
+        <div className="flex items-center gap-3 relative" ref={dropdownRef}>
           <div className="text-right hidden sm:block">
-            <p className="text-sm font-bold text-slate-800">{userName}</p>
-            <p className="text-xs text-slate-500 italic">{userRole}</p>
+            <p className="text-xs font-extrabold text-[#26201B] leading-tight">{userName}</p>
+            <p className="text-[11px] text-[#2D6A4F] font-semibold leading-tight mt-0.5">{userRole}</p>
           </div>
-          
-          <button 
+
+          <button
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-inner hover:bg-emerald-200 transition-colors cursor-pointer outline-none focus:ring-2 focus:ring-emerald-500/50"
+            aria-label="Menu akun"
+            className="w-10 h-10 rounded-xl bg-[#1B4332] text-[#FBF3E0] flex items-center justify-center shadow-sm hover:bg-[#2D6A4F] transition-colors cursor-pointer outline-none focus:ring-2 focus:ring-[#C68B2C]/50"
           >
-            <UserCircle size={28} />
+            <UserCircle size={22} />
           </button>
 
-          {/* Profile Dropdown */}
           {isDropdownOpen && (
-            <div className="absolute top-full right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 animate-in fade-in slide-in-from-top-2">
-              <div className="px-4 py-3 border-b border-slate-50 sm:hidden">
-                <p className="text-sm font-bold text-slate-800">{userName}</p>
-                <p className="text-xs text-slate-500">{userRole}</p>
+            <div className="absolute top-full right-0 mt-2.5 w-60 bg-[#FFFDF8] rounded-2xl shadow-xl border border-[#E3DAC8] py-2 z-50">
+              <div className="px-4 py-3 border-b border-[#ECE5D8]">
+                <p className="text-sm font-bold text-[#26201B] truncate">{userName}</p>
+                <p className="text-xs text-[#2D6A4F] font-semibold">{userRole}</p>
               </div>
-              
-              <div className="px-2 py-2 flex flex-col gap-1">
-                <Link 
-                  href="/admin/settings/profil" 
+
+              <div className="p-2 flex flex-col gap-1">
+                <Link
+                  href="/admin/settings"
                   onClick={() => setIsDropdownOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-xl transition-colors"
+                  className="flex items-center gap-3 px-3 py-2.5 text-xs font-bold text-[#26201B] hover:text-[#1B4332] hover:bg-[#E6F0EA] rounded-xl transition-colors"
                 >
-                  <Settings size={18} />
-                  Pengaturan Akun
+                  <Settings size={16} className="text-[#2D6A4F]" />
+                  Pusat Pengaturan
                 </Link>
-                <button 
-                  onClick={() => signOut({ callbackUrl: '/login' })}
-                  className="flex items-center gap-3 px-3 py-2.5 w-full text-left text-sm font-semibold text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-xl transition-colors"
+                <Link
+                  href="/admin/settings/sheets"
+                  onClick={() => setIsDropdownOpen(false)}
+                  className="flex items-center gap-3 px-3 py-2.5 text-xs font-bold text-[#26201B] hover:text-[#1B4332] hover:bg-[#E6F0EA] rounded-xl transition-colors"
                 >
-                  <LogOut size={18} />
+                  <FileSpreadsheet size={16} className="text-[#C68B2C]" />
+                  Google Sheets Auto-Sync
+                </Link>
+                <button
+                  onClick={() => signOut({ callbackUrl: '/login' })}
+                  className="flex items-center gap-3 px-3 py-2.5 w-full text-left text-xs font-bold text-[#B8502A] hover:bg-[#FAEDE7] rounded-xl transition-colors cursor-pointer"
+                >
+                  <LogOut size={16} />
                   Keluar Aplikasi
                 </button>
               </div>
