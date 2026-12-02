@@ -345,7 +345,7 @@ void main() {
                 buildNumber: 5,
                 forceUpdate: false,
                 releaseTitle: 'Smart Desa Kediren v4.0.0',
-                apkUrl: 'https://github.com/abadijayacopier/sidkediren/releases/latest/download/SID-Kediren-SmartDesa.apk',
+                apkUrl: 'https://desa-kediren.vercel.app/api/mobile/download-apk',
                 releaseDate: '2026-12-02',
                 changelog: [
                   'Semua layanan desa 100% Native CRUD tanpa lempar ke web',

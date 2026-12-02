@@ -51,7 +51,7 @@ class AppReleaseInfo {
       forceUpdate: json['forceUpdate'] == true,
       releaseTitle: (json['releaseTitle'] ?? AppVersionConfig.releaseTitle).toString(),
       apkUrl: (json['apkUrl'] ??
-              'https://github.com/abadijayacopier/sidkediren/releases/latest/download/SID-Kediren-SmartDesa.apk')
+              'https://desa-kediren.vercel.app/api/mobile/download-apk')
           .toString(),
       releaseDate: (json['releaseDate'] ?? AppVersionConfig.releaseDate).toString(),
       changelog: logList,

@@ -241,10 +241,10 @@ const SETTING_GROUPS: SettingGroup[] = [
       },
       {
         title: 'Versi & Pembaruan Sistem',
-        description: 'Riwayat pembaruan SID Desa Kediren v3.0 Smart Desa dan informasi deploy Vercel + GitHub.',
+        description: 'Riwayat pembaruan SID Desa Kediren Smart Desa dan manajemen rilis aplikasi Android.',
         icon: <RefreshCw size={20} />,
         href: '/admin/settings/update',
-        defaultStatus: 'v3.0.0',
+        defaultStatus: 'v4.1.0',
         tone: 'leaf',
       },
       {

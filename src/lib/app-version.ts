@@ -3,7 +3,7 @@ export const APP_BUILD = 6;
 export const APP_RELEASE_DATE = '2026-12-02';
 export const APP_RELEASE_TITLE = 'Smart Desa Kediren v4.1.0 — Modern Civic Emerald UI & Adaptive Dark Mode';
 export const DEFAULT_APK_URL =
-  'https://github.com/abadijayacopier/sidkediren/releases/latest/download/SID-Kediren-SmartDesa.apk';
+  'https://desa-kediren.vercel.app/api/mobile/download-apk';
 
 export const APP_CHANGELOG: string[] = [
   'Refactor menyeluruh seluruh tampilan UI Flutter ke gaya Modern Civic Emerald & Warm Ivory yang elegan dan profesional',

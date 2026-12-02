@@ -23,19 +23,17 @@ import {
 } from '@/app/actions/system-settings';
 
 const DEFAULT_ANDROID_RELEASE = {
-  latestVersion: '4.0.0',
-  buildNumber: 5,
+  latestVersion: '4.1.0',
+  buildNumber: 6,
   forceUpdate: false,
-  releaseTitle: 'Smart Desa Kediren v4.0.0 — Full Native CRUD & Pengaturan Setara Web',
-  apkUrl:
-    'https://github.com/abadijayacopier/sidkediren/releases/latest/download/SID-Kediren-SmartDesa.apk',
+  releaseTitle: 'Smart Desa Kediren v4.1.0 — Modern Civic Emerald UI & Adaptive Dark Mode',
+  apkUrl: 'https://desa-kediren.vercel.app/api/mobile/download-apk',
   releaseDate: '2026-12-02',
   changelog: [
-    'Semua layanan desa kini berjalan 100% NATIVE di Android dengan fitur CRUD lengkap (tanpa lempar ke browser web)',
-    'Persuratan Lengkap: 14 Surat Nasional form dinamis, Antrean Setujui/Tolak, Buat Surat, Arsip Keluar, Surat Masuk/Disposisi & Master Template',
-    'Kependudukan & Wilayah: CRUD Penduduk + Generate PIN Warga, Kartu Keluarga / Keluarga Saya, Mutasi LAMPID & Wilayah Dusun/RT',
-    'Modul Lengkap: Lapor Tanggapi/CRUD, Berita CRUD, Buku Kas 6 Unit CRUD, APBDes & Program Kerja CRUD, Posyandu e-KMS, PKK & Dasawisma, Potensi/UMKM, Chat Admin & GIS',
-    'Pusat Pengaturan Setara Web: Identitas & Kop Surat, Struktur Perangkat, Manajemen Pengguna & 12 Peran/11 Modul RBAC, Integrasi Cloud, Log Aktivitas, Rekap Laporan & Kontrol Update APK',
+    'Refactor menyeluruh tampilan UI Flutter ke gaya Modern Civic Emerald & Warm Ivory yang elegan',
+    'Dukungan Mode Gelap (Dark Mode) & Mode Terang otomatis mengikuti sistem HP',
+    'Upgrade komponen premium: Skeleton Shimmer Loading, Haptic Feedback & Kartu Dokumen Digital Resmi',
+    'Semua layanan desa berjalan 100% NATIVE CRUD di Android + Pusat Pengaturan setara Web Admin',
   ],
 };
 
@@ -96,7 +94,7 @@ const CHANGELOG = [
       'Keuangan Kas Desa (BKU), Kas RT, TP PKK, Posyandu, Karang Taruna & BUMDes (Permendagri 20/2018) + Ekspor Excel & PDF',
       'Portal Berita Smart Desa, Halaman Tentang Aplikasi (Developer Supriyanto — Abadi Jaya 085655620979)',
       'Asisten Chat AI Desa Hybrid (Gemini API + Smart Desa Knowledge Engine) & Inbox Eskalasi Admin',
-      'Aplikasi Android Flutter Smart Desa (/mobile_flutter) + Auto-Build APK via GitHub Actions',
+      'Aplikasi Android Flutter Smart Desa (/mobile_flutter) + Cloud Auto-Build APK otomatis',
     ],
   },
   {
@@ -226,12 +224,12 @@ export default function UpdatePage() {
           <div className="flex items-center gap-2">
             <Package size={18} className="text-[#E8B85C] shrink-0" />
             <span className="font-serif font-bold text-base sm:text-lg">
-              SID Desa Kediren v4.0.0 — Smart Desa
+              SID Desa Kediren v4.1.0 — Smart Desa
             </span>
           </div>
           <p className="text-xs text-[#D8E8DF]/85 flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1">
-              <GitBranch size={13} /> Branch: main (Auto-Deploy Vercel + GitHub Releases)
+              <GitBranch size={13} /> Cloud Production (Smart Desa Server)
             </span>
             <span className="inline-flex items-center gap-1">
               <Database size={13} /> Neon PostgreSQL:{' '}
@@ -270,12 +268,12 @@ export default function UpdatePage() {
             </div>
           </div>
           <a
-            href="https://github.com/abadijayacopier/sidkediren/releases"
+            href="/api/mobile/download-apk"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E6F0EA] hover:bg-[#1B4332] text-[#1B4332] hover:text-white text-xs font-bold transition-colors shrink-0"
           >
-            GitHub Releases <ExternalLink size={13} />
+            Unduh APK Terbaru <ExternalLink size={13} />
           </a>
         </div>
 
@@ -290,7 +288,7 @@ export default function UpdatePage() {
                 value={latestVersion}
                 onChange={(e) => setLatestVersion(e.target.value)}
                 required
-                placeholder="3.1.0"
+                placeholder="4.1.0"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-xs font-mono font-bold text-[#26201B]"
               />
             </div>
@@ -321,7 +319,7 @@ export default function UpdatePage() {
 
           <div>
             <label className="block text-xs font-bold text-[#6B6156] mb-1">
-              URL Download Langsung File .APK (GitHub Releases Publik)
+              URL Download Langsung File .APK (Server Rilis Smart Desa)
             </label>
             <input
               type="url"

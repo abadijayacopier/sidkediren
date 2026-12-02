@@ -89,10 +89,11 @@ export async function GET() {
 
     const buildNumber = Math.max(adminBuild, DEFAULT_RELEASE.buildNumber);
     const forceUpdate = Boolean(adminConfig?.forceUpdate ?? DEFAULT_RELEASE.forceUpdate);
+    const adminApkUrl = useAdminOverride ? adminConfig?.apkUrl?.trim() : '';
     const apkUrl =
-      (useAdminOverride && adminConfig?.apkUrl?.trim()) ||
-      ghRelease?.apkUrl ||
-      DEFAULT_RELEASE.apkUrl;
+      adminApkUrl && !adminApkUrl.toLowerCase().includes('github.com')
+        ? adminApkUrl
+        : DEFAULT_RELEASE.apkUrl;
 
     const releaseTitle =
       (useAdminOverride && adminConfig?.releaseTitle?.trim()) ||
