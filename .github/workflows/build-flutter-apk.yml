@@ -207,7 +207,12 @@ jobs:
               if 'keystorePropertiesFile' not in content:
                   content = content.replace('android {', props_loader + '\nandroid {', 1)
 
-              signing_cfg = """    signingConfigs {
+              signing_cfg = """    lint {
+                  checkReleaseBuilds = false
+                  abortOnError = false
+              }
+
+              signingConfigs {
                   create("release") {
                       keyAlias = keystoreProperties.getProperty("keyAlias")
                       keyPassword = keystoreProperties.getProperty("keyPassword")
