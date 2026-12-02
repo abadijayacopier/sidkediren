@@ -1,7 +1,7 @@
 name: smart_desa_kediren
 description: Aplikasi Android Smart Desa Kediren (Warga, Ketua RT/Kasun & Perangkat Desa) — Developer by Supriyanto Abadi Jaya (085655620979).
 publish_to: 'none'
-version: 4.2.0+7
+version: 4.2.1+8
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -25,3 +25,16 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon/app_icon.png
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800

@@ -116,6 +116,26 @@ extension DesaThemeX on BuildContext {
 }
 
 class DesaTheme {
+  static const String fontFamily = 'PlusJakartaSans';
+
+  /// SF Pro-inspired typography scale: tight display tracking, crisp weights, clean body spacing.
+  static TextTheme _sfProTextTheme(Color ink, Color muted) {
+    return TextTheme(
+      displaySmall: TextStyle(fontFamily: fontFamily, fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.6, height: 1.18, color: ink),
+      headlineMedium: TextStyle(fontFamily: fontFamily, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.45, height: 1.22, color: ink),
+      headlineSmall: TextStyle(fontFamily: fontFamily, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.35, height: 1.25, color: ink),
+      titleLarge: TextStyle(fontFamily: fontFamily, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.25, height: 1.28, color: ink),
+      titleMedium: TextStyle(fontFamily: fontFamily, fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -0.2, height: 1.3, color: ink),
+      titleSmall: TextStyle(fontFamily: fontFamily, fontSize: 13.5, fontWeight: FontWeight.w700, letterSpacing: -0.1, height: 1.3, color: ink),
+      bodyLarge: TextStyle(fontFamily: fontFamily, fontSize: 14.5, fontWeight: FontWeight.w500, letterSpacing: -0.1, height: 1.45, color: ink),
+      bodyMedium: TextStyle(fontFamily: fontFamily, fontSize: 13.2, fontWeight: FontWeight.w500, letterSpacing: -0.05, height: 1.42, color: ink),
+      bodySmall: TextStyle(fontFamily: fontFamily, fontSize: 11.8, fontWeight: FontWeight.w500, letterSpacing: 0.0, height: 1.38, color: muted),
+      labelLarge: TextStyle(fontFamily: fontFamily, fontSize: 13.5, fontWeight: FontWeight.w700, letterSpacing: -0.1, color: ink),
+      labelMedium: TextStyle(fontFamily: fontFamily, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 0.0, color: muted),
+      labelSmall: TextStyle(fontFamily: fontFamily, fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.2, color: muted),
+    );
+  }
+
   static ThemeData light() {
     const colorScheme = ColorScheme.light(
       primary: DesaColors.goGreen,
@@ -141,6 +161,8 @@ class DesaTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: fontFamily,
+      textTheme: _sfProTextTheme(DesaColors.ink, DesaColors.mutedInk),
       colorScheme: colorScheme,
       scaffoldBackgroundColor: DesaColors.canvasGrey,
       dividerColor: DesaColors.borderLight,
@@ -151,10 +173,11 @@ class DesaTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
           color: Colors.white,
           fontSize: 17.5,
           fontWeight: FontWeight.w800,
-          letterSpacing: -0.25,
+          letterSpacing: -0.35,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -233,6 +256,8 @@ class DesaTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: fontFamily,
+      textTheme: _sfProTextTheme(DesaColors.darkInk, DesaColors.darkMutedInk),
       colorScheme: colorScheme,
       scaffoldBackgroundColor: DesaColors.darkCanvas,
       dividerColor: DesaColors.darkBorder,
@@ -243,10 +268,11 @@ class DesaTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
           color: DesaColors.darkInk,
           fontSize: 17.5,
           fontWeight: FontWeight.w800,
-          letterSpacing: -0.25,
+          letterSpacing: -0.35,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
