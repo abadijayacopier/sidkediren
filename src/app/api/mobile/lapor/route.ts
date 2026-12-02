@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { requireMobileAuth, hasModule, logMobileActivity } from '@/lib/mobile-auth';
+import { requireMobileAuth, hasModule, logMobileActivity, validateImageDataUrl } from '@/lib/mobile-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,6 +49,7 @@ export async function GET(request: Request) {
       lokasi: r.lokasi,
       dusun: r.dusun,
       rt: r.rt,
+      fotoBukti: r.fotoBukti,
       prioritas: r.prioritas,
       status: r.status,
       tanggapanAdmin: r.tanggapanAdmin,
@@ -76,6 +77,20 @@ export async function POST(request: Request) {
       );
     }
 
+    const fotoCheck = validateImageDataUrl(body?.fotoBukti);
+    if (!fotoCheck.ok) {
+      return NextResponse.json({ success: false, error: fotoCheck.error }, { status: 400 });
+    }
+    const fotoBukti = fotoCheck.value;
+    const lat = typeof body?.latitude === 'number' && Number.isFinite(body.latitude) ? body.latitude : null;
+    const lng = typeof body?.longitude === 'number' && Number.isFinite(body.longitude) ? body.longitude : null;
+    const rawLokasi = body?.lokasi ? String(body.lokasi).trim() : '';
+    const gpsTag = lat !== null && lng !== null ? `GPS: ${lat.toFixed(6)}, ${lng.toFixed(6)}` : '';
+    const combinedLokasi =
+      rawLokasi && gpsTag && !rawLokasi.includes('GPS:')
+        ? `${rawLokasi} (${gpsTag})`.slice(0, 200)
+        : (rawLokasi || gpsTag || null);
+
     const year = new Date().getFullYear();
     const rand = Math.floor(1000 + Math.random() * 9000);
     const kodeTiket = `LPR-${year}-${rand}`;
@@ -89,9 +104,10 @@ export async function POST(request: Request) {
         kategori,
         judul,
         isiLaporan,
-        lokasi: body?.lokasi ? String(body.lokasi).trim() : null,
+        lokasi: combinedLokasi,
         dusun: body?.dusun ? String(body.dusun).trim() : user.dusun || null,
         rt: body?.rt ? String(body.rt).trim() : user.rt || null,
+        fotoBukti,
         prioritas: String(body?.prioritas || 'Normal'),
         status: 'Menunggu',
       },

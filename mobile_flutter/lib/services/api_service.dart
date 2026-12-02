@@ -423,6 +423,9 @@ class ApiService {
     required String isiLaporan,
     String? lokasi,
     String? pelaporHp,
+    String? fotoBukti,
+    double? latitude,
+    double? longitude,
   }) =>
       postJson('/api/mobile/lapor', {
         'kategori': kategori,
@@ -430,6 +433,9 @@ class ApiService {
         'isiLaporan': isiLaporan.trim(),
         'lokasi': lokasi?.trim(),
         'pelaporHp': pelaporHp?.trim(),
+        if (fotoBukti != null && fotoBukti.isNotEmpty) 'fotoBukti': fotoBukti,
+        if (latitude != null) 'latitude': latitude,
+        if (longitude != null) 'longitude': longitude,
       });
 
   static Future<Map<String, dynamic>> fetchKeuangan({
