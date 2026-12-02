@@ -59,7 +59,7 @@ export async function GET() {
         {
           headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'SID-Kediren-App' },
           signal: controller.signal,
-          next: { revalidate: 300 },
+          cache: 'no-store',
         }
       );
       clearTimeout(timer);
@@ -69,31 +69,45 @@ export async function GET() {
         const apkAsset = Array.isArray(data?.assets)
           ? data.assets.find((a: any) => String(a?.name || '').endsWith('.apk'))
           : null;
-        ghRelease = {
-          version: parseVersionFromTag(data?.tag_name) || undefined,
-          apkUrl: apkAsset?.browser_download_url || undefined,
-          publishedAt: data?.published_at ? String(data.published_at).slice(0, 10) : undefined,
-        };
+        if (apkAsset) {
+          ghRelease = {
+            version: parseVersionFromTag(data?.tag_name) || undefined,
+            apkUrl: apkAsset?.browser_download_url || undefined,
+            publishedAt: data?.published_at ? String(data.published_at).slice(0, 10) : undefined,
+          };
+        }
       }
     } catch {}
 
     const adminBuild = Number(adminConfig?.buildNumber || 0);
     const useAdminOverride = adminBuild >= DEFAULT_RELEASE.buildNumber;
 
+    // Prevent announcing a version before its release APK is actually published
+    // (CI takes ~5 minutes after Vercel deploys app-version.ts).
+    const releaseStillBuilding =
+      !useAdminOverride &&
+      Boolean(ghRelease?.version) &&
+      compareSemver(ghRelease!.version!, DEFAULT_RELEASE.latestVersion) < 0;
+
     let latestVersion = DEFAULT_RELEASE.latestVersion;
     if (useAdminOverride && adminConfig?.latestVersion?.trim()) {
       latestVersion = adminConfig.latestVersion.trim();
+    } else if (releaseStillBuilding && ghRelease?.version) {
+      latestVersion = ghRelease.version;
     } else if (ghRelease?.version && compareSemver(ghRelease.version, DEFAULT_RELEASE.latestVersion) >= 0) {
       latestVersion = ghRelease.version;
     }
 
-    const buildNumber = Math.max(adminBuild, DEFAULT_RELEASE.buildNumber);
+    const buildNumber = releaseStillBuilding
+      ? Math.max(1, DEFAULT_RELEASE.buildNumber - 1)
+      : Math.max(adminBuild, DEFAULT_RELEASE.buildNumber);
     const forceUpdate = Boolean(adminConfig?.forceUpdate ?? DEFAULT_RELEASE.forceUpdate);
     const adminApkUrl = useAdminOverride ? adminConfig?.apkUrl?.trim() : '';
+    const versionedDefaultApkUrl = `${DEFAULT_RELEASE.apkUrl}?v=${encodeURIComponent(latestVersion)}`;
     const apkUrl =
       adminApkUrl && !adminApkUrl.toLowerCase().includes('github.com')
         ? adminApkUrl
-        : DEFAULT_RELEASE.apkUrl;
+        : versionedDefaultApkUrl;
 
     const releaseTitle =
       (useAdminOverride && adminConfig?.releaseTitle?.trim()) ||
@@ -109,16 +123,23 @@ export async function GET() {
         ? adminConfig.changelog
         : DEFAULT_RELEASE.changelog;
 
-    return NextResponse.json({
-      success: true,
-      latestVersion,
-      buildNumber,
-      forceUpdate,
-      releaseTitle,
-      apkUrl,
-      releaseDate,
-      changelog,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        latestVersion,
+        buildNumber,
+        forceUpdate,
+        releaseTitle,
+        apkUrl,
+        releaseDate,
+        changelog,
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+        },
+      }
+    );
   } catch (error: any) {
     return NextResponse.json(
       {
