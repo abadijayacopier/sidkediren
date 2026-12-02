@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../services/api_service.dart';
 import '../theme/desa_theme.dart';
+import '../widgets/crud_widgets.dart';
 import '../widgets/desa_menu_hub.dart';
+import '../widgets/desa_smooth_charts.dart';
 import '../widgets/gojek_widgets.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/update_dialog.dart';
@@ -35,6 +37,7 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
   int _tabIndex = 0;
   bool _loading = true;
   Map<String, dynamic> _stats = {};
+  Map<String, dynamic> _charts = {};
   List<dynamic> _kasItems = [];
   List<dynamic> _permohonan = [];
 
@@ -66,6 +69,7 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
       if (mounted) {
         setState(() {
           _stats = (results[0]['stats'] as Map<String, dynamic>?) ?? {};
+          _charts = (results[0]['charts'] as Map<String, dynamic>?) ?? {};
           _kasItems = (results[1]['items'] as List<dynamic>?) ?? [];
           _permohonan = (results[2]['permohonan'] as List<dynamic>?) ?? [];
           _loading = false;
@@ -733,16 +737,102 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
             child: GoBannerCarousel(banners: banners),
           ),
 
+          // Grafik Smooth Dashboard: APBDes & Arus Kas 6 Bulan
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+            sliver: SliverToBoxAdapter(
+              child: Builder(builder: (ctx) {
+                final apb = Map<String, dynamic>.from((_charts['apbdes'] as Map?) ?? {});
+                final pend = ((apb['pendapatan'] as num?) ?? 0).toDouble();
+                final bel = ((apb['belanja'] as num?) ?? 0).toDouble();
+                final real = ((apb['realisasi'] as num?) ?? 0).toDouble();
+                final tahun = apb['tahun'] ?? DateTime.now().year;
+                final pct = bel > 0 ? ((real / bel) * 100).clamp(0, 100).toStringAsFixed(0) : '0';
+
+                final kasBulanan = (_charts['kasBulanan'] as List?) ?? [];
+                final labels = kasBulanan.map((e) => (e['label'] ?? '').toString()).toList();
+                final masukVals = kasBulanan.map((e) => ((e['masuk'] as num?) ?? 0).toDouble()).toList();
+                final keluarVals = kasBulanan.map((e) => ((e['keluar'] as num?) ?? 0).toDouble()).toList();
+
+                return Column(
+                  children: [
+                    DesaCard(
+                      onTap: () => _openNative(ApbdesScreen(user: widget.user)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Grafik APBDes $tahun',
+                                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: ctx.desaInk),
+                                ),
+                              ),
+                              Text('Detail →', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: ctx.desaPrimary)),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          DesaSmoothDonutChart(
+                            size: 116,
+                            centerTitle: '$pct%',
+                            centerSubtitle: 'Realisasi',
+                            segments: [
+                              DonutSegment(label: 'Pendapatan', value: pend > 0 ? pend : 1, color: DesaColors.goGreen, valueText: formatRupiah(pend)),
+                              DonutSegment(label: 'Belanja', value: bel > 0 ? bel : 1, color: DesaColors.goTeal, valueText: formatRupiah(bel)),
+                              DonutSegment(label: 'Realisasi', value: real, color: DesaColors.goGold, valueText: formatRupiah(real)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (labels.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      DesaCard(
+                        onTap: () => setState(() => _tabIndex = 1),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'Tren Arus Kas 6 Bulan Terakhir',
+                                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: ctx.desaInk),
+                                  ),
+                                ),
+                                Text('Buku Kas →', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: ctx.desaPrimary)),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            DesaSmoothAreaChart(
+                              height: 132,
+                              xLabels: labels,
+                              series: [
+                                SmoothChartSeries(label: 'Kas Masuk', values: masukVals, color: DesaColors.goGreen),
+                                SmoothChartSeries(label: 'Kas Keluar', values: keluarVals, color: DesaColors.goCoral),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              }),
+            ),
+          ),
+
           // Antrean Surat Warga
-          const SliverPadding(
-            padding: EdgeInsets.fromLTRB(16, 22, 16, 10),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 22, 16, 10),
             sliver: SliverToBoxAdapter(
               child: Text(
                 'Pengajuan Surat Warga Terbaru',
                 style: TextStyle(
                   fontSize: 16.5,
                   fontWeight: FontWeight.w900,
-                  color: DesaColors.ink,
+                  color: context.desaInk,
                 ),
               ),
             ),

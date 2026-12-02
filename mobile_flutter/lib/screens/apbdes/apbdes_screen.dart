@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../theme/desa_theme.dart';
 import '../../widgets/crud_widgets.dart';
+import '../../widgets/desa_smooth_charts.dart';
 
 class ApbdesScreen extends StatefulWidget {
   final MobileUser user;
@@ -281,6 +282,49 @@ class _ApbdesScreenState extends State<ApbdesScreen>
                               ],
                             ),
                           ),
+                          const SizedBox(height: 12),
+                          Builder(builder: (_) {
+                            final pend = ((_summary['totalPendapatan'] as num?) ?? 0).toDouble();
+                            final bel = ((_summary['totalBelanja'] as num?) ?? 0).toDouble();
+                            final real = ((_summary['totalRealisasi'] as num?) ?? 0).toDouble();
+                            final pct = bel > 0 ? ((real / bel) * 100).clamp(0, 100).toStringAsFixed(0) : '0';
+                            return DesaCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Grafik Komposisi APBDes $_tahun',
+                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: context.desaInk),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  DesaSmoothDonutChart(
+                                    centerTitle: '$pct%',
+                                    centerSubtitle: 'Realisasi',
+                                    segments: [
+                                      DonutSegment(
+                                        label: 'Pendapatan',
+                                        value: pend > 0 ? pend : 1,
+                                        color: DesaColors.goGreen,
+                                        valueText: formatRupiah(pend),
+                                      ),
+                                      DonutSegment(
+                                        label: 'Belanja',
+                                        value: bel > 0 ? bel : 1,
+                                        color: DesaColors.goTeal,
+                                        valueText: formatRupiah(bel),
+                                      ),
+                                      DonutSegment(
+                                        label: 'Realisasi',
+                                        value: real,
+                                        color: DesaColors.goGold,
+                                        valueText: formatRupiah(real),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
                           const SizedBox(height: 12),
                           if (_items.isEmpty)
                             const DesaEmptyState(

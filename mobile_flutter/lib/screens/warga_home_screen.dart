@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
 import '../theme/desa_theme.dart';
+import '../widgets/crud_widgets.dart';
 import '../widgets/desa_menu_hub.dart';
+import '../widgets/desa_smooth_charts.dart';
 import '../widgets/gojek_widgets.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/update_dialog.dart';
@@ -33,6 +35,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
   final _suratKey = GlobalKey<SuratHubScreenState>();
   int _tabIndex = 0;
   bool _loading = true;
+  Map<String, dynamic> _charts = {};
   List<dynamic> _berita = [];
   List<dynamic> _templates = [];
   List<dynamic> _permohonan = [];
@@ -61,6 +64,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
       ]);
       if (mounted) {
         setState(() {
+          _charts = (results[0]['charts'] as Map<String, dynamic>?) ?? {};
           _berita = (results[0]['berita'] as List<dynamic>?) ?? [];
           _templates = (results[1]['templates'] as List<dynamic>?) ?? [];
           _permohonan = (results[1]['permohonan'] as List<dynamic>?) ?? [];
@@ -693,13 +697,59 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
             child: GoBannerCarousel(banners: banners),
           ),
 
+          // Grafik Smooth Transparansi APBDes & Demografi Desa
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+            sliver: SliverToBoxAdapter(
+              child: Builder(builder: (ctx) {
+                final apb = Map<String, dynamic>.from((_charts['apbdes'] as Map?) ?? {});
+                final pend = ((apb['pendapatan'] as num?) ?? 0).toDouble();
+                final bel = ((apb['belanja'] as num?) ?? 0).toDouble();
+                final real = ((apb['realisasi'] as num?) ?? 0).toDouble();
+                final tahun = apb['tahun'] ?? DateTime.now().year;
+                final pct = bel > 0 ? ((real / bel) * 100).clamp(0, 100).toStringAsFixed(0) : '0';
+
+                return DesaCard(
+                  onTap: () => _openNative(ApbdesScreen(user: widget.user)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Transparansi APBDes $tahun',
+                              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: ctx.desaInk),
+                            ),
+                          ),
+                          Text('Selengkapnya →', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: ctx.desaPrimary)),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      DesaSmoothDonutChart(
+                        size: 114,
+                        centerTitle: '$pct%',
+                        centerSubtitle: 'Realisasi',
+                        segments: [
+                          DonutSegment(label: 'Pendapatan', value: pend > 0 ? pend : 1, color: DesaColors.goGreen, valueText: formatRupiah(pend)),
+                          DonutSegment(label: 'Belanja', value: bel > 0 ? bel : 1, color: DesaColors.goTeal, valueText: formatRupiah(bel)),
+                          DonutSegment(label: 'Realisasi', value: real, color: DesaColors.goGold, valueText: formatRupiah(real)),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ),
+
           // Section Title: Kabar Smart Desa Terbaru
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 22, 12, 8),
             sliver: SliverToBoxAdapter(
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Kabar Smart Desa Terbaru',
                       maxLines: 1,
@@ -707,7 +757,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
                       style: TextStyle(
                         fontSize: 16.5,
                         fontWeight: FontWeight.w900,
-                        color: DesaColors.ink,
+                        color: context.desaInk,
                       ),
                     ),
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
 import '../../theme/desa_theme.dart';
 import '../../widgets/crud_widgets.dart';
+import '../../widgets/desa_smooth_charts.dart';
 
 class KeuanganScreen extends StatefulWidget {
   final MobileUser user;
@@ -244,6 +245,41 @@ class KeuanganScreenState extends State<KeuanganScreen> {
               _load();
             },
           ),
+          if (_items.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Builder(builder: (_) {
+              final recent = _items.take(6).toList().reversed.toList();
+              final labels = recent
+                  .map((e) => formatShortDate(e['tanggal']).split(' ').take(2).join(' '))
+                  .toList();
+              final masukVals = recent
+                  .map((e) => e['jenis'] == 'MASUK' ? ((e['nominal'] as num?) ?? 0).toDouble() : 0.0)
+                  .toList();
+              final keluarVals = recent
+                  .map((e) => e['jenis'] == 'KELUAR' ? ((e['nominal'] as num?) ?? 0).toDouble() : 0.0)
+                  .toList();
+              return DesaCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Grafik Smooth Arus Kas ${_unitFilter.replaceAll('_', ' ')}',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: context.desaInk),
+                    ),
+                    const SizedBox(height: 10),
+                    DesaSmoothAreaChart(
+                      height: 132,
+                      xLabels: labels,
+                      series: [
+                        SmoothChartSeries(label: 'Kas Masuk', values: masukVals, color: DesaColors.goGreen),
+                        SmoothChartSeries(label: 'Kas Keluar', values: keluarVals, color: DesaColors.goCoral),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
           const SizedBox(height: 12),
           if (_items.isEmpty)
             DesaEmptyState(

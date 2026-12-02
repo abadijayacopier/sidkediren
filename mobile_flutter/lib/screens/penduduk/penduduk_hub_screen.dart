@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../services/api_service.dart';
 import '../../theme/desa_theme.dart';
 import '../../widgets/crud_widgets.dart';
+import 'kk_preview_screen.dart';
 
 class PendudukHubScreen extends StatefulWidget {
   final MobileUser user;
@@ -561,6 +562,15 @@ class _PendudukHubScreenState extends State<PendudukHubScreen>
               showDesaSnack(context, 'No. KK disalin: ${kk['noKk']}');
             },
           ),
+          const SizedBox(height: 12),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => KkNationalPreviewScreen(keluarga: kk)),
+            ),
+            icon: const Icon(Icons.preview_rounded, size: 19),
+            label: const Text('Lihat Mode Preview KK Nasional'),
+          ),
           const SizedBox(height: 16),
           Text(
             'Anggota Keluarga (${members.length} Jiwa)',
@@ -769,7 +779,17 @@ class _PendudukHubScreenState extends State<PendudukHubScreen>
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
+                      runSpacing: 6,
                       children: [
+                        ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(minimumSize: const Size(0, 34), padding: const EdgeInsets.symmetric(horizontal: 10)),
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => KkNationalPreviewScreen(keluarga: k)),
+                          ),
+                          icon: const Icon(Icons.preview_rounded, size: 15),
+                          label: const Text('Preview KK', style: TextStyle(fontSize: 11.5)),
+                        ),
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 34), padding: const EdgeInsets.symmetric(horizontal: 10)),
                           onPressed: () => _openKeluargaSheet(existing: k),
