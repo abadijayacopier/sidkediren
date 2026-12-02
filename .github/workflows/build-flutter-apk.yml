@@ -85,7 +85,7 @@ jobs:
           values_dir = os.path.join(res_root, 'values')
           os.makedirs(values_dir, exist_ok=True)
           with open(os.path.join(values_dir, 'ic_launcher_background.xml'), 'w') as f:
-              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0A223A</color>\n</resources>\n')
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#074F38</color>\n</resources>\n')
 
           anydpi_dir = os.path.join(res_root, 'mipmap-anydpi-v26')
           os.makedirs(anydpi_dir, exist_ok=True)
