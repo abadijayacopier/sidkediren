@@ -44,20 +44,32 @@ export default function PrintBiodata({ warga, iconOnly = false }: { warga: any, 
     }
   };
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [isOpen]);
+
   return (
     <>
       {iconOnly ? (
-        <button 
+        <button
+          type="button"
           onClick={() => setIsOpen(true)}
           title="Cetak Biodata"
-          className="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+          aria-label="Cetak Biodata"
+          className="p-2 text-slate-500 hover:text-[#1B4332] hover:bg-[#E6F0EA] rounded-lg transition-all cursor-pointer"
         >
           <Printer size={16} />
         </button>
       ) : (
-        <button 
+        <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200"
+          className="flex items-center gap-2 px-5 sm:px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200 cursor-pointer"
         >
           <Printer size={18} />
           Cetak Biodata
@@ -66,9 +78,9 @@ export default function PrintBiodata({ warga, iconOnly = false }: { warga: any, 
 
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
             {/* Backdrop */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -77,33 +89,36 @@ export default function PrintBiodata({ warga, iconOnly = false }: { warga: any, 
             />
 
             {/* Modal */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+              className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden"
             >
               {/* Toolbar */}
-              <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                <div className="flex items-center gap-3">
-                   <div className="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center">
+              <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                   <div className="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center shrink-0">
                       <FileText size={20} />
                    </div>
-                   <div>
-                      <h3 className="font-bold text-slate-800">Pratinjau Biodata</h3>
-                      <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Dokumen Resmi Desa Kediren</p>
+                   <div className="min-w-0">
+                      <h3 className="font-bold text-slate-800 truncate">Pratinjau Biodata</h3>
+                      <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest truncate">Dokumen Resmi Desa Kediren</p>
                    </div>
                 </div>
-                <div className="flex items-center gap-2">
-                   <button 
+                <div className="flex items-center gap-2 shrink-0">
+                   <button
+                    type="button"
                     onClick={handlePrint}
-                    className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold hover:bg-emerald-700 transition-all"
+                    className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-all cursor-pointer"
                    >
                       <Printer size={16} /> Cetak Sekarang
                    </button>
-                   <button 
+                   <button
+                    type="button"
                     onClick={() => setIsOpen(false)}
-                    className="p-2 hover:bg-slate-200 text-slate-400 rounded-xl transition-all"
+                    aria-label="Tutup pratinjau biodata"
+                    className="w-10 h-10 flex items-center justify-center hover:bg-slate-200 text-slate-500 rounded-xl transition-all cursor-pointer"
                    >
                       <X size={20} />
                    </button>
@@ -111,15 +126,15 @@ export default function PrintBiodata({ warga, iconOnly = false }: { warga: any, 
               </div>
 
               {/* Preview Content */}
-              <div className="flex-1 overflow-y-auto p-12 bg-slate-200/50">
-                <div 
+              <div className="flex-1 overflow-auto p-4 sm:p-8 lg:p-12 bg-slate-200/50">
+                <div
                   ref={printRef}
                   className="bg-white w-[210mm] min-h-[297mm] mx-auto p-[2cm] shadow-xl text-black font-sans"
                   style={{ boxSizing: 'border-box', fontFamily: 'Arial, Helvetica, sans-serif' }}
                 >
                   {/* Kop Surat */}
                   <div className="flex items-center gap-6 border-b-4 border-double border-black pb-4 mb-8">
-                     <img src="/logo-magetan.png" alt="Logo" className="w-20 h-auto" />
+                     <img src="/icons/smart-desa-icon-192.png" alt="Logo Desa Kediren" className="w-20 h-20 object-contain rounded-xl" />
                      <div className="text-center flex-1">
                         <h1 className="text-xl font-bold uppercase">Pemerintah Kabupaten Magetan</h1>
                         <h2 className="text-2xl font-black uppercase">Kecamatan Lembeyan</h2>

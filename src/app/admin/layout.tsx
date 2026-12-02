@@ -17,7 +17,7 @@ function AdminFooter() {
           © {currentYear} <strong className="text-desa-ink font-bold">Pemerintah Desa Kediren</strong> — Sistem Informasi Desa Digital.
         </span>
       </p>
-      <div className="flex items-center gap-2.5 text-[10px]">
+      <div className="flex flex-wrap items-center justify-center gap-2 text-[10px]">
         <a
           href="https://wa.me/6285655620979"
           target="_blank"
@@ -28,7 +28,7 @@ function AdminFooter() {
           Dev. Supriyanto (085655620979)
         </a>
         <span className="text-desa-forest bg-desa-sage px-3 py-1.5 rounded-lg border border-desa-leaf/20 font-extrabold uppercase tracking-wider">
-          SID Kediren v3.0
+          SID Kediren v3.2
         </span>
       </div>
     </footer>
@@ -44,7 +44,7 @@ export default function AdminLayout({
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   return (
-    <div className="flex h-screen rural-canvas admin-rural-theme overflow-hidden font-sans text-desa-ink">
+    <div className="flex h-[100dvh] rural-canvas admin-rural-theme overflow-hidden font-sans text-desa-ink">
       <Sidebar
         isCollapsed={isCollapsed}
         setIsCollapsed={setIsCollapsed}
@@ -52,7 +52,7 @@ export default function AdminLayout({
         setIsMobileOpen={setIsMobileOpen}
       />
 
-      {/* Backdrop overlay for mobile drawer */}
+      {/* Backdrop overlay for mobile drawer (above z-40 BottomNav, below z-[55] Sidebar) */}
       <AnimatePresence>
         {isMobileOpen && (
           <motion.div
@@ -60,7 +60,7 @@ export default function AdminLayout({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsMobileOpen(false)}
-            className="fixed inset-0 bg-[#122E22]/50 backdrop-blur-sm z-40 lg:hidden"
+            className="fixed inset-0 bg-[#122E22]/55 backdrop-blur-sm z-50 lg:hidden"
           />
         )}
       </AnimatePresence>

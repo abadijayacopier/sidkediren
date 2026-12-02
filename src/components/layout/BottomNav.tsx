@@ -20,6 +20,8 @@ import {
   Megaphone,
   Bot,
   Info,
+  Home,
+  Newspaper,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -111,6 +113,18 @@ export default function BottomNav() {
       matchFn: (p) => p.startsWith('/admin/chat-ai'),
     },
     {
+      href: '/admin/berita',
+      icon: <Newspaper size={19} />,
+      label: 'Berita Desa',
+      matchFn: (p) => p.startsWith('/admin/berita'),
+    },
+    {
+      href: '/rt',
+      icon: <Home size={19} />,
+      label: 'Workspace RT / Kasun',
+      matchFn: (p) => p.startsWith('/rt'),
+    },
+    {
       href: '/admin/settings/transparansi',
       icon: <PieChart size={19} />,
       label: 'Transparansi APBDes',
@@ -194,17 +208,17 @@ export default function BottomNav() {
 
   return (
     <>
-      {/* Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 lg:hidden pointer-events-none">
-        <div className="px-3 pb-3 pt-1">
-          <div className="pointer-events-auto bg-[#1B4332]/95 backdrop-blur-xl border border-[#2D6A4F] rounded-2xl shadow-[0_-6px_28px_rgba(18,46,34,0.28)] flex items-center justify-around px-1.5 py-1.5 relative overflow-hidden">
+      {/* Mobile Bottom Navigation (z-40 so open Sidebar z-[55] paints cleanly above it) */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 lg:hidden pointer-events-none">
+        <div className="px-2.5 sm:px-3 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="pointer-events-auto bg-[#1B4332]/95 backdrop-blur-xl border border-[#2D6A4F] rounded-2xl shadow-[0_-6px_28px_rgba(18,46,34,0.28)] flex items-center justify-around px-1 sm:px-1.5 py-1.5 relative overflow-hidden">
             {visiblePrimary.map((item) => {
               const active = isActive(item);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="relative flex flex-col items-center justify-center py-2 px-3 flex-1 min-w-0 group"
+                  className="relative flex flex-col items-center justify-center py-2 px-1 sm:px-3 flex-1 min-w-0 group"
                 >
                   <div className="relative">
                     {active && (
@@ -235,8 +249,10 @@ export default function BottomNav() {
 
             {visibleSecondary.length > 0 && (
               <button
+                type="button"
+                aria-expanded={isSheetOpen}
                 onClick={() => setIsSheetOpen(true)}
-                className="relative flex flex-col items-center justify-center py-2 px-3 flex-1 min-w-0 group cursor-pointer"
+                className="relative flex flex-col items-center justify-center py-2 px-1 sm:px-3 flex-1 min-w-0 group cursor-pointer"
               >
                 <div className="relative">
                   {isMoreActive && !isSheetOpen && (
@@ -283,7 +299,7 @@ export default function BottomNav() {
               transition={{ type: 'spring', stiffness: 400, damping: 35 }}
               className="fixed bottom-0 left-0 right-0 z-[61] lg:hidden"
             >
-              <div className="bg-[#FFFDF8] rounded-t-3xl border-t border-[#E3DAC8] shadow-2xl max-h-[85vh] flex flex-col">
+              <div className="bg-[#FFFDF8] rounded-t-3xl border-t border-[#E3DAC8] shadow-2xl max-h-[85dvh] flex flex-col">
                 <div className="flex justify-center pt-3 pb-1 shrink-0">
                   <div className="w-10 h-1 rounded-full bg-[#D6CBB8]" />
                 </div>
@@ -296,10 +312,12 @@ export default function BottomNav() {
                     </p>
                   </div>
                   <button
+                    type="button"
+                    aria-label="Tutup menu lainnya"
                     onClick={() => setIsSheetOpen(false)}
-                    className="w-8 h-8 rounded-full bg-[#F6F2EA] flex items-center justify-center text-[#6B6156] hover:text-[#26201B] transition-colors cursor-pointer"
+                    className="w-10 h-10 rounded-full bg-[#F6F2EA] flex items-center justify-center text-[#6B6156] hover:text-[#26201B] transition-colors cursor-pointer"
                   >
-                    <X size={16} />
+                    <X size={18} />
                   </button>
                 </div>
 

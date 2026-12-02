@@ -68,14 +68,14 @@ export default function BeritaSmartClient({
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-20 space-y-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-20 space-y-8">
       {/* Smart Desa News Masthead */}
-      <section className="rounded-3xl bg-[#1B4332] text-[#FFFDF8] p-7 sm:p-10 border border-[#2D6A4F] shadow-lg flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <section className="rounded-3xl bg-[#1B4332] text-[#FFFDF8] p-5 sm:p-10 border border-[#2D6A4F] shadow-lg flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2.5 max-w-2xl">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C68B2C]/25 border border-[#E8B85C]/40 text-[#FBF3E0] text-xs font-bold">
             <Newspaper size={14} className="text-[#E8B85C]" /> Berita &amp; Kabar Smart Desa
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold leading-tight">
+          <h1 className="font-serif text-2xl sm:text-4xl font-bold leading-tight">
             Warta Terkini {namaDesa}
           </h1>
           <p className="text-sm text-[#D8E8DF]/85 leading-relaxed">
@@ -90,6 +90,7 @@ export default function BeritaSmartClient({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari berita atau pengumuman..."
+            aria-label="Cari berita atau pengumuman"
             className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/10 border border-white/20 text-xs font-semibold text-white placeholder:text-[#C6DDD0]/70 focus:outline-none focus:ring-2 focus:ring-[#E8B85C]/50"
           />
         </div>
@@ -123,7 +124,7 @@ export default function BeritaSmartClient({
 
       {/* Empty State */}
       {filtered.length === 0 ? (
-        <div className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] p-14 text-center space-y-2">
+        <div className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] p-10 sm:p-14 text-center space-y-2">
           <Newspaper size={36} className="text-[#B8AFA0] mx-auto" />
           <p className="font-serif font-bold text-lg text-[#26201B]">Belum ada artikel berita</p>
           <p className="text-xs text-[#6B6156]">
@@ -135,7 +136,7 @@ export default function BeritaSmartClient({
           {/* Featured Top Story */}
           {featured && (
             <article className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] shadow-sm overflow-hidden grid lg:grid-cols-12">
-              <div className="lg:col-span-6 bg-[#E6F0EA] min-h-[240px] relative">
+              <div className="lg:col-span-6 bg-[#E6F0EA] min-h-[220px] sm:min-h-[260px] relative">
                 {featured.gambar ? (
                   <img
                     src={featured.gambar}
@@ -152,9 +153,9 @@ export default function BeritaSmartClient({
                 </span>
               </div>
 
-              <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-4">
+              <div className="lg:col-span-6 p-5 sm:p-8 flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#6B6156] font-semibold">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#6B6156] font-semibold">
                     <span className="inline-flex items-center gap-1">
                       <Calendar size={13} className="text-[#C68B2C]" />
                       {new Date(featured.tanggal).toLocaleDateString('id-ID', { dateStyle: 'long' })}
@@ -167,7 +168,7 @@ export default function BeritaSmartClient({
                       <Clock size={13} /> {Math.max(1, Math.ceil(featured.konten.split(' ').length / 200))} mnt baca
                     </span>
                   </div>
-                  <h2 className="font-serif text-2xl font-bold text-[#26201B] leading-snug">
+                  <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#26201B] leading-snug">
                     {featured.judul}
                   </h2>
                   <p className="text-sm text-[#6B6156] line-clamp-3 leading-relaxed">
@@ -175,17 +176,18 @@ export default function BeritaSmartClient({
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-[#ECE5D8]">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#ECE5D8]">
                   <Link
                     href={`/berita/${featured.slug}`}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-[#FFFDF8] text-xs font-bold transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[40px] rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-[#FFFDF8] text-xs font-bold transition-colors"
                   >
                     Baca Selengkapnya <ArrowUpRight size={14} />
                   </Link>
                   <button
                     type="button"
                     onClick={() => shareWhatsApp(featured.judul, featured.slug)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E6F0EA] text-[#1B4332] text-xs font-bold cursor-pointer"
+                    aria-label={`Bagikan ${featured.judul} ke WhatsApp`}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-w-[40px] min-h-[40px] rounded-xl bg-[#E6F0EA] hover:bg-[#D5E6DC] text-[#1B4332] text-xs font-bold transition-colors cursor-pointer"
                   >
                     <Share2 size={13} /> Bagikan WA
                   </button>
@@ -232,17 +234,18 @@ export default function BeritaSmartClient({
                       </p>
                     </div>
                   </div>
-                  <div className="px-5 py-3.5 bg-[#FAF6EE] border-t border-[#ECE5D8] flex items-center justify-between">
+                  <div className="px-5 py-3 bg-[#FAF6EE] border-t border-[#ECE5D8] flex flex-wrap items-center justify-between gap-2">
                     <Link
                       href={`/berita/${item.slug}`}
-                      className="text-xs font-bold text-[#1B4332] hover:underline inline-flex items-center gap-1"
+                      className="text-xs font-bold text-[#1B4332] hover:underline inline-flex items-center gap-1 min-h-[36px]"
                     >
                       Baca Artikel <ArrowUpRight size={13} />
                     </Link>
                     <button
                       type="button"
                       onClick={() => shareWhatsApp(item.judul, item.slug)}
-                      className="text-[11px] font-bold text-[#6B6156] hover:text-[#1B4332] inline-flex items-center gap-1 cursor-pointer"
+                      aria-label={`Bagikan ${item.judul} ke WhatsApp`}
+                      className="text-[11px] font-bold text-[#6B6156] hover:text-[#1B4332] inline-flex items-center justify-center gap-1 min-w-[36px] min-h-[36px] px-2 rounded-lg hover:bg-[#E6F0EA]/60 transition-colors cursor-pointer"
                     >
                       <Share2 size={12} /> Share
                     </button>

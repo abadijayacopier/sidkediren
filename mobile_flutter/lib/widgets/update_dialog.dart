@@ -111,11 +111,28 @@ class _UpdateDialogState extends State<UpdateDialog> {
 
   Future<void> _openBrowserFallback() async {
     try {
-      await launchUrl(
+      final launched = await launchUrl(
         Uri.parse(widget.latest.apkUrl),
         mode: LaunchMode.externalApplication,
       );
-    } catch (_) {}
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tidak dapat membuka browser untuk mengunduh APK.'),
+            backgroundColor: DesaColors.terracotta,
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Gagal membuka tautan unduhan APK.'),
+            backgroundColor: DesaColors.terracotta,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -126,10 +143,13 @@ class _UpdateDialogState extends State<UpdateDialog> {
       canPop: !_downloading && !widget.latest.forceUpdate,
       child: AlertDialog(
         backgroundColor: DesaColors.ivorySurface,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
         contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        actionsOverflowAlignment: OverflowBarAlignment.end,
+        actionsOverflowButtonSpacing: 8,
         title: Row(
           children: [
             ClipRRect(
@@ -163,6 +183,8 @@ class _UpdateDialogState extends State<UpdateDialog> {
                     ),
                     child: Text(
                       'v${widget.installed.version} → v${widget.latest.latestVersion}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -261,12 +283,15 @@ class _UpdateDialogState extends State<UpdateDialog> {
                             ),
                           ),
                           if (pct != null && !_hasError)
-                            Text(
-                              '$pct%',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w900,
-                                color: DesaColors.forest,
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: Text(
+                                '$pct%',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w900,
+                                  color: DesaColors.forest,
+                                ),
                               ),
                             ),
                         ],
@@ -330,6 +355,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
             ),
           ElevatedButton.icon(
             onPressed: _downloading ? null : _startDownload,
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            ),
             icon: _downloading
                 ? const SizedBox(
                     width: 16,
@@ -342,7 +370,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
                   ? 'Mengunduh...'
                   : _hasError
                       ? 'Coba Lagi'
-                      : 'Perbarui Sekarang',
+                      : 'Perbarui',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

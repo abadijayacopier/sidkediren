@@ -72,29 +72,47 @@ export default function MutasiModal({
     setLoading(false);
   }
 
+  React.useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-      <div className="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="bg-white w-full max-w-xl max-h-[90dvh] flex flex-col rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
         {/* Header */}
-        <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-          <div className="flex items-center gap-3 text-slate-800">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
+        <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/50 shrink-0">
+          <div className="flex items-center gap-3 text-slate-800 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100 shrink-0">
               <RefreshCcw size={20} />
             </div>
-            <div>
-              <h3 className="font-bold text-slate-800">Lapor Mutasi Warga</h3>
-              <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest">
+            <div className="min-w-0">
+              <h3 className="font-bold text-slate-800 truncate">Lapor Mutasi Warga</h3>
+              <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest truncate">
                 {selectedWarga ? selectedWarga.namaLengkap : 'PILIH WARGA'}
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-all text-slate-400">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup modal mutasi"
+            className="w-10 h-10 flex items-center justify-center hover:bg-slate-200 rounded-full transition-all text-slate-400 shrink-0 cursor-pointer"
+          >
             <X size={20} />
           </button>
         </div>
 
         {success ? (
-          <div className="p-12 flex flex-col items-center text-center gap-4">
+          <div className="p-8 sm:p-12 flex flex-col items-center text-center gap-4">
             <div className="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center animate-bounce">
               <CheckCircle2 size={40} />
             </div>
@@ -104,7 +122,7 @@ export default function MutasiModal({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-8 space-y-6 overflow-y-auto max-h-[80vh]">
+          <form onSubmit={handleSubmit} className="p-5 sm:p-8 space-y-6 overflow-y-auto flex-1">
             
             {/* Bagian Pencarian Warga (jika belum dipilih) */}
             {!selectedWarga ? (

@@ -83,22 +83,24 @@ export default function ImportButton() {
       />
       
       <div className="flex w-full sm:w-auto gap-2">
-        <button 
+        <button
+          type="button"
           onClick={handleDownloadTemplate}
           disabled={downloading}
-          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 bg-slate-50 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-100 transition-all font-bold text-sm shadow-sm"
+          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 bg-[#FAF6EE] border border-[#E3DAC8] text-[#26201B] rounded-xl hover:bg-[#F6F2EA] transition-all font-bold text-sm shadow-sm cursor-pointer disabled:opacity-50"
           title="Unduh Template Excel"
         >
-          {downloading ? <Loader2 className="animate-spin" size={18} /> : <FileSpreadsheet size={18} className="text-blue-600 shrink-0" />}
+          {downloading ? <Loader2 className="animate-spin text-[#1B4332]" size={18} /> : <FileSpreadsheet size={18} className="text-[#1B4332] shrink-0" />}
           <span>Template</span>
         </button>
 
-        <button 
+        <button
+          type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={loading}
-          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-xl hover:bg-indigo-100 transition-all font-bold text-sm shadow-sm"
+          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 bg-[#FBF3E0] border border-[#C68B2C]/40 text-[#9A6714] rounded-xl hover:bg-[#F4E3BD] transition-all font-bold text-sm shadow-sm cursor-pointer disabled:opacity-50"
         >
-          {loading ? <Loader2 className="animate-spin text-indigo-600" size={18} /> : <Upload size={18} className="text-indigo-600 shrink-0" />}
+          {loading ? <Loader2 className="animate-spin text-[#9A6714]" size={18} /> : <Upload size={18} className="text-[#9A6714] shrink-0" />}
           <span>Import</span>
         </button>
       </div>

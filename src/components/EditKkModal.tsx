@@ -49,11 +49,21 @@ export default function EditKkModal({ keluarga }: { keluarga: any }) {
     }
   };
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [isOpen]);
+
   return (
     <>
-      <button 
+      <button
+        type="button"
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-all font-bold text-sm shadow-lg shadow-emerald-100"
+        className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-all font-bold text-sm shadow-lg shadow-emerald-100 cursor-pointer"
       >
         <Edit3 size={18} /> Edit Data
       </button>
@@ -62,7 +72,7 @@ export default function EditKkModal({ keluarga }: { keluarga: any }) {
         {isOpen && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             {/* Backdrop */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -71,33 +81,35 @@ export default function EditKkModal({ keluarga }: { keluarga: any }) {
             />
 
             {/* Modal */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+              className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl flex flex-col max-h-[90dvh] overflow-hidden"
             >
               {/* Header */}
-              <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                <div className="flex items-center gap-3">
-                   <div className="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center">
+              <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/50 shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                   <div className="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center shrink-0">
                       <Home size={20} />
                    </div>
-                   <div>
-                      <h3 className="font-bold text-slate-800">Edit Data Kartu Keluarga</h3>
-                      <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest font-mono">KK: {keluarga.noKk}</p>
+                   <div className="min-w-0">
+                      <h3 className="font-bold text-slate-800 truncate">Edit Data Kartu Keluarga</h3>
+                      <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest font-mono truncate">KK: {keluarga.noKk}</p>
                    </div>
                 </div>
-                <button 
+                <button
+                  type="button"
                   onClick={() => setIsOpen(false)}
-                  className="p-2 hover:bg-slate-200 text-slate-400 rounded-xl transition-all"
+                  aria-label="Tutup modal edit KK"
+                  className="w-10 h-10 flex items-center justify-center hover:bg-slate-200 text-slate-400 rounded-xl transition-all shrink-0 cursor-pointer"
                 >
                   <X size={20} />
                 </button>
               </div>
 
               {/* Form */}
-              <form onSubmit={onSubmit} encType="multipart/form-data" className="flex-1 overflow-y-auto p-6 space-y-6">
+              <form onSubmit={onSubmit} encType="multipart/form-data" className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
                 <input type="hidden" name="noKk" value={keluarga.noKk} />
 
                 {/* 1. Alamat Domisili */}

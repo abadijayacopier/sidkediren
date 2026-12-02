@@ -1156,7 +1156,7 @@ export default function DasawismaPage() {
             </div>
 
             {/* Modal Action Bar */}
-            <div className="bg-slate-850 px-6 py-3 border-b border-slate-850 flex items-center justify-between text-xs text-slate-400 shrink-0">
+            <div className="bg-slate-800 px-4 sm:px-6 py-3 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 shrink-0">
               <div className="flex items-center gap-2">
                 <Info className="w-4 h-4 text-emerald-400" />
                 <span>Format laporan telah disesuaikan dengan standar A4 portrait resmi TP PKK.</span>

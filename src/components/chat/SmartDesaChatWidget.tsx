@@ -46,8 +46,11 @@ export default function SmartDesaChatWidget() {
   const [escalated, setEscalated] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  // Hide floating widget on admin & login routes
-  const isHidden = pathname?.startsWith('/admin') || pathname?.startsWith('/login');
+  // Hide floating widget on admin, login, and print routes
+  const isHidden =
+    pathname?.startsWith('/admin') ||
+    pathname?.startsWith('/login') ||
+    pathname?.startsWith('/print');
 
   useEffect(() => {
     if (typeof window === 'undefined' || isHidden) return;
@@ -163,9 +166,15 @@ export default function SmartDesaChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-[90]">
+    <div
+      className={`fixed z-[45] print:hidden ${
+        isOpen
+          ? 'bottom-3 inset-x-3 sm:inset-x-auto sm:bottom-5 sm:right-5'
+          : 'bottom-4 right-4 sm:bottom-5 sm:right-5'
+      }`}
+    >
       {isOpen ? (
-        <div className="w-[92vw] sm:w-[390px] h-[540px] max-h-[82vh] bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] shadow-2xl flex flex-col overflow-hidden">
+        <div className="w-full sm:w-[390px] h-[540px] max-h-[82dvh] bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] shadow-2xl flex flex-col overflow-hidden">
           {/* Header */}
           <div className="bg-[#1B4332] text-[#FFFDF8] px-4 py-3.5 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -189,12 +198,13 @@ export default function SmartDesaChatWidget() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 onClick={() => syncHistory(sessionCode)}
                 title="Muat balasan terbaru Admin"
-                className="p-1.5 rounded-lg text-[#D8E8DF] hover:bg-white/10 cursor-pointer"
+                aria-label="Muat balasan terbaru Admin"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-[#D8E8DF] hover:bg-white/10 cursor-pointer"
               >
                 <RefreshCw size={15} />
               </button>
@@ -202,7 +212,7 @@ export default function SmartDesaChatWidget() {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Tutup chat"
-                className="p-1.5 rounded-lg text-[#D8E8DF] hover:bg-white/10 cursor-pointer"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-[#D8E8DF] hover:bg-white/10 cursor-pointer"
               >
                 <X size={17} />
               </button>
@@ -296,7 +306,7 @@ export default function SmartDesaChatWidget() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Tulis pertanyaan Anda..."
-              className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-xs font-semibold text-[#26201B] focus:outline-none focus:border-[#2D6A4F]"
+              className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-xs font-semibold text-[#26201B] focus:outline-none focus:border-[#2D6A4F]"
             />
             <button
               type="submit"

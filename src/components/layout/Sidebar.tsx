@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
   Users,
@@ -23,6 +23,7 @@ import {
   Bot,
   Info,
   Home,
+  X,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -42,6 +43,17 @@ export default function Sidebar({
 }) {
   const pathname = usePathname();
   const { data: session, status } = useSession();
+
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileOpen(false);
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [isMobileOpen, setIsMobileOpen]);
+
+  const effectiveCollapsed = isMobileOpen ? false : isCollapsed;
 
   const isSessionLoading = status === 'loading' || status === 'unauthenticated';
   const userRole = (session?.user as any)?.role;
@@ -69,8 +81,8 @@ export default function Sidebar({
   return (
     <motion.aside
       initial={false}
-      animate={{ width: isCollapsed ? 82 : 268 }}
-      className={`bg-[#1B4332] text-[#F6F2EA] border-r border-[#275A44] flex flex-col shrink-0 fixed lg:relative inset-y-0 left-0 z-50 lg:z-20 shadow-2xl lg:shadow-none transition-transform duration-300 ${
+      animate={{ width: effectiveCollapsed ? 82 : 268 }}
+      className={`bg-[#1B4332] text-[#F6F2EA] border-r border-[#275A44] flex flex-col shrink-0 fixed lg:relative inset-y-0 left-0 z-[55] lg:z-20 shadow-2xl lg:shadow-none transition-transform duration-300 ${
         isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       }`}
     >
@@ -85,6 +97,7 @@ export default function Sidebar({
 
       {/* Collapse Toggle Button */}
       <button
+        type="button"
         onClick={() => setIsCollapsed(!isCollapsed)}
         aria-label={isCollapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
         className="absolute -right-3 top-20 w-6 h-6 bg-[#FFFDF8] border border-[#E3DAC8] rounded-full flex items-center justify-center text-[#1B4332] hover:bg-[#FBF3E0] hover:border-[#C68B2C] shadow-sm z-50 transition-colors hidden lg:flex cursor-pointer"
@@ -93,12 +106,12 @@ export default function Sidebar({
       </button>
 
       {/* Brand Identity */}
-      <div className="relative z-10 px-5 pt-6 pb-5 border-b border-white/10">
-        <Link href="/admin" className="flex items-center gap-3 group">
+      <div className="relative z-10 px-5 pt-5 pb-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <Link href="/admin" onClick={() => setIsMobileOpen(false)} className="flex items-center gap-3 group min-w-0">
           <div className="w-10 h-10 bg-gradient-to-br from-[#C68B2C] to-[#A66E1B] rounded-xl flex items-center justify-center text-[#FFFDF8] shrink-0 shadow-lg shadow-black/20 ring-1 ring-white/20 group-hover:scale-105 transition-transform">
             <Sprout size={20} />
           </div>
-          {!isCollapsed && (
+          {!effectiveCollapsed && (
             <motion.div
               initial={{ opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: 0 }}
@@ -113,6 +126,14 @@ export default function Sidebar({
             </motion.div>
           )}
         </Link>
+        <button
+          type="button"
+          onClick={() => setIsMobileOpen(false)}
+          aria-label="Tutup menu samping"
+          className="lg:hidden w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-[#FFFDF8] flex items-center justify-center shrink-0 cursor-pointer"
+        >
+          <X size={18} />
+        </button>
       </div>
 
       {/* Navigation Links */}
@@ -122,20 +143,20 @@ export default function Sidebar({
           icon={<LayoutDashboard size={19} />}
           label="Beranda Desa"
           active={pathname === '/admin'}
-          isCollapsed={isCollapsed}
+          isCollapsed={effectiveCollapsed}
           onClick={() => setIsMobileOpen(false)}
         />
 
         {/* Kependudukan */}
         {hasAccess('penduduk') && (
           <div className="pt-4 space-y-1">
-            <SectionLabel label="Kependudukan" isCollapsed={isCollapsed} />
+            <SectionLabel label="Kependudukan" isCollapsed={effectiveCollapsed} />
             <SidebarLink
               href="/admin/penduduk"
               icon={<Users size={19} />}
               label="Daftar Warga"
               active={pathname === '/admin/penduduk' || pathname.startsWith('/admin/penduduk/view') || pathname.startsWith('/admin/penduduk/tambah') || pathname.startsWith('/admin/penduduk/edit')}
-              isCollapsed={isCollapsed}
+              isCollapsed={effectiveCollapsed}
               onClick={() => setIsMobileOpen(false)}
             />
             <SidebarLink
@@ -143,7 +164,7 @@ export default function Sidebar({
               icon={<RefreshCcw size={19} />}
               label="Riwayat Mutasi"
               active={pathname.startsWith('/admin/penduduk/mutasi')}
-              isCollapsed={isCollapsed}
+              isCollapsed={effectiveCollapsed}
               onClick={() => setIsMobileOpen(false)}
             />
             <SidebarLink
@@ -151,7 +172,7 @@ export default function Sidebar({
               icon={<MapPin size={19} />}
               label="Wilayah Dusun & RT"
               active={pathname.startsWith('/admin/wilayah')}
-              isCollapsed={isCollapsed}
+              isCollapsed={effectiveCollapsed}
               onClick={() => setIsMobileOpen(false)}
             />
             <SidebarLink
@@ -159,7 +180,7 @@ export default function Sidebar({
               icon={<Home size={19} />}
               label="Workspace RT / Kasun"
               active={pathname.startsWith('/rt')}
-              isCollapsed={isCollapsed}
+              isCollapsed={effectiveCollapsed}
               onClick={() => setIsMobileOpen(false)}
             />
           </div>
@@ -168,13 +189,14 @@ export default function Sidebar({
         {/* Layanan Desa */}
         {(hasAccess('surat') || hasAccess('transparansi') || hasAccess('gis') || hasAccess('keuangan') || hasAccess('lapor') || hasAccess('chat_ai')) && (
           <div className="pt-4 space-y-1">
-            <SectionLabel label="Layanan & Keuangan" isCollapsed={isCollapsed} />
+            <SectionLabel label="Layanan & Keuangan" isCollapsed={effectiveCollapsed} />
             {hasAccess('surat') && (
               <SidebarCollapse
                 icon={<FileText size={19} />}
                 label="Manajemen Surat"
                 active={pathname.startsWith('/admin/surat')}
-                isCollapsed={isCollapsed}
+                isCollapsed={effectiveCollapsed}
+                onExpand={() => setIsCollapsed(false)}
                 onSubItemClick={() => setIsMobileOpen(false)}
                 subItems={[
                   { href: '/admin/surat', label: 'Ringkasan Surat' },
@@ -192,7 +214,7 @@ export default function Sidebar({
               icon={<Wallet size={19} />}
               label="Keuangan Kas (BKU)"
               active={pathname.startsWith('/admin/keuangan')}
-              isCollapsed={isCollapsed}
+              isCollapsed={effectiveCollapsed}
               onClick={() => setIsMobileOpen(false)}
             />
 
@@ -202,7 +224,7 @@ export default function Sidebar({
                 icon={<PieChart size={19} />}
                 label="Transparansi APBDes"
                 active={pathname.startsWith('/admin/settings/transparansi')}
-                isCollapsed={isCollapsed}
+                isCollapsed={effectiveCollapsed}
                 onClick={() => setIsMobileOpen(false)}
               />
             )}
@@ -212,7 +234,7 @@ export default function Sidebar({
               icon={<Megaphone size={19} />}
               label="Lapor Warga"
               active={pathname.startsWith('/admin/lapor')}
-              isCollapsed={isCollapsed}
+              isCollapsed={effectiveCollapsed}
               onClick={() => setIsMobileOpen(false)}
             />
 
@@ -221,7 +243,7 @@ export default function Sidebar({
               icon={<Bot size={19} />}
               label="Chat AI & Inbox"
               active={pathname.startsWith('/admin/chat-ai')}
-              isCollapsed={isCollapsed}
+              isCollapsed={effectiveCollapsed}
               onClick={() => setIsMobileOpen(false)}
             />
 
@@ -231,7 +253,7 @@ export default function Sidebar({
                 icon={<Map size={19} />}
                 label="Pemetaan GIS"
                 active={pathname.startsWith('/admin/gis')}
-                isCollapsed={isCollapsed}
+                isCollapsed={effectiveCollapsed}
                 onClick={() => setIsMobileOpen(false)}
               />
             )}
@@ -241,7 +263,7 @@ export default function Sidebar({
               icon={<Newspaper size={19} />}
               label="Berita Desa"
               active={pathname.startsWith('/admin/berita')}
-              isCollapsed={isCollapsed}
+              isCollapsed={effectiveCollapsed}
               onClick={() => setIsMobileOpen(false)}
             />
           </div>
@@ -250,14 +272,14 @@ export default function Sidebar({
         {/* Sosial & Ekonomi */}
         {(hasAccess('potensi') || hasAccess('pkk') || hasAccess('posyandu')) && (
           <div className="pt-4 space-y-1">
-            <SectionLabel label="Sosial & Ekonomi" isCollapsed={isCollapsed} />
+            <SectionLabel label="Sosial & Ekonomi" isCollapsed={effectiveCollapsed} />
             {hasAccess('potensi') && (
               <SidebarLink
                 href="/admin/settings/potensi"
                 icon={<Store size={19} />}
                 label="UMKM & Wisata"
                 active={pathname.startsWith('/admin/settings/potensi')}
-                isCollapsed={isCollapsed}
+                isCollapsed={effectiveCollapsed}
                 onClick={() => setIsMobileOpen(false)}
               />
             )}
@@ -267,7 +289,7 @@ export default function Sidebar({
                 icon={<Users size={19} />}
                 label="PKK & Dasawisma"
                 active={pathname.startsWith('/admin/pkk')}
-                isCollapsed={isCollapsed}
+                isCollapsed={effectiveCollapsed}
                 onClick={() => setIsMobileOpen(false)}
               />
             )}
@@ -277,7 +299,7 @@ export default function Sidebar({
                 icon={<HeartPulse size={19} />}
                 label="e-KMS & Posyandu"
                 active={pathname.startsWith('/admin/posyandu')}
-                isCollapsed={isCollapsed}
+                isCollapsed={effectiveCollapsed}
                 onClick={() => setIsMobileOpen(false)}
               />
             )}
@@ -294,7 +316,7 @@ export default function Sidebar({
               icon={<FileSpreadsheet size={19} />}
               label="Google Sheets Sync"
               active={pathname.startsWith('/admin/settings/sheets')}
-              isCollapsed={isCollapsed}
+              isCollapsed={effectiveCollapsed}
               onClick={() => setIsMobileOpen(false)}
             />
             <SidebarLink
@@ -302,7 +324,7 @@ export default function Sidebar({
               icon={<Settings size={19} />}
               label="Pusat Pengaturan"
               active={isSettingsActive}
-              isCollapsed={isCollapsed}
+              isCollapsed={effectiveCollapsed}
               onClick={() => setIsMobileOpen(false)}
             />
           </>
@@ -313,18 +335,19 @@ export default function Sidebar({
           icon={<Info size={19} />}
           label="Tentang Aplikasi"
           active={pathname === '/tentang'}
-          isCollapsed={isCollapsed}
+          isCollapsed={effectiveCollapsed}
           onClick={() => setIsMobileOpen(false)}
         />
 
         <button
+          type="button"
           onClick={() => signOut({ callbackUrl: '/login' })}
           className={`flex items-center gap-3 px-3 py-2.5 w-full text-[#E8D5C4] hover:text-white hover:bg-[#B8502A]/40 rounded-xl transition-all text-sm font-semibold group cursor-pointer ${
-            isCollapsed ? 'justify-center' : ''
+            effectiveCollapsed ? 'justify-center' : ''
           }`}
         >
           <LogOut size={19} className="shrink-0 group-hover:-translate-x-0.5 transition-transform" />
-          {!isCollapsed && <span>Keluar</span>}
+          {!effectiveCollapsed && <span>Keluar</span>}
         </button>
       </div>
     </motion.aside>
@@ -349,6 +372,7 @@ function SidebarCollapse({
   isCollapsed = false,
   subItems,
   onSubItemClick,
+  onExpand,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -356,6 +380,7 @@ function SidebarCollapse({
   isCollapsed?: boolean;
   subItems: { href: string; label: string }[];
   onSubItemClick?: () => void;
+  onExpand?: () => void;
 }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(active);
@@ -363,7 +388,16 @@ function SidebarCollapse({
   return (
     <div className="space-y-1">
       <button
-        onClick={() => !isCollapsed && setIsOpen(!isOpen)}
+        type="button"
+        aria-expanded={isOpen && !isCollapsed}
+        onClick={() => {
+          if (isCollapsed) {
+            onExpand?.();
+            setIsOpen(true);
+          } else {
+            setIsOpen(!isOpen);
+          }
+        }}
         className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all font-semibold text-sm w-full group relative cursor-pointer ${
           active
             ? 'bg-[#FFFDF8]/15 text-[#FFFDF8] ring-1 ring-[#C68B2C]/40'

@@ -88,6 +88,11 @@ export default function Header({
   }, [userRole]);
 
   useEffect(() => {
+    setIsDropdownOpen(false);
+    setIsNotifOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
@@ -96,18 +101,30 @@ export default function Header({
         setIsNotifOpen(false);
       }
     }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsDropdownOpen(false);
+        setIsNotifOpen(false);
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, []);
 
   return (
-    <header className="h-[68px] bg-[#FFFDF8]/95 backdrop-blur-md border-b border-[#E3DAC8] flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0 z-10 relative">
+    <header className="h-[68px] bg-[#FFFDF8]/95 backdrop-blur-md border-b border-[#E3DAC8] flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0 z-30 relative">
       {/* Left: Page Title & Breadcrumb */}
       <div className="flex items-center gap-3 min-w-0">
         <button
-          className="flex lg:hidden w-9 h-9 rounded-xl border border-[#E3DAC8] bg-[#F6F2EA] text-[#1B4332] items-center justify-center hover:bg-[#E6F0EA] transition-colors cursor-pointer shrink-0"
+          type="button"
+          className="flex lg:hidden w-10 h-10 rounded-xl border border-[#E3DAC8] bg-[#F6F2EA] text-[#1B4332] items-center justify-center hover:bg-[#E6F0EA] transition-colors cursor-pointer shrink-0"
           onClick={() => setIsMobileOpen(!isMobileOpen)}
           aria-label="Toggle Menu"
+          aria-expanded={isMobileOpen}
         >
           <Menu size={18} />
         </button>
@@ -122,7 +139,7 @@ export default function Header({
       </div>
 
       {/* Right: Date Pill + Public Portal + Notifications + Profile */}
-      <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
         {todayLabel && (
           <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-[11px] font-semibold text-[#6B6156]">
             <CalendarDays size={14} className="text-[#C68B2C]" />
@@ -143,11 +160,13 @@ export default function Header({
         {userRole !== 'Warga' && (
           <div className="relative" ref={notifRef}>
             <button
+              type="button"
               onClick={() => {
                 setIsNotifOpen(!isNotifOpen);
                 if (!isNotifOpen) fetchNotifs();
               }}
               aria-label="Notifikasi permohonan surat"
+              aria-expanded={isNotifOpen}
               className="w-10 h-10 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-[#26201B] flex items-center justify-center hover:bg-[#E6F0EA] hover:text-[#1B4332] transition-colors cursor-pointer relative"
             >
               <Bell size={18} />
@@ -159,7 +178,7 @@ export default function Header({
             </button>
 
             {isNotifOpen && (
-              <div className="absolute top-full right-0 mt-2.5 w-80 bg-[#FFFDF8] rounded-2xl shadow-xl border border-[#E3DAC8] py-2 z-50">
+              <div className="fixed left-3 right-3 top-[74px] w-auto sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2.5 sm:w-80 bg-[#FFFDF8] rounded-2xl shadow-xl border border-[#E3DAC8] py-2 z-50">
                 <div className="px-4 py-3 border-b border-[#E3DAC8] flex justify-between items-center">
                   <h3 className="font-bold text-[#26201B] text-sm">Antrean Surat Warga</h3>
                   {notifData.count > 0 && (
@@ -223,15 +242,17 @@ export default function Header({
           </div>
 
           <button
+            type="button"
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             aria-label="Menu akun"
+            aria-expanded={isDropdownOpen}
             className="w-10 h-10 rounded-xl bg-[#1B4332] text-[#FBF3E0] flex items-center justify-center shadow-sm hover:bg-[#2D6A4F] transition-colors cursor-pointer outline-none focus:ring-2 focus:ring-[#C68B2C]/50"
           >
             <UserCircle size={22} />
           </button>
 
           {isDropdownOpen && (
-            <div className="absolute top-full right-0 mt-2.5 w-60 bg-[#FFFDF8] rounded-2xl shadow-xl border border-[#E3DAC8] py-2 z-50">
+            <div className="absolute top-full right-0 mt-2.5 w-60 max-w-[calc(100vw-1.5rem)] bg-[#FFFDF8] rounded-2xl shadow-xl border border-[#E3DAC8] py-2 z-50">
               <div className="px-4 py-3 border-b border-[#ECE5D8]">
                 <p className="text-sm font-bold text-[#26201B] truncate">{userName}</p>
                 <p className="text-xs text-[#2D6A4F] font-semibold">{userRole}</p>
@@ -255,6 +276,7 @@ export default function Header({
                   Google Sheets Auto-Sync
                 </Link>
                 <button
+                  type="button"
                   onClick={() => signOut({ callbackUrl: '/login' })}
                   className="flex items-center gap-3 px-3 py-2.5 w-full text-left text-xs font-bold text-[#B8502A] hover:bg-[#FAEDE7] rounded-xl transition-colors cursor-pointer"
                 >

@@ -178,10 +178,11 @@ export default function AntreanPermohonanPage() {
           {['Semua', 'Pending', 'Disetujui', 'Ditolak'].map((st) => (
             <button
               key={st}
+              type="button"
               onClick={() => setFilterStatus(st)}
-              className={`flex-1 md:flex-initial px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all border ${
+              className={`flex-1 md:flex-initial px-4 sm:px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all border ${
                 filterStatus === st 
-                  ? 'bg-slate-800 border-slate-850 text-white shadow-lg' 
+                  ? 'bg-slate-800 border-slate-800 text-white shadow-lg' 
                   : 'bg-slate-50 border-slate-100 text-slate-400 hover:bg-slate-100'
               }`}
             >
@@ -320,12 +321,18 @@ export default function AntreanPermohonanPage() {
                 
                 {viewingData.metaData ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {Object.entries(JSON.parse(viewingData.metaData)).map(([key, val]: any) => (
-                      <div key={key} className="p-4 bg-slate-50 rounded-xl border border-slate-100">
-                        <span className="text-[9px] font-black text-slate-450 uppercase tracking-widest">{key.replace(/([A-Z])/g, ' $1')}</span>
-                        <p className="text-xs font-extrabold text-slate-700 mt-1 leading-normal">{val}</p>
-                      </div>
-                    ))}
+                    {(() => {
+                      try {
+                        return Object.entries(JSON.parse(viewingData.metaData)).map(([key, val]: any) => (
+                          <div key={key} className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{key.replace(/([A-Z])/g, ' $1')}</span>
+                            <p className="text-xs font-extrabold text-slate-700 mt-1 leading-normal">{String(val ?? '-')}</p>
+                          </div>
+                        ));
+                      } catch {
+                        return null;
+                      }
+                    })()}
                   </div>
                 ) : (
                   <div className="flex items-center gap-3 p-4 bg-amber-50 rounded-2xl border border-amber-100 text-amber-600">
@@ -341,48 +348,49 @@ export default function AntreanPermohonanPage() {
 
       {/* MODAL APPROVE / SETUJUI */}
       {approvingId && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-6 animate-fadeIn">
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
           <form 
             onSubmit={handleApproveSubmit}
-            className="bg-white rounded-[2.5rem] border border-slate-100 shadow-2xl w-full max-w-md overflow-hidden animate-slideUp"
+            className="bg-white rounded-3xl sm:rounded-[2.5rem] border border-slate-100 shadow-2xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden animate-slideUp"
           >
-            <div className="p-8 border-b border-slate-50 flex items-center justify-between">
+            <div className="p-6 sm:p-8 border-b border-slate-50 flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-black text-slate-800">Setujui & Cetak Surat</h3>
+                <h3 className="text-lg font-black text-slate-800">Setujui &amp; Cetak Surat</h3>
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Berikan catatan ke warga pemohon</p>
               </div>
               <button 
                 type="button"
+                aria-label="Tutup modal setujui"
                 onClick={() => setApprovingId(null)}
-                className="w-10 h-10 bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-600 rounded-full flex items-center justify-center transition-all border"
+                className="w-10 h-10 bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-600 rounded-full flex items-center justify-center transition-all border shrink-0"
               >
                 <X size={18} />
               </button>
             </div>
             
-            <div className="p-8 space-y-4">
-              <label className="text-[10px] font-black text-slate-450 uppercase tracking-widest px-1">Catatan Pengambilan (Opsional)</label>
+            <div className="p-6 sm:p-8 space-y-4 overflow-y-auto">
+              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">Catatan Pengambilan (Opsional)</label>
               <textarea
                 rows={3}
                 placeholder="Contoh: Silahkan ambil di balai desa besok jam 09.00 pagi dengan membawa KK asli."
                 value={catatanSetuju}
                 onChange={(e) => setCatatanSetuju(e.target.value)}
-                className="w-full px-6 py-5 bg-slate-50 border-none rounded-2xl text-xs font-bold text-slate-700 placeholder:text-slate-350 focus:ring-4 focus:ring-emerald-500/10 transition-all resize-none shadow-inner"
+                className="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl text-xs font-bold text-slate-700 placeholder:text-slate-400 focus:ring-4 focus:ring-emerald-500/10 transition-all resize-none shadow-inner"
               />
             </div>
 
-            <div className="p-8 bg-slate-50 border-t border-slate-100 flex gap-4">
+            <div className="p-5 sm:p-8 bg-slate-50 border-t border-slate-100 flex gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={() => setApprovingId(null)}
-                className="flex-1 py-4 bg-white text-slate-500 rounded-2xl text-xs font-black uppercase tracking-widest border"
+                className="flex-1 py-3.5 sm:py-4 bg-white text-slate-500 rounded-2xl text-xs font-black uppercase tracking-widest border"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={loadingId !== null}
-                className="flex-1 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-emerald-200"
+                className="flex-1 py-3.5 sm:py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-emerald-200"
               >
                 {loadingId ? 'Memproses...' : 'Setujui Pengajuan'}
               </button>
@@ -393,37 +401,38 @@ export default function AntreanPermohonanPage() {
 
       {/* MODAL REJECT / TOLAK */}
       {rejectingId && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-6 animate-fadeIn">
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
           <form 
             onSubmit={handleRejectSubmit}
-            className="bg-white rounded-[2.5rem] border border-slate-100 shadow-2xl w-full max-w-md overflow-hidden animate-slideUp"
+            className="bg-white rounded-3xl sm:rounded-[2.5rem] border border-slate-100 shadow-2xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden animate-slideUp"
           >
-            <div className="p-8 border-b border-slate-50 flex items-center justify-between">
+            <div className="p-6 sm:p-8 border-b border-slate-50 flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-black text-slate-800">Tolak Pengajuan Surat</h3>
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Berikan Alasan Pembatalan Dokumen</p>
               </div>
               <button 
                 type="button"
+                aria-label="Tutup modal tolak"
                 onClick={() => {
                   setRejectingId(null);
                   setAlasanBatal('');
                 }}
-                className="w-10 h-10 bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-600 rounded-full flex items-center justify-center transition-all border"
+                className="w-10 h-10 bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-600 rounded-full flex items-center justify-center transition-all border shrink-0"
               >
                 <X size={18} />
               </button>
             </div>
             
-            <div className="p-8 space-y-4">
-              <label className="text-[10px] font-black text-slate-450 uppercase tracking-widest px-1">Alasan Penolakan</label>
+            <div className="p-6 sm:p-8 space-y-4 overflow-y-auto">
+              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">Alasan Penolakan</label>
               <textarea
                 required
                 rows={3}
                 placeholder="Contoh: Berkas persyaratan tidak lengkap atau NIK yang diinput bukan berdomisili RT/RW setempat..."
                 value={alasanBatal}
                 onChange={(e) => setAlasanBatal(e.target.value)}
-                className="w-full px-6 py-5 bg-slate-50 border-none rounded-2xl text-xs font-bold text-slate-700 placeholder:text-slate-350 focus:ring-4 focus:ring-rose-500/10 transition-all resize-none shadow-inner"
+                className="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl text-xs font-bold text-slate-700 placeholder:text-slate-400 focus:ring-4 focus:ring-rose-500/10 transition-all resize-none shadow-inner"
               />
             </div>
 

@@ -54,6 +54,7 @@ class ApiService {
   static const String _userKey = 'sid_mobile_user';
   static const String _baseUrlKey = 'sid_mobile_base_url';
   static const String _chatSessionKey = 'sid_mobile_chat_session';
+  static const String _readNotifKey = 'sid_mobile_read_notif_ids';
 
   static Future<String> getBaseUrl() async {
     final prefs = await SharedPreferences.getInstance();
@@ -96,6 +97,8 @@ class ApiService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
     await prefs.remove(_userKey);
+    await prefs.remove(_chatSessionKey);
+    await prefs.remove(_readNotifKey);
   }
 
   static Future<Map<String, String>> _authHeaders() async {
@@ -103,6 +106,26 @@ class ApiService {
     return {
       'Content-Type': 'application/json',
       if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+  }
+
+  static Map<String, dynamic> _parseResponse(http.Response res) {
+    try {
+      final decoded = jsonDecode(res.body);
+      if (decoded is Map<String, dynamic>) {
+        if (res.statusCode >= 400 && decoded['success'] == null) {
+          return {
+            ...decoded,
+            'success': false,
+            'error': decoded['error'] ?? 'Server merespons HTTP ${res.statusCode}.',
+          };
+        }
+        return decoded;
+      }
+    } catch (_) {}
+    return {
+      'success': false,
+      'error': 'Server merespons tidak valid (HTTP ${res.statusCode}).',
     };
   }
 
@@ -120,10 +143,10 @@ class ApiService {
           )
           .timeout(const Duration(seconds: 20));
 
-      final data = jsonDecode(res.body) as Map<String, dynamic>;
-      if (res.statusCode == 200 && data['success'] == true) {
+      final data = _parseResponse(res);
+      if (res.statusCode == 200 && data['success'] == true && data['user'] is Map) {
         final prefs = await SharedPreferences.getInstance();
-        final user = MobileUser.fromJson(data['user'] as Map<String, dynamic>);
+        final user = MobileUser.fromJson(Map<String, dynamic>.from(data['user'] as Map));
         await prefs.setString(_tokenKey, data['token'].toString());
         await prefs.setString(_userKey, jsonEncode(user.toJson()));
         return (ok: true, error: null, user: user);
@@ -156,10 +179,10 @@ class ApiService {
           )
           .timeout(const Duration(seconds: 20));
 
-      final data = jsonDecode(res.body) as Map<String, dynamic>;
-      if (res.statusCode == 200 && data['success'] == true) {
+      final data = _parseResponse(res);
+      if (res.statusCode == 200 && data['success'] == true && data['user'] is Map) {
         final prefs = await SharedPreferences.getInstance();
-        final user = MobileUser.fromJson(data['user'] as Map<String, dynamic>);
+        final user = MobileUser.fromJson(Map<String, dynamic>.from(data['user'] as Map));
         await prefs.setString(_tokenKey, data['token'].toString());
         await prefs.setString(_userKey, jsonEncode(user.toJson()));
         return (ok: true, error: null, user: user);
@@ -179,7 +202,7 @@ class ApiService {
     final res = await http
         .get(Uri.parse('$baseUrl/api/mobile/dashboard'), headers: await _authHeaders())
         .timeout(const Duration(seconds: 20));
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    return _parseResponse(res);
   }
 
   static Future<Map<String, dynamic>> fetchSurat() async {
@@ -187,7 +210,7 @@ class ApiService {
     final res = await http
         .get(Uri.parse('$baseUrl/api/mobile/surat'), headers: await _authHeaders())
         .timeout(const Duration(seconds: 20));
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    return _parseResponse(res);
   }
 
   static Future<Map<String, dynamic>> submitSurat({
@@ -205,7 +228,7 @@ class ApiService {
           }),
         )
         .timeout(const Duration(seconds: 20));
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    return _parseResponse(res);
   }
 
   static Future<Map<String, dynamic>> fetchLapor() async {
@@ -213,7 +236,7 @@ class ApiService {
     final res = await http
         .get(Uri.parse('$baseUrl/api/mobile/lapor'), headers: await _authHeaders())
         .timeout(const Duration(seconds: 20));
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    return _parseResponse(res);
   }
 
   static Future<Map<String, dynamic>> submitLapor({
@@ -237,7 +260,7 @@ class ApiService {
           }),
         )
         .timeout(const Duration(seconds: 20));
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    return _parseResponse(res);
   }
 
   static Future<Map<String, dynamic>> fetchKeuangan() async {
@@ -245,7 +268,7 @@ class ApiService {
     final res = await http
         .get(Uri.parse('$baseUrl/api/mobile/keuangan'), headers: await _authHeaders())
         .timeout(const Duration(seconds: 20));
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    return _parseResponse(res);
   }
 
   static Future<Map<String, dynamic>> submitKeuangan({
@@ -273,7 +296,7 @@ class ApiService {
           }),
         )
         .timeout(const Duration(seconds: 20));
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    return _parseResponse(res);
   }
 
   static Future<Map<String, dynamic>> fetchChatHistory(String sessionCode) async {
@@ -283,7 +306,7 @@ class ApiService {
           Uri.parse('$baseUrl/api/chat-ai?sessionCode=${Uri.encodeComponent(sessionCode)}'),
         )
         .timeout(const Duration(seconds: 20));
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    return _parseResponse(res);
   }
 
   static Future<Map<String, dynamic>> fetchNotifications(int buildNumber) async {
@@ -294,7 +317,7 @@ class ApiService {
           headers: await _authHeaders(),
         )
         .timeout(const Duration(seconds: 20));
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    return _parseResponse(res);
   }
 
   static Future<Map<String, dynamic>> sendChatAi({
@@ -321,6 +344,6 @@ class ApiService {
           }),
         )
         .timeout(const Duration(seconds: 25));
-    return jsonDecode(res.body) as Map<String, dynamic>;
+    return _parseResponse(res);
   }
 }

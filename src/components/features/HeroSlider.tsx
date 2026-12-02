@@ -44,50 +44,70 @@ export default function HeroSlider({ images, title, subtitle }: HeroSliderProps)
       <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />
 
       {/* Content */}
-      <div className="absolute inset-0 z-20 flex flex-col justify-end px-6 sm:px-12 pb-10 sm:pb-16">
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7 }}>
+      <div className="absolute inset-0 z-20 flex flex-col justify-end px-5 sm:px-16 pb-12 sm:pb-16">
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.65 }}>
           <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-white mb-3 leading-tight drop-shadow-lg max-w-2xl">
             {title || "Sistem Informasi Desa Kediren"}
           </h1>
-          <p className="text-sm sm:text-base text-white/80 mb-6 max-w-xl leading-relaxed drop-shadow">
+          <p className="text-sm sm:text-base text-white/85 mb-5 sm:mb-6 max-w-xl leading-relaxed drop-shadow line-clamp-3 sm:line-clamp-none">
             {subtitle || "Portal pelayanan publik yang cepat, transparan, dan akuntabel."}
           </p>
-          <Link 
-            href="/layanan/pengajuan" 
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#1a6b3c] text-white rounded-lg text-sm font-semibold hover:bg-[#145a30] transition-colors shadow-lg"
-          >
-            📋 Baca Artikel
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/layanan/pengajuan"
+              className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 bg-[#1a6b3c] text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-[#145a30] transition-colors shadow-lg"
+            >
+              Ajukan Surat Online
+            </Link>
+            <Link
+              href="/berita"
+              className="inline-flex items-center gap-2 px-5 sm:px-6 py-3 bg-white/15 backdrop-blur-md border border-white/30 text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-white/25 transition-colors"
+            >
+              Kabar Desa
+            </Link>
+          </div>
         </motion.div>
       </div>
 
-      {/* Arrow Controls */}
+      {/* Arrow Controls (hidden on narrow phones to prevent overlapping hero copy) */}
       {images.length > 1 && (
         <>
-          <button 
-            onClick={() => setIndex((prev) => (prev - 1 + images.length) % images.length)} 
-            className="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 bg-black/30 hover:bg-black/50 text-white rounded-full flex items-center justify-center transition-colors"
+          <button
+            type="button"
+            aria-label="Slide sebelumnya"
+            onClick={() => setIndex((prev) => (prev - 1 + images.length) % images.length)}
+            className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 bg-black/35 hover:bg-black/60 text-white rounded-full items-center justify-center transition-colors cursor-pointer"
           >
             <ChevronLeft size={20} />
           </button>
-          <button 
-            onClick={() => setIndex((prev) => (prev + 1) % images.length)} 
-            className="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 bg-black/30 hover:bg-black/50 text-white rounded-full flex items-center justify-center transition-colors"
+          <button
+            type="button"
+            aria-label="Slide berikutnya"
+            onClick={() => setIndex((prev) => (prev + 1) % images.length)}
+            className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 bg-black/35 hover:bg-black/60 text-white rounded-full items-center justify-center transition-colors cursor-pointer"
           >
             <ChevronRight size={20} />
           </button>
         </>
       )}
 
-      {/* Dots */}
+      {/* Dots with generous touch area */}
       {images.length > 1 && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex gap-2">
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1">
           {images.map((_, i) => (
-            <button 
-              key={i} 
-              onClick={() => setIndex(i)} 
-              className={`w-3 h-3 rounded-full transition-all border-2 border-white/60 ${index === i ? 'bg-white' : 'bg-transparent'}`} 
-            />
+            <button
+              key={i}
+              type="button"
+              aria-label={`Tampilkan slide ${i + 1}`}
+              onClick={() => setIndex(i)}
+              className="p-2 flex items-center justify-center cursor-pointer"
+            >
+              <span
+                className={`block h-2.5 rounded-full transition-all border border-white/70 ${
+                  index === i ? 'w-6 bg-white' : 'w-2.5 bg-transparent'
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

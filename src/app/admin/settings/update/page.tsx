@@ -23,27 +23,37 @@ import {
 } from '@/app/actions/system-settings';
 
 const DEFAULT_ANDROID_RELEASE = {
-  latestVersion: '3.2.0',
-  buildNumber: 3,
+  latestVersion: '3.2.1',
+  buildNumber: 4,
   forceUpdate: false,
-  releaseTitle: 'Smart Desa Kediren v3.2.0 — Gojek Modern UI',
+  releaseTitle: 'Smart Desa Kediren v3.2.1 — Responsif & Stabilitas Penuh',
   apkUrl:
     'https://github.com/abadijayacopier/sidkediren/releases/latest/download/SID-Kediren-SmartDesa.apk',
   releaseDate: '2026-12-01',
   changelog: [
-    'Desain ulang UI/UX modern bergaya Super-App Gojek (Hijau segar, bersih & responsif)',
-    'Bar ringkasan cepat ala GoPay di Dashboard Warga & Pengurus/RT',
-    'Grid 8 ikon layanan desa warna-warni (Surat, Lapor, AI Desa, Berita, APBDes, Posyandu, UMKM, Pengaturan)',
-    'Carousel kartu informasi interaktif & floating pill bottom navigation bar',
-    'Tetap dilengkapi Auto-Update In-App, Lonceng Notifikasi real-time & Icon HD Smart Desa Kediren',
+    'Perbaikan responsif penuh pada layar HP 320dp–360dp & dukungan skala teks besar tanpa overflow',
+    'Navigasi bawah otomatis bersembunyi saat keyboard muncul & state tab Chat AI/Lapor tetap terjaga',
+    'Validasi formulir Surat, Lapor & Buku Kas + konfirmasi keluar akun + berita dashboard dapat diketuk',
+    'Perbaikan warna Material 3 bebas ungu & peningkatan stabilitas download pembaruan in-app',
   ],
 };
 
 const CHANGELOG = [
   {
-    version: 'v3.2.0',
-    date: 'Pembaruan Terbaru (Gojek Modern UI)',
+    version: 'v3.2.1',
+    date: 'Pembaruan Terbaru (Audit Responsif Web & Android)',
     current: true,
+    changes: [
+      'Audit & perbaikan menyeluruh tata letak responsif Web Mobile (Sidebar, Header Popover, BottomNav, Chat AI, GIS, Portal Warga, Portal RT, Transparansi, Potensi, Berita, Lapor & Profil)',
+      'Menghidupkan seluruh tombol mati di halaman publik/admin & menyempurnakan z-index modal serta aksesibilitas Escape/backdrop',
+      'Perbaikan responsif penuh Aplikasi Android Flutter pada layar 320dp–360dp, skala font besar 1.3x, keyboard-aware bottom bar & IndexedStack state preservation',
+      'Menghapus warna ungu (Zero-Purple) di Web & Material 3 Android serta memicu Auto-Update otomatis (Build 3 → Build 4)',
+    ],
+  },
+  {
+    version: 'v3.2.0',
+    date: 'Rilis Gojek Modern UI',
+    current: false,
     changes: [
       'Redesign total Aplikasi Android bergaya Super-App Gojek modern (Hijau Gojek segar #00880C + Putih Bersih)',
       'Header melengkung dengan Search Pill, Lonceng Notifikasi & Bar Ringkasan cepat ala GoPay',
@@ -151,8 +161,8 @@ export default function UpdatePage() {
         .filter(Boolean);
 
       const res = await saveSystemSetting('android_release', {
-        latestVersion: latestVersion.trim() || '3.1.0',
-        buildNumber: Number(buildNumber) || 2,
+        latestVersion: latestVersion.trim() || '3.2.1',
+        buildNumber: Number(buildNumber) || 4,
         forceUpdate,
         releaseTitle: releaseTitle.trim() || `Smart Desa Kediren v${latestVersion.trim()}`,
         apkUrl: apkUrl.trim() || DEFAULT_ANDROID_RELEASE.apkUrl,
@@ -181,16 +191,16 @@ export default function UpdatePage() {
       <div className="flex items-center gap-4">
         <Link
           href="/admin/settings"
-          className="w-10 h-10 bg-[#FFFDF8] rounded-xl border border-[#E3DAC8] flex items-center justify-center text-[#6B6156] hover:text-[#1B4332] hover:border-[#2D6A4F] transition-colors"
+          className="w-10 h-10 bg-[#FFFDF8] rounded-xl border border-[#E3DAC8] flex items-center justify-center text-[#6B6156] hover:text-[#1B4332] hover:border-[#2D6A4F] transition-colors shrink-0"
         >
           <ArrowLeft size={18} />
         </Link>
-        <div>
+        <div className="min-w-0">
           <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#26201B] flex items-center gap-3">
-            <span className="w-10 h-10 bg-[#E6F0EA] text-[#1B4332] rounded-xl flex items-center justify-center">
+            <span className="w-10 h-10 bg-[#E6F0EA] text-[#1B4332] rounded-xl flex items-center justify-center shrink-0">
               <RefreshCw size={20} />
             </span>
-            Versi &amp; Pembaruan Sistem (Web &amp; Android)
+            <span className="truncate">Versi &amp; Pembaruan Sistem (Web &amp; Android)</span>
           </h1>
           <p className="text-[#6B6156] text-xs sm:text-sm mt-1">
             Kelola pembaruan otomatis aplikasi Android APK &amp; pantau versi SID Desa Kediren.
@@ -199,12 +209,12 @@ export default function UpdatePage() {
       </div>
 
       {/* Live Environment Banner */}
-      <div className="bg-[#1B4332] text-[#FFFDF8] p-6 rounded-3xl border border-[#275A44] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[#1B4332] text-[#FFFDF8] p-5 sm:p-6 rounded-3xl border border-[#275A44] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Package size={18} className="text-[#E8B85C]" />
-            <span className="font-serif font-bold text-lg">
-              SID Desa Kediren v3.1.0 — Smart Desa
+            <Package size={18} className="text-[#E8B85C] shrink-0" />
+            <span className="font-serif font-bold text-base sm:text-lg">
+              SID Desa Kediren v3.2.1 — Smart Desa
             </span>
           </div>
           <p className="text-xs text-[#D8E8DF]/85 flex flex-wrap items-center gap-3">

@@ -51,15 +51,15 @@ export default async function VerifikasiDokumenPage({ params }: PageProps) {
     <div className="min-h-screen bg-[#f8f9ff] selection:bg-[#154212] selection:text-white text-[#0b1c30]">
       <Navbar profil={profil} />
 
-      <main className="pt-28 pb-24">
-        <div className="max-w-2xl mx-auto px-6">
-          
+      <main className="pt-24 sm:pt-28 pb-24">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6">
+
           {/* Main Verification Card */}
-          <div className="bg-white rounded-[40px] border border-slate-100 shadow-2xl overflow-hidden relative">
+          <div className="bg-white rounded-3xl sm:rounded-[40px] border border-slate-100 shadow-2xl overflow-hidden relative">
             <div className="absolute top-0 right-0 w-48 h-48 batik-pattern opacity-[0.03] pointer-events-none" style={{ backgroundImage: batikPattern }}></div>
-            
-            <div className="p-8 md:p-12 text-center flex flex-col items-center">
-              
+
+            <div className="p-5 sm:p-8 md:p-12 text-center flex flex-col items-center">
+
               {error || !surat ? (
                 /* CASE: INVALID / TIDAK ASLI */
                 <div className="space-y-8 flex flex-col items-center">
@@ -95,25 +95,25 @@ export default async function VerifikasiDokumenPage({ params }: PageProps) {
                     <span className="inline-flex px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[9px] font-black uppercase tracking-widest border border-emerald-100">
                       Terverifikasi Sistem
                     </span>
-                    <h1 className="text-2xl font-black text-slate-800 tracking-tight">Dokumen Resmi & Asli</h1>
+                    <h1 className="text-2xl font-black text-slate-800 tracking-tight">Dokumen Resmi &amp; Asli</h1>
                     <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">
                       Pemerintah Desa Kediren - Kabupaten Magetan
                     </p>
                   </div>
 
                   {/* Metadata Cross-Reference */}
-                  <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 w-full text-left space-y-4">
-                    <div className="flex justify-between items-center text-xs font-bold text-slate-400 pb-3 border-b border-slate-200/60 uppercase tracking-widest">
+                  <div className="p-5 sm:p-6 bg-slate-50 rounded-3xl border border-slate-100 w-full text-left space-y-4">
+                    <div className="flex flex-wrap justify-between items-center gap-2 text-xs font-bold text-slate-400 pb-3 border-b border-slate-200/60 uppercase tracking-widest">
                       <span>Detail Surat Resmi</span>
-                      <span className="text-[#154212] font-mono tracking-normal">{surat.id.toUpperCase()}</span>
+                      <span className="text-[#154212] font-mono tracking-normal break-all">{surat.id.toUpperCase()}</span>
                     </div>
 
                     <div className="space-y-4 text-xs">
                       <div>
                         <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Nomor Surat Dinas</span>
-                        <p className="font-extrabold text-slate-700 mt-0.5 text-sm">{surat.nomorSurat}</p>
+                        <p className="font-extrabold text-slate-700 mt-0.5 text-sm break-words">{surat.nomorSurat}</p>
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Nama Warga / Pemohon</span>
                           <p className="font-extrabold text-slate-700 mt-0.5">{surat.penduduk.namaLengkap}</p>
@@ -123,7 +123,7 @@ export default async function VerifikasiDokumenPage({ params }: PageProps) {
                           <p className="font-extrabold text-slate-700 mt-0.5">{surat.masterSurat.namaSurat}</p>
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Tanggal Penerbitan</span>
                           <p className="font-extrabold text-slate-700 mt-0.5">
@@ -139,14 +139,16 @@ export default async function VerifikasiDokumenPage({ params }: PageProps) {
                   </div>
 
                   {/* Kades Seal verified badge */}
-                  <div className="pt-6 border-t border-slate-50 w-full flex items-center justify-between text-left text-xs">
+                  <div className="pt-6 border-t border-slate-50 w-full flex flex-wrap items-center justify-between gap-4 text-left text-xs">
                     <div className="space-y-1">
                       <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Ditandatangani Oleh</p>
-                      <p className="font-extrabold text-slate-700">Kepala Desa Kediren</p>
-                      <p className="text-[10px] text-slate-450 font-bold uppercase tracking-widest">Drs. H. Purnomo, M.Si</p>
+                      <p className="font-extrabold text-slate-700">Kepala Desa {profil?.namaDesa || 'Kediren'}</p>
+                      <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">
+                        {profil?.namaKepalaDesa || 'Pemerintah Desa Kediren'}
+                      </p>
                     </div>
-                    <div className="w-24 h-24 bg-slate-50 border border-slate-200/50 rounded-2xl flex flex-col items-center justify-center p-3 text-center shadow-inner select-none">
-                      <span className="text-[8px] font-black text-slate-350 uppercase tracking-widest mb-1 leading-none">Desa Kediren</span>
+                    <div className="w-24 h-24 bg-slate-50 border border-slate-200/50 rounded-2xl flex flex-col items-center justify-center p-3 text-center shadow-inner select-none shrink-0">
+                      <span className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-1 leading-none">Desa Kediren</span>
                       <div className="w-10 h-10 border-2 border-emerald-500 rounded-full flex items-center justify-center text-emerald-600 text-xs font-black shadow-sm bg-emerald-50">
                         VER
                       </div>

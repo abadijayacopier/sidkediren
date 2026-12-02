@@ -34,10 +34,10 @@ export default function DynamicForm({ schema, values, onChange }: DynamicFormPro
   if (fields.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
       {fields.map((field) => (
         <div key={field.name} className={`space-y-2 group ${field.type === 'textarea' ? 'md:col-span-2' : ''}`}>
-          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-3 flex justify-between group-focus-within:text-emerald-600 transition-colors">
+          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2 flex justify-between group-focus-within:text-emerald-600 transition-colors">
             {field.label}
             {field.required && <span className="text-rose-500 font-black">*</span>}
           </label>
@@ -48,14 +48,14 @@ export default function DynamicForm({ schema, values, onChange }: DynamicFormPro
                 rows={3}
                 placeholder={field.placeholder}
                 required={field.required}
-                className="w-full px-6 py-6 bg-slate-50 border-none rounded-2xl text-slate-700 font-bold placeholder:text-slate-300 focus:ring-4 focus:ring-emerald-500/10 transition-all text-sm shadow-inner resize-none"
+                className="w-full px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border border-slate-200/70 rounded-2xl text-slate-700 font-bold placeholder:text-slate-400 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all text-sm shadow-inner resize-y"
                 value={values[field.name] || ''}
                 onChange={(e) => onChange(field.name, e.target.value)}
               />
             ) : field.type === 'select' ? (
               <select
                 required={field.required}
-                className="w-full px-6 py-6 bg-slate-50 border-none rounded-2xl text-slate-700 font-bold focus:ring-4 focus:ring-emerald-500/10 transition-all text-sm shadow-inner appearance-none cursor-pointer"
+                className="w-full px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border border-slate-200/70 rounded-2xl text-slate-700 font-bold focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all text-sm shadow-inner cursor-pointer"
                 value={values[field.name] || ''}
                 onChange={(e) => onChange(field.name, e.target.value)}
               >
@@ -69,7 +69,7 @@ export default function DynamicForm({ schema, values, onChange }: DynamicFormPro
                 type={field.type}
                 placeholder={field.placeholder}
                 required={field.required}
-                className="w-full px-6 py-6 bg-slate-50 border-none rounded-2xl text-slate-700 font-bold placeholder:text-slate-300 focus:ring-4 focus:ring-emerald-500/10 transition-all text-sm shadow-inner"
+                className="w-full px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border border-slate-200/70 rounded-2xl text-slate-700 font-bold placeholder:text-slate-400 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all text-sm shadow-inner"
                 value={values[field.name] || ''}
                 onChange={(e) => onChange(field.name, e.target.value)}
               />

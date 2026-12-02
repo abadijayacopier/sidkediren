@@ -20,6 +20,7 @@ class PengurusHomeScreen extends StatefulWidget {
 }
 
 class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
+  final _laporKey = GlobalKey<LaporScreenState>();
   int _tabIndex = 0;
   bool _loading = true;
   Map<String, dynamic> _stats = {};
@@ -69,11 +70,28 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
   Future<void> _openWebPath(String path) async {
     try {
       final base = await ApiService.getBaseUrl();
-      await launchUrl(
+      final ok = await launchUrl(
         Uri.parse('$base$path'),
         mode: LaunchMode.externalApplication,
       );
-    } catch (_) {}
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tidak dapat membuka browser pada perangkat ini.'),
+            backgroundColor: DesaColors.goRed,
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Gagal membuka halaman web desa.'),
+            backgroundColor: DesaColors.goRed,
+          ),
+        );
+      }
+    }
   }
 
   void _openQuickSearchSheet() {
@@ -105,73 +123,89 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
                   item.sub.toLowerCase().contains(q);
             }).toList();
 
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 18,
-                right: 18,
-                top: 14,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 18,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: DesaColors.borderLight,
-                      borderRadius: BorderRadius.circular(10),
+            final availableHeight =
+                MediaQuery.sizeOf(ctx).height - MediaQuery.viewInsetsOf(ctx).bottom;
+            final listMaxHeight = (availableHeight * 0.45).clamp(140.0, 340.0);
+
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 18,
+                  right: 18,
+                  top: 14,
+                  bottom: MediaQuery.viewInsetsOf(ctx).bottom + 18,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: DesaColors.borderLight,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  TextField(
-                    controller: searchCtrl,
-                    autofocus: true,
-                    onChanged: (v) => setModalState(() => query = v),
-                    decoration: const InputDecoration(
-                      hintText: 'Cari fitur pengurus, kas RT/Desa, laporan...',
-                      prefixIcon: Icon(Icons.search_rounded, color: DesaColors.goGreen),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: searchCtrl,
+                      autofocus: true,
+                      onChanged: (v) => setModalState(() => query = v),
+                      decoration: const InputDecoration(
+                        hintText: 'Cari fitur pengurus, kas RT/Desa, laporan...',
+                        prefixIcon: Icon(Icons.search_rounded, color: DesaColors.goGreen),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 340),
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      itemCount: filtered.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1, color: DesaColors.borderLight),
-                      itemBuilder: (_, i) {
-                        final item = filtered[i];
-                        return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                          leading: CircleAvatar(
-                            backgroundColor: item.color.withAlpha(30),
-                            child: Icon(item.icon, color: item.color, size: 20),
-                          ),
-                          title: Text(
-                            item.title,
-                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
-                          ),
-                          subtitle: Text(
-                            item.sub,
-                            style: const TextStyle(fontSize: 11.5, color: DesaColors.mutedInk),
-                          ),
-                          trailing: const Icon(Icons.chevron_right_rounded, color: DesaColors.mutedInk),
-                          onTap: () {
-                            Navigator.pop(ctx);
-                            item.action();
-                          },
-                        );
-                      },
+                    const SizedBox(height: 12),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: listMaxHeight),
+                      child: filtered.isEmpty
+                          ? const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 28),
+                              child: Text(
+                                'Tidak ada fitur yang cocok dengan pencarian Anda.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 12.5, color: DesaColors.mutedInk),
+                              ),
+                            )
+                          : ListView.separated(
+                              shrinkWrap: true,
+                              itemCount: filtered.length,
+                              separatorBuilder: (_, __) => const Divider(height: 1, color: DesaColors.borderLight),
+                              itemBuilder: (_, i) {
+                                final item = filtered[i];
+                                return ListTile(
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                  leading: CircleAvatar(
+                                    backgroundColor: item.color.withAlpha(30),
+                                    child: Icon(item.icon, color: item.color, size: 20),
+                                  ),
+                                  title: Text(
+                                    item.title,
+                                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+                                  ),
+                                  subtitle: Text(
+                                    item.sub,
+                                    style: const TextStyle(fontSize: 11.5, color: DesaColors.mutedInk),
+                                  ),
+                                  trailing: const Icon(Icons.chevron_right_rounded, color: DesaColors.mutedInk),
+                                  onTap: () {
+                                    Navigator.pop(ctx);
+                                    item.action();
+                                  },
+                                );
+                              },
+                            ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },
         );
       },
-    );
+    ).whenComplete(searchCtrl.dispose);
   }
 
   void _openCatatKasSheet() {
@@ -182,6 +216,7 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
     final nominalCtrl = TextEditingController();
     final wilayahCtrl = TextEditingController(text: widget.user.rt ?? widget.user.dusun ?? '');
     bool submitting = false;
+    String? formError;
 
     showModalBottomSheet<void>(
       context: context,
@@ -193,107 +228,178 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 20,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'Catat Transaksi Kas Unit',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 14),
-                    DropdownButtonFormField<String>(
-                      initialValue: unitKas,
-                      decoration: const InputDecoration(labelText: 'Unit Kas'),
-                      items: const [
-                        DropdownMenuItem(value: 'DESA', child: Text('Kas Desa (BKU)')),
-                        DropdownMenuItem(value: 'RT', child: Text('Kas RT / Dusun')),
-                        DropdownMenuItem(value: 'PKK', child: Text('Kas TP PKK')),
-                        DropdownMenuItem(value: 'POSYANDU', child: Text('Kas Posyandu')),
-                        DropdownMenuItem(value: 'KARANG_TARUNA', child: Text('Karang Taruna')),
-                        DropdownMenuItem(value: 'BUMDES', child: Text('Kas BUMDes')),
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 20,
+                  bottom: MediaQuery.viewInsetsOf(ctx).bottom + 20,
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Catat Transaksi Kas Unit',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 14),
+                      if (formError != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(11),
+                          decoration: BoxDecoration(
+                            color: DesaColors.goRedSoft,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            formError!,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: DesaColors.goRed,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
                       ],
-                      onChanged: (v) {
-                        if (v != null) setModalState(() => unitKas = v);
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'MASUK', label: Text('Pemasukan (+)')),
-                        ButtonSegment(value: 'KELUAR', label: Text('Pengeluaran (-)')),
-                      ],
-                      selected: {jenis},
-                      onSelectionChanged: (s) => setModalState(() => jenis = s.first),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: wilayahCtrl,
-                      decoration: const InputDecoration(labelText: 'Wilayah / RT / Pokja'),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: kategoriCtrl,
-                      decoration: const InputDecoration(labelText: 'Kategori'),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: uraianCtrl,
-                      decoration: const InputDecoration(labelText: 'Uraian Transaksi'),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: nominalCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Nominal (Rp)'),
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: submitting
-                          ? null
-                          : () async {
-                              final nominal = double.tryParse(nominalCtrl.text.trim()) ?? 0;
-                              if (uraianCtrl.text.trim().isEmpty || nominal <= 0) return;
-                              setModalState(() => submitting = true);
-                              final res = await ApiService.submitKeuangan(
-                                unitKas: unitKas,
-                                jenis: jenis,
-                                kategori: kategoriCtrl.text,
-                                uraian: uraianCtrl.text,
-                                nominal: nominal,
-                                wilayahLabel: wilayahCtrl.text,
-                              );
-                              if (!ctx.mounted) return;
-                              Navigator.pop(ctx);
-                              if (res['success'] == true) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Transaksi kas tercatat ke database Neon!'),
-                                    backgroundColor: DesaColors.goGreen,
-                                  ),
-                                );
-                                _loadData();
-                              }
-                            },
-                      icon: const Icon(Icons.save_rounded),
-                      label: Text(submitting ? 'Menyimpan...' : 'Simpan Transaksi Kas'),
-                    ),
-                  ],
+                      DropdownButtonFormField<String>(
+                        initialValue: unitKas,
+                        isExpanded: true,
+                        decoration: const InputDecoration(labelText: 'Unit Kas'),
+                        items: const [
+                          DropdownMenuItem(value: 'DESA', child: Text('Kas Desa (BKU)', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'RT', child: Text('Kas RT / Dusun', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'PKK', child: Text('Kas TP PKK', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'POSYANDU', child: Text('Kas Posyandu', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'KARANG_TARUNA', child: Text('Karang Taruna', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'BUMDES', child: Text('Kas BUMDes', overflow: TextOverflow.ellipsis)),
+                        ],
+                        onChanged: (v) {
+                          if (v != null) setModalState(() => unitKas = v);
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      SegmentedButton<String>(
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment(
+                            value: 'MASUK',
+                            label: Text('Masuk (+)', maxLines: 1, overflow: TextOverflow.ellipsis),
+                          ),
+                          ButtonSegment(
+                            value: 'KELUAR',
+                            label: Text('Keluar (-)', maxLines: 1, overflow: TextOverflow.ellipsis),
+                          ),
+                        ],
+                        selected: {jenis},
+                        onSelectionChanged: (s) => setModalState(() => jenis = s.first),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: wilayahCtrl,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(labelText: 'Wilayah / RT / Pokja'),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: kategoriCtrl,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(labelText: 'Kategori'),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: uraianCtrl,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(labelText: 'Uraian Transaksi *'),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: nominalCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Nominal (Rp) *',
+                          hintText: 'Contoh: 250000',
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        onPressed: submitting
+                            ? null
+                            : () async {
+                                final digitsOnly = nominalCtrl.text.replaceAll(RegExp(r'[^0-9]'), '');
+                                final nominal = double.tryParse(digitsOnly) ?? 0;
+                                if (uraianCtrl.text.trim().isEmpty || nominal <= 0) {
+                                  setModalState(
+                                    () => formError = 'Isi uraian transaksi dan nominal lebih dari Rp 0.',
+                                  );
+                                  return;
+                                }
+                                setModalState(() {
+                                  submitting = true;
+                                  formError = null;
+                                });
+                                try {
+                                  final res = await ApiService.submitKeuangan(
+                                    unitKas: unitKas,
+                                    jenis: jenis,
+                                    kategori: kategoriCtrl.text,
+                                    uraian: uraianCtrl.text,
+                                    nominal: nominal,
+                                    wilayahLabel: wilayahCtrl.text,
+                                  );
+                                  if (!ctx.mounted) return;
+                                  if (res['success'] == true) {
+                                    Navigator.pop(ctx);
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Transaksi kas tercatat ke database Neon!'),
+                                          backgroundColor: DesaColors.goGreen,
+                                        ),
+                                      );
+                                      _loadData();
+                                    }
+                                  } else {
+                                    setModalState(() {
+                                      formError = (res['error'] ?? 'Gagal menyimpan transaksi kas.').toString();
+                                    });
+                                  }
+                                } catch (e) {
+                                  if (ctx.mounted) {
+                                    setModalState(() => formError = 'Koneksi gagal: $e');
+                                  }
+                                } finally {
+                                  if (ctx.mounted) {
+                                    setModalState(() => submitting = false);
+                                  }
+                                }
+                              },
+                        icon: submitting
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              )
+                            : const Icon(Icons.save_rounded),
+                        label: Text(submitting ? 'Menyimpan...' : 'Simpan Transaksi Kas'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
           },
         );
       },
-    );
+    ).whenComplete(() {
+      kategoriCtrl.dispose();
+      uraianCtrl.dispose();
+      nominalCtrl.dispose();
+      wilayahCtrl.dispose();
+    });
   }
 
   Widget _buildGojekPengurusHome() {
@@ -406,15 +512,17 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
           SliverToBoxAdapter(
             child: Stack(
               children: [
-                Container(
-                  height: 215,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [DesaColors.goGreenDeep, DesaColors.goGreen, DesaColors.goGreenBright],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                Positioned.fill(
+                  bottom: 48,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [DesaColors.goGreenDeep, DesaColors.goGreen, DesaColors.goGreenBright],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
                     ),
-                    borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
                   ),
                 ),
                 SafeArea(
@@ -471,20 +579,23 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
                                 }
                               },
                             ),
-                            InkWell(
-                              onTap: () => setState(() => _tabIndex = 4),
-                              borderRadius: BorderRadius.circular(20),
-                              child: Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withAlpha(40),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.admin_panel_settings_rounded,
-                                  color: Colors.white,
-                                  size: 21,
+                            Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: () => setState(() => _tabIndex = 4),
+                                borderRadius: BorderRadius.circular(20),
+                                child: Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withAlpha(40),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.admin_panel_settings_rounded,
+                                    color: Colors.white,
+                                    size: 21,
+                                  ),
                                 ),
                               ),
                             ),
@@ -494,39 +605,42 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
                         const SizedBox(height: 14),
 
                         // Gojek White Pill Search Bar
-                        InkWell(
-                          onTap: _openQuickSearchSheet,
-                          borderRadius: BorderRadius.circular(26),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(26),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withAlpha(22),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: const Row(
-                              children: [
-                                Icon(Icons.search_rounded, color: DesaColors.ink, size: 21),
-                                SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    'Cari fitur kas RT/Desa, surat, lapor...',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: DesaColors.mutedInk,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
+                        Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: _openQuickSearchSheet,
+                            borderRadius: BorderRadius.circular(26),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(26),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withAlpha(22),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: const Row(
+                                children: [
+                                  Icon(Icons.search_rounded, color: DesaColors.ink, size: 21),
+                                  SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      'Cari fitur kas RT/Desa, surat, lapor...',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: DesaColors.mutedInk,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -584,19 +698,27 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
                         child: CircularProgressIndicator(color: DesaColors.goGreen),
                       ),
                     )
-                  : GridView.count(
-                      crossAxisCount: 2,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      childAspectRatio: 1.9,
-                      children: [
-                        _kpiTile('Penduduk Aktif', '${_stats['totalPenduduk'] ?? 0}', Icons.people_rounded, DesaColors.goGreen),
-                        _kpiTile('Kartu Keluarga', '${_stats['totalKeluarga'] ?? 0}', Icons.home_rounded, DesaColors.goTealDark),
-                        _kpiTile('Antrean Surat', '$pendingSurat', Icons.mail_outline_rounded, DesaColors.goOrange),
-                        _kpiTile('Laporan Aktif', '$laporanAktif', Icons.campaign_rounded, DesaColors.goRed),
-                      ],
+                  : Builder(
+                      builder: (ctx) {
+                        final kpiExtent =
+                            (64 + MediaQuery.textScalerOf(ctx).scale(22)).clamp(84.0, 122.0);
+                        return GridView(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 10,
+                            crossAxisSpacing: 10,
+                            mainAxisExtent: kpiExtent,
+                          ),
+                          children: [
+                            _kpiTile('Penduduk Aktif', '${_stats['totalPenduduk'] ?? 0}', Icons.people_rounded, DesaColors.goGreen),
+                            _kpiTile('Kartu Keluarga', '${_stats['totalKeluarga'] ?? 0}', Icons.home_rounded, DesaColors.goTealDark),
+                            _kpiTile('Antrean Surat', '$pendingSurat', Icons.mail_outline_rounded, DesaColors.goOrange),
+                            _kpiTile('Laporan Aktif', '$laporanAktif', Icons.campaign_rounded, DesaColors.goRed),
+                          ],
+                        );
+                      },
                     ),
             ),
           ),
@@ -634,7 +756,7 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 104),
             sliver: _permohonan.isEmpty
                 ? SliverToBoxAdapter(
                     child: Container(
@@ -683,6 +805,8 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
                                   children: [
                                     Text(
                                       (item['namaSurat'] ?? 'Surat').toString(),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w800,
                                         fontSize: 13.5,
@@ -690,6 +814,8 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
                                     ),
                                     Text(
                                       'Pemohon: ${(item['pemohon'] ?? '-').toString()}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontSize: 12,
                                         color: DesaColors.mutedInk,
@@ -698,6 +824,7 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
                                   ],
                                 ),
                               ),
+                              const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
@@ -728,7 +855,7 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
 
   Widget _kpiTile(String label, String value, IconData icon, Color accent) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -737,8 +864,8 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
               color: accent.withAlpha(26),
               borderRadius: BorderRadius.circular(13),
@@ -751,12 +878,17 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    color: DesaColors.ink,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: DesaColors.ink,
+                    ),
                   ),
                 ),
                 Text(
@@ -779,129 +911,163 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
 
   Widget _buildKeuanganTab() {
     final saldo = (_kasSummary['saldo'] as num?)?.toDouble() ?? 0;
-    return Scaffold(
-      backgroundColor: DesaColors.canvasGrey,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openCatatKasSheet,
-        backgroundColor: DesaColors.goGreen,
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Catat Kas', style: TextStyle(fontWeight: FontWeight.w800)),
-      ),
-      body: RefreshIndicator(
-        onRefresh: _loadData,
-        color: DesaColors.goGreen,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [DesaColors.goTealDark, DesaColors.goTealDeep],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(24),
+    return RefreshIndicator(
+      onRefresh: _loadData,
+      color: DesaColors.goGreen,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [DesaColors.goTealDark, DesaColors.goTealDeep],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'SALDO BUKU KAS (DESA · RT · PKK · BUMDES)',
-                    style: TextStyle(
-                      color: Color(0xFFA7EBF8),
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
-                    ),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'SALDO BUKU KAS (DESA · RT · PKK · BUMDES)',
+                  style: TextStyle(
+                    color: Color(0xFFA7EBF8),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
                   ),
-                  const SizedBox(height: 6),
-                  Text(
+                ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
                     _rp.format(saldo),
+                    maxLines: 1,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            if (_kasItems.isEmpty)
-              Container(
-                padding: const EdgeInsets.all(24),
+          ),
+          const SizedBox(height: 16),
+          if (_kasItems.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: DesaColors.borderLight),
+              ),
+              child: const Text(
+                'Belum ada catatan transaksi kas.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: DesaColors.mutedInk),
+              ),
+            )
+          else
+            ..._kasItems.map((k) {
+              final item = k as Map<String, dynamic>;
+              final isMasuk = item['jenis'] == 'MASUK';
+              final nom = (item['nominal'] as num?)?.toDouble() ?? 0;
+              return Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: DesaColors.borderLight),
                 ),
-                child: const Text(
-                  'Belum ada catatan transaksi kas.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: DesaColors.mutedInk),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      backgroundColor:
+                          isMasuk ? DesaColors.goGreenSoft : DesaColors.goRedSoft,
+                      child: Icon(
+                        isMasuk ? Icons.south_west_rounded : Icons.north_east_rounded,
+                        color: isMasuk ? DesaColors.goGreen : DesaColors.goRed,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            (item['uraian'] ?? '').toString(),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                          ),
+                          Text(
+                            '${item['unitKas']} · ${item['kategori']}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 11.5, color: DesaColors.mutedInk),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 116),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          '${isMasuk ? '+' : '-'} ${_rp.format(nom)}',
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13,
+                            color: isMasuk ? DesaColors.goGreen : DesaColors.goRed,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              )
-            else
-              ..._kasItems.map((k) {
-                final item = k as Map<String, dynamic>;
-                final isMasuk = item['jenis'] == 'MASUK';
-                final nom = (item['nominal'] as num?)?.toDouble() ?? 0;
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: DesaColors.borderLight),
-                  ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor:
-                            isMasuk ? DesaColors.goGreenSoft : DesaColors.goRedSoft,
-                        child: Icon(
-                          isMasuk ? Icons.south_west_rounded : Icons.north_east_rounded,
-                          color: isMasuk ? DesaColors.goGreen : DesaColors.goRed,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              (item['uraian'] ?? '').toString(),
-                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
-                            ),
-                            Text(
-                              '${item['unitKas']} · ${item['kategori']}',
-                              style: const TextStyle(fontSize: 11.5, color: DesaColors.mutedInk),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Text(
-                        '${isMasuk ? '+' : '-'} ${_rp.format(nom)}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 13,
-                          color: isMasuk ? DesaColors.goGreen : DesaColors.goRed,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-          ],
-        ),
+              );
+            }),
+        ],
       ),
     );
   }
 
+  Widget? _buildTabFab(bool keyboardOpen) {
+    if (keyboardOpen) return null;
+    if (_tabIndex == 1) {
+      return FloatingActionButton.extended(
+        onPressed: _openCatatKasSheet,
+        backgroundColor: DesaColors.goGreen,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Catat Kas', style: TextStyle(fontWeight: FontWeight.w800)),
+      );
+    }
+    if (_tabIndex == 2) {
+      return FloatingActionButton.extended(
+        onPressed: () => _laporKey.currentState?.openCreateSheet(),
+        backgroundColor: DesaColors.goGreen,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        icon: const Icon(Icons.campaign_rounded),
+        label: const Text('Buat Laporan', style: TextStyle(fontWeight: FontWeight.w800)),
+      );
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final titles = [
       'Dashboard Pengurus / RT',
       'Keuangan Kas Unit',
@@ -913,7 +1079,7 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
     final pages = [
       _buildGojekPengurusHome(),
       _buildKeuanganTab(),
-      LaporScreen(user: widget.user),
+      LaporScreen(key: _laporKey, user: widget.user),
       ChatAiScreen(user: widget.user),
       TentangScreen(user: widget.user),
     ];
@@ -934,18 +1100,24 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
                 const SizedBox(width: 4),
               ],
             ),
-      body: pages[_tabIndex],
-      bottomNavigationBar: GoFloatingBottomBar(
-        currentIndex: _tabIndex,
-        onTap: (idx) => setState(() => _tabIndex = idx),
-        items: const [
-          (label: 'Beranda', icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard_rounded),
-          (label: 'Kas', icon: Icons.account_balance_wallet_outlined, activeIcon: Icons.account_balance_wallet_rounded),
-          (label: 'Lapor', icon: Icons.campaign_outlined, activeIcon: Icons.campaign_rounded),
-          (label: 'AI Desa', icon: Icons.smart_toy_outlined, activeIcon: Icons.smart_toy_rounded),
-          (label: 'Pengaturan', icon: Icons.settings_outlined, activeIcon: Icons.settings_rounded),
-        ],
+      body: IndexedStack(
+        index: _tabIndex,
+        children: pages,
       ),
+      floatingActionButton: _buildTabFab(keyboardOpen),
+      bottomNavigationBar: keyboardOpen
+          ? null
+          : GoFloatingBottomBar(
+              currentIndex: _tabIndex,
+              onTap: (idx) => setState(() => _tabIndex = idx),
+              items: const [
+                (label: 'Beranda', icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard_rounded),
+                (label: 'Kas', icon: Icons.account_balance_wallet_outlined, activeIcon: Icons.account_balance_wallet_rounded),
+                (label: 'Lapor', icon: Icons.campaign_outlined, activeIcon: Icons.campaign_rounded),
+                (label: 'AI Desa', icon: Icons.smart_toy_outlined, activeIcon: Icons.smart_toy_rounded),
+                (label: 'Pengaturan', icon: Icons.settings_outlined, activeIcon: Icons.settings_rounded),
+              ],
+            ),
     );
   }
 }

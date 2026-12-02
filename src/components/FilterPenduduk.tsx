@@ -92,25 +92,25 @@ export default function FilterPenduduk({
             />
         </div>
 
-        {/* Baris 2: No KK + Dusun + RT (compact grid) */}
-        <div className="grid grid-cols-5 gap-2">
+        {/* Baris 2: No KK + Dusun + RT (responsive compact grid) */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
             <div className="relative col-span-2">
                 <Hash className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={kk}
                   onChange={(e) => setKk(e.target.value)}
-                  placeholder="No KK..." 
-                  className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-xs font-medium" 
+                  placeholder="No KK..."
+                  className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-xs font-medium"
                 />
             </div>
-            <select 
-              value={dusun} 
+            <select
+              value={dusun}
               onChange={(e) => {
                 setDusun(e.target.value);
                 updateFilters({ dusun: e.target.value });
               }}
-              className="col-span-2 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-bold text-slate-600 outline-none cursor-pointer hover:bg-slate-100 transition-all"
+              className="col-span-1 sm:col-span-2 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-600 outline-none cursor-pointer hover:bg-slate-100 transition-all"
             >
                 <option value="">SEMUA DUSUN</option>
                 {availableDusun.length > 0 ? (
@@ -125,15 +125,15 @@ export default function FilterPenduduk({
                   </>
                 )}
             </select>
-            <select 
-              value={rt} 
+            <select
+              value={rt}
               onChange={(e) => {
                 setRt(e.target.value);
                 updateFilters({ rt: e.target.value });
               }}
-              className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-bold text-slate-600 outline-none cursor-pointer hover:bg-slate-100 transition-all"
+              className="col-span-1 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-600 outline-none cursor-pointer hover:bg-slate-100 transition-all"
             >
-                <option value="">RT</option>
+                <option value="">SEMUA RT</option>
                 {['001', '002', '003', '004', '005', '006', '007', '008', '009', '010'].map(item => <option key={item} value={item}>{item}</option>)}
             </select>
         </div>

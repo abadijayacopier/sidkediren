@@ -56,8 +56,8 @@ export async function GET(request: Request) {
   const items: MobileNotifItem[] = [];
 
   // 1. App Update notification (top priority if newer build exists)
-  let serverBuild = 3;
-  let serverVersion = '3.2.0';
+  let serverBuild = 4;
+  let serverVersion = '3.2.1';
   if (releaseRow?.value) {
     try {
       const cfg = JSON.parse(releaseRow.value);

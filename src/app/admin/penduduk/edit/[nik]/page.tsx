@@ -309,7 +309,7 @@ export default function EditPendudukPage() {
                   {warga.keluarga?.fotoKk ? (
                     <img src={warga.keluarga.fotoKk} alt="Scan KK" className="w-full h-full object-cover" />
                   ) : (
-                    <div className="text-slate-350 text-[10px] font-black uppercase tracking-tight text-center p-2 leading-none flex items-center justify-center h-full w-full">
+                    <div className="text-slate-400 text-[10px] font-black uppercase tracking-tight text-center p-2 leading-none flex items-center justify-center h-full w-full">
                       Belum Ada Scan
                     </div>
                   )}

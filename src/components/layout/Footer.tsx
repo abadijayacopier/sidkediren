@@ -28,13 +28,13 @@ export default function Footer({ profil }: { profil: any }) {
             </p>
             <div className="flex gap-2">
               {profil?.instagram && (
-                <a href={profil.instagram} target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-white/10 rounded flex items-center justify-center text-gray-400 hover:bg-[#1a6b3c] hover:text-white transition-colors">
-                  <Instagram size={14} />
+                <a href={profil.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram Desa Kediren" className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center text-gray-300 hover:bg-[#1B4332] hover:text-white transition-colors">
+                  <Instagram size={16} />
                 </a>
               )}
               {profil?.facebook && (
-                <a href={profil.facebook} target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-white/10 rounded flex items-center justify-center text-gray-400 hover:bg-[#1a6b3c] hover:text-white transition-colors">
-                  <Facebook size={14} />
+                <a href={profil.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook Desa Kediren" className="w-10 h-10 bg-white/10 rounded-lg flex items-center justify-center text-gray-300 hover:bg-[#1B4332] hover:text-white transition-colors">
+                  <Facebook size={16} />
                 </a>
               )}
             </div>
@@ -42,10 +42,11 @@ export default function Footer({ profil }: { profil: any }) {
 
           {/* Navigasi */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider mb-4 text-white">Navigasi</h4>
-            <ul className="space-y-2.5 text-gray-400 text-xs">
+            <h4 className="text-xs font-bold uppercase tracking-wider mb-3 text-white">Navigasi</h4>
+            <ul className="space-y-1 text-gray-400 text-xs">
               <FooterLink href="/profil" label="Profil Desa" />
               <FooterLink href="/layanan" label="Layanan Publik" />
+              <FooterLink href="/lapor" label="Lapor Warga" />
               <FooterLink href="/berita" label="Berita Desa" />
               <FooterLink href="/potensi" label="Potensi Desa" />
               <FooterLink href="/transparansi" label="Transparansi" />
@@ -54,21 +55,22 @@ export default function Footer({ profil }: { profil: any }) {
 
           {/* Layanan */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider mb-4 text-white">Layanan</h4>
-            <ul className="space-y-2.5 text-gray-400 text-xs">
+            <h4 className="text-xs font-bold uppercase tracking-wider mb-3 text-white">Layanan</h4>
+            <ul className="space-y-1 text-gray-400 text-xs">
               <FooterLink href="/layanan/pengajuan" label="Pengajuan Surat" />
-              <FooterLink href="/layanan" label="Jenis Layanan" />
-              <FooterLink href="/admin" label="Login Admin" />
+              <FooterLink href="/login?tab=warga" label="Portal Warga" />
+              <FooterLink href="/login" label="Login Perangkat / RT" />
+              <FooterLink href="/tentang" label="Tentang & Android APK" />
             </ul>
           </div>
 
           {/* Kontak */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider mb-4 text-white">Kontak</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider mb-3 text-white">Kontak</h4>
             <ul className="space-y-3 text-gray-400 text-xs">
               <li className="flex gap-2 items-start">
                 <Phone size={12} className="text-[#4CAF50] mt-0.5 shrink-0" />
-                <span>{profil?.telepon || '(0351) 123456'}</span>
+                <span>{profil?.telepon || '085655620979'}</span>
               </li>
               <li className="flex gap-2 items-start">
                 <Mail size={12} className="text-[#4CAF50] mt-0.5 shrink-0" />
@@ -90,7 +92,7 @@ export default function Footer({ profil }: { profil: any }) {
             © {currentYear} Pemerintah Desa {profil?.namaDesa || 'Kediren'}. Hak Cipta Dilindungi.
           </p>
           <p className="text-[10px] text-gray-500 text-center sm:text-right">
-            Powered by <span className="text-[#4CAF50] font-semibold">Desa {profil?.namaDesa || 'Kediren'}</span> <br className="sm:hidden" /><span className="hidden sm:inline">|</span> Developer: <span className="text-white/80 font-medium">Abadi Jaya</span>
+            Powered by <span className="text-[#4CAF50] font-semibold">Desa {profil?.namaDesa || 'Kediren'}</span> <br className="sm:hidden" /><span className="hidden sm:inline">|</span> Developer: <span className="text-white/80 font-medium">Supriyanto — Abadi Jaya (085655620979)</span>
           </p>
         </div>
       </div>
@@ -101,8 +103,8 @@ export default function Footer({ profil }: { profil: any }) {
 function FooterLink({ href, label }: { href: string; label: string }) {
   return (
     <li>
-      <Link href={href} className="hover:text-white transition-colors flex items-center gap-1">
-        <ChevronRight size={10} className="text-[#4CAF50]" />
+      <Link href={href} className="hover:text-white transition-colors flex items-center gap-1.5 py-1.5">
+        <ChevronRight size={11} className="text-[#4CAF50] shrink-0" />
         {label}
       </Link>
     </li>

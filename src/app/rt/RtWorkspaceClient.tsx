@@ -133,6 +133,19 @@ export default function RtWorkspaceClient({
   const [tanggapanText, setTanggapanText] = useState('');
   const [tanggapanStatus, setTanggapanStatus] = useState('Diproses');
   const [savingTanggapan, setSavingTanggapan] = useState(false);
+  const [deletingKasId, setDeletingKasId] = useState<number | null>(null);
+
+  React.useEffect(() => {
+    if (!showKasModal && !selectedLaporan) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowKasModal(false);
+        setSelectedLaporan(null);
+      }
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [showKasModal, selectedLaporan]);
 
   const filteredKeluarga = useMemo(() => {
     const q = searchKk.trim().toLowerCase();
@@ -197,6 +210,7 @@ export default function RtWorkspaceClient({
   };
 
   const handleDeleteKas = async (id: number) => {
+    if (deletingKasId !== null) return;
     const ok = await Swal.fire({
       title: 'Hapus Transaksi Kas RT?',
       icon: 'warning',
@@ -206,8 +220,13 @@ export default function RtWorkspaceClient({
       cancelButtonText: 'Batal',
     });
     if (!ok.isConfirmed) return;
-    await deleteKeuanganKas(id);
-    router.refresh();
+    setDeletingKasId(id);
+    try {
+      await deleteKeuanganKas(id);
+      router.refresh();
+    } finally {
+      setDeletingKasId(null);
+    }
   };
 
   const handleSaveTanggapan = async (e: React.FormEvent) => {
@@ -248,7 +267,7 @@ export default function RtWorkspaceClient({
               <Sprout size={19} />
             </div>
             <div className="min-w-0">
-              <p className="font-serif font-bold text-base leading-none truncate">
+              <p className="font-serif font-bold text-sm sm:text-base leading-none truncate">
                 Workspace RT &amp; Kepala Dusun
               </p>
               <p className="text-[11px] text-[#E8B85C] font-semibold mt-0.5 truncate">
@@ -276,12 +295,30 @@ export default function RtWorkspaceClient({
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: '/login?tab=rt' })}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#B8502A] hover:bg-[#9C3F1E] text-white text-xs font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#B8502A] hover:bg-[#9C3F1E] text-white text-xs font-bold transition-colors cursor-pointer"
             >
               <LogOut size={14} />
               Keluar
             </button>
           </div>
+        </div>
+        {/* Mobile quick navigation strip */}
+        <div className="sm:hidden border-t border-white/10 px-4 py-2 flex items-center gap-2 bg-[#143326]">
+          {canAccessAdmin && (
+            <Link
+              href="/admin"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white/10 text-[11px] font-bold text-[#FFFDF8]"
+            >
+              <ShieldCheck size={13} />
+              Panel Admin
+            </Link>
+          )}
+          <Link
+            href="/"
+            className="flex-1 inline-flex items-center justify-center py-2 px-3 rounded-xl bg-white/10 text-[11px] font-bold text-[#D8E8DF]"
+          >
+            Web Desa
+          </Link>
         </div>
       </header>
 
@@ -340,25 +377,25 @@ export default function RtWorkspaceClient({
             <p className="text-[11px] text-[#8B7F72] mt-0.5">Kartu Keluarga (KK)</p>
           </div>
 
-          <div className="bg-[#FFFDF8] p-5 rounded-3xl border border-[#E3DAC8] shadow-sm">
+          <div className="bg-[#FFFDF8] p-4 sm:p-5 rounded-3xl border border-[#E3DAC8] shadow-sm min-w-0">
             <div className="flex items-center justify-between text-[#C68B2C] mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B6156]">
                 Saldo Kas RT
               </span>
-              <Wallet size={18} />
+              <Wallet size={18} className="shrink-0" />
             </div>
-            <p className="text-xl sm:text-2xl font-extrabold text-[#1B4332] truncate">
+            <p className="text-base sm:text-xl lg:text-2xl font-extrabold text-[#1B4332] break-words leading-snug">
               {formatRupiah(kasSummary.saldo)}
             </p>
             <p className="text-[11px] text-[#8B7F72] mt-0.5">{kasRtList.length} transaksi</p>
           </div>
 
-          <div className="bg-[#FFFDF8] p-5 rounded-3xl border border-[#E3DAC8] shadow-sm">
+          <div className="bg-[#FFFDF8] p-4 sm:p-5 rounded-3xl border border-[#E3DAC8] shadow-sm min-w-0">
             <div className="flex items-center justify-between text-[#B8502A] mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#6B6156]">
                 Laporan Aktif
               </span>
-              <Megaphone size={18} />
+              <Megaphone size={18} className="shrink-0" />
             </div>
             <p className="text-2xl font-extrabold text-[#B8502A]">{laporanAktif}</p>
             <p className="text-[11px] text-[#8B7F72] mt-0.5">Menunggu / diproses</p>
@@ -366,7 +403,7 @@ export default function RtWorkspaceClient({
         </section>
 
         {/* Tabs Navigation */}
-        <div className="flex flex-wrap gap-2 p-1.5 bg-[#FFFDF8] rounded-2xl border border-[#E3DAC8] w-fit">
+        <div className="flex flex-wrap gap-2 p-1.5 bg-[#FFFDF8] rounded-2xl border border-[#E3DAC8] w-full sm:w-fit">
           {[
             { id: 'warga' as const, label: `Warga & KK (${keluargaList.length})`, icon: <Users size={15} /> },
             { id: 'kas' as const, label: `Buku Kas RT (${kasRtList.length})`, icon: <Wallet size={15} /> },
@@ -376,14 +413,14 @@ export default function RtWorkspaceClient({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-[#1B4332] text-[#FFFDF8] shadow-sm'
                   : 'text-[#6B6156] hover:bg-[#F6F2EA] hover:text-[#1B4332]'
               }`}
             >
               {tab.icon}
-              {tab.label}
+              <span>{tab.label}</span>
             </button>
           ))}
         </div>
@@ -417,9 +454,9 @@ export default function RtWorkspaceClient({
                     className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] p-5 shadow-sm hover:border-[#2D6A4F] transition-all space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-[11px] font-mono font-bold text-[#2D6A4F]">{kk.noKk}</p>
-                        <h3 className="font-bold text-sm text-[#26201B] mt-0.5">{kk.kepalaNama}</h3>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-mono font-bold text-[#2D6A4F] break-all">{kk.noKk}</p>
+                        <h3 className="font-bold text-sm text-[#26201B] mt-0.5 break-words">{kk.kepalaNama}</h3>
                       </div>
                       <span className="px-2.5 py-1 rounded-full bg-[#E6F0EA] text-[#1B4332] text-[10px] font-extrabold shrink-0">
                         {kk.jumlahAnggota} Jiwa
@@ -456,7 +493,7 @@ export default function RtWorkspaceClient({
             <div className="grid sm:grid-cols-3 gap-4">
               <div className="bg-[#FFFDF8] rounded-2xl border border-[#E3DAC8] p-4">
                 <p className="text-[11px] font-bold uppercase text-[#6B6156]">Total Pemasukan RT</p>
-                <p className="text-xl font-extrabold text-[#1B4332] mt-1">
+                <p className="text-lg sm:text-xl font-extrabold text-[#1B4332] mt-1 break-words">
                   {formatRupiah(kasSummary.masuk)}
                 </p>
               </div>
@@ -464,13 +501,13 @@ export default function RtWorkspaceClient({
                 <p className="text-[11px] font-bold uppercase text-[#6B6156]">
                   Total Pengeluaran RT
                 </p>
-                <p className="text-xl font-extrabold text-[#B8502A] mt-1">
+                <p className="text-lg sm:text-xl font-extrabold text-[#B8502A] mt-1 break-words">
                   {formatRupiah(kasSummary.keluar)}
                 </p>
               </div>
               <div className="bg-[#1B4332] rounded-2xl p-4 text-[#FFFDF8]">
                 <p className="text-[11px] font-bold uppercase text-[#E8B85C]">Saldo Kas RT Saat Ini</p>
-                <p className="text-xl font-extrabold mt-1">{formatRupiah(kasSummary.saldo)}</p>
+                <p className="text-lg sm:text-xl font-extrabold mt-1 break-words">{formatRupiah(kasSummary.saldo)}</p>
               </div>
             </div>
 
@@ -490,7 +527,7 @@ export default function RtWorkspaceClient({
                 {kasRtList.map((k) => (
                   <div
                     key={k.id}
-                    className="bg-[#FFFDF8] rounded-2xl border border-[#E3DAC8] p-5 shadow-sm flex items-start justify-between gap-3"
+                    className="bg-[#FFFDF8] rounded-2xl border border-[#E3DAC8] p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-start justify-between gap-3"
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       <div
@@ -507,8 +544,8 @@ export default function RtWorkspaceClient({
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#26201B]">{k.uraian}</p>
-                        <p className="text-[11px] text-[#6B6156] mt-0.5">
+                        <p className="text-xs font-bold text-[#26201B] break-words">{k.uraian}</p>
+                        <p className="text-[11px] text-[#6B6156] mt-0.5 break-words">
                           {k.kategori} · {k.wilayahLabel}
                         </p>
                         <p className="text-[10px] text-[#8B7F72] mt-1">
@@ -522,7 +559,7 @@ export default function RtWorkspaceClient({
                       </div>
                     </div>
 
-                    <div className="text-right shrink-0 space-y-2">
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#ECE5D8] shrink-0">
                       <p
                         className={`text-sm font-extrabold ${
                           k.jenis === 'MASUK' ? 'text-[#1B4332]' : 'text-[#B8502A]'
@@ -532,10 +569,11 @@ export default function RtWorkspaceClient({
                       </p>
                       <button
                         type="button"
+                        disabled={deletingKasId === k.id}
                         onClick={() => handleDeleteKas(k.id)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-[#B8502A] hover:bg-[#FAEDE7] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-[#B8502A] hover:bg-[#FAEDE7] cursor-pointer disabled:opacity-50"
                       >
-                        <Trash2 size={12} /> Hapus
+                        <Trash2 size={13} /> {deletingKasId === k.id ? 'Menghapus...' : 'Hapus'}
                       </button>
                     </div>
                   </div>
@@ -566,14 +604,14 @@ export default function RtWorkspaceClient({
                       className="bg-[#FFFDF8] p-5 rounded-2xl border border-[#E3DAC8] shadow-sm space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div>
+                        <div className="min-w-0">
                           <span className="font-mono text-[10px] font-bold text-[#9A6714] bg-[#FBF3E0] px-2 py-0.5 rounded">
                             {l.kodeTiket}
                           </span>
-                          <h3 className="font-bold text-sm text-[#26201B] mt-1">{l.judul}</h3>
+                          <h3 className="font-bold text-sm text-[#26201B] mt-1 break-words">{l.judul}</h3>
                         </div>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                             l.status === 'Selesai'
                               ? 'bg-[#E6F0EA] text-[#1B4332]'
                               : l.status === 'Diproses'
@@ -585,7 +623,7 @@ export default function RtWorkspaceClient({
                         </span>
                       </div>
                       <p className="text-xs text-[#6B6156] leading-relaxed">{l.isiLaporan}</p>
-                      <div className="flex items-center justify-between pt-2 border-t border-[#ECE5D8] text-[11px] text-[#8B7F72]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#ECE5D8] text-[11px] text-[#8B7F72]">
                         <span>
                           Pelapor: <strong className="text-[#26201B]">{l.pelaporNama}</strong>
                         </span>
@@ -596,7 +634,7 @@ export default function RtWorkspaceClient({
                             setTanggapanText(l.tanggapanAdmin || '');
                             setTanggapanStatus(l.status === 'Menunggu' ? 'Diproses' : l.status);
                           }}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F0EA] hover:bg-[#1B4332] text-[#1B4332] hover:text-white font-bold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#E6F0EA] hover:bg-[#1B4332] text-[#1B4332] hover:text-white font-bold transition-colors cursor-pointer"
                         >
                           <MessageSquare size={12} /> Tanggapi
                         </button>
@@ -626,11 +664,11 @@ export default function RtWorkspaceClient({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-[#1B4332]">{p.namaSurat}</span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#FBF3E0] text-[#9A6714] text-[10px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FBF3E0] text-[#9A6714] text-[10px] font-bold shrink-0">
                           {p.status}
                         </span>
                       </div>
-                      <p className="text-xs font-semibold text-[#26201B]">
+                      <p className="text-xs font-semibold text-[#26201B] break-words">
                         {p.pemohonNama}{' '}
                         <span className="font-mono text-[10px] text-[#8B7F72]">
                           ({p.pemohonNik})
@@ -648,19 +686,25 @@ export default function RtWorkspaceClient({
 
       {/* Modal Tambah Kas RT */}
       {showKasModal && (
-        <div className="fixed inset-0 bg-[#122E22]/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="px-6 py-4 bg-[#1B4332] text-[#FFFDF8] flex items-center justify-between">
+        <div
+          className="fixed inset-0 bg-[#122E22]/55 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowKasModal(false);
+          }}
+        >
+          <div className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] shadow-2xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="px-5 sm:px-6 py-4 bg-[#1B4332] text-[#FFFDF8] flex items-center justify-between shrink-0">
               <h3 className="font-serif text-base font-bold">Catat Transaksi Kas RT</h3>
               <button
                 type="button"
                 onClick={() => setShowKasModal(false)}
-                className="text-[#D8E8DF] hover:text-white cursor-pointer"
+                aria-label="Tutup form Kas RT"
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-[#D8E8DF] hover:text-white hover:bg-white/10 cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSaveKas} className="p-6 space-y-4">
+            <form onSubmit={handleSaveKas} className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -751,7 +795,7 @@ export default function RtWorkspaceClient({
                 <button
                   type="button"
                   onClick={() => setShowKasModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#6B6156] hover:bg-[#F6F2EA] cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#6B6156] hover:bg-[#F6F2EA] cursor-pointer"
                 >
                   Batal
                 </button>
@@ -770,21 +814,27 @@ export default function RtWorkspaceClient({
 
       {/* Modal Tanggapan Laporan */}
       {selectedLaporan && (
-        <div className="fixed inset-0 bg-[#122E22]/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="px-6 py-4 bg-[#1B4332] text-[#FFFDF8] flex items-center justify-between">
-              <h3 className="font-serif text-base font-bold">
+        <div
+          className="fixed inset-0 bg-[#122E22]/55 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSelectedLaporan(null);
+          }}
+        >
+          <div className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] shadow-2xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="px-5 sm:px-6 py-4 bg-[#1B4332] text-[#FFFDF8] flex items-center justify-between shrink-0">
+              <h3 className="font-serif text-base font-bold truncate pr-2">
                 Tindak Lanjut {selectedLaporan.kodeTiket}
               </h3>
               <button
                 type="button"
                 onClick={() => setSelectedLaporan(null)}
-                className="text-[#D8E8DF] hover:text-white cursor-pointer"
+                aria-label="Tutup form tanggapan"
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-[#D8E8DF] hover:text-white hover:bg-white/10 cursor-pointer shrink-0"
               >
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSaveTanggapan} className="p-6 space-y-4">
+            <form onSubmit={handleSaveTanggapan} className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
               <div className="p-3 rounded-xl bg-[#F6F2EA] text-xs">
                 <p className="font-bold text-[#26201B]">{selectedLaporan.judul}</p>
                 <p className="text-[#6B6156] mt-1">{selectedLaporan.isiLaporan}</p>
@@ -818,7 +868,7 @@ export default function RtWorkspaceClient({
                 <button
                   type="button"
                   onClick={() => setSelectedLaporan(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#6B6156] hover:bg-[#F6F2EA] cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#6B6156] hover:bg-[#F6F2EA] cursor-pointer"
                 >
                   Batal
                 </button>

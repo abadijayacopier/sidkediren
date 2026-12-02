@@ -8,10 +8,10 @@ class LaporScreen extends StatefulWidget {
   const LaporScreen({super.key, required this.user});
 
   @override
-  State<LaporScreen> createState() => _LaporScreenState();
+  State<LaporScreen> createState() => LaporScreenState();
 }
 
-class _LaporScreenState extends State<LaporScreen> {
+class LaporScreenState extends State<LaporScreen> {
   bool _loading = true;
   List<dynamic> _items = [];
   String? _error;
@@ -30,10 +30,17 @@ class _LaporScreenState extends State<LaporScreen> {
     try {
       final res = await ApiService.fetchLapor();
       if (mounted) {
-        setState(() {
-          _items = (res['data'] as List<dynamic>?) ?? [];
-          _loading = false;
-        });
+        if (res['success'] == false && res['data'] == null) {
+          setState(() {
+            _error = (res['error'] ?? 'Gagal memuat daftar laporan.').toString();
+            _loading = false;
+          });
+        } else {
+          setState(() {
+            _items = (res['data'] as List<dynamic>?) ?? [];
+            _loading = false;
+          });
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -45,13 +52,14 @@ class _LaporScreenState extends State<LaporScreen> {
     }
   }
 
-  void _openCreateSheet() {
+  void openCreateSheet() {
     final judulCtrl = TextEditingController();
     final isiCtrl = TextEditingController();
     final lokasiCtrl = TextEditingController();
     final hpCtrl = TextEditingController();
     String kategori = 'Infrastruktur';
     bool submitting = false;
+    String? formError;
 
     showModalBottomSheet<void>(
       context: context,
@@ -63,114 +71,172 @@ class _LaporScreenState extends State<LaporScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 20,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'Kirim Laporan / Aspirasi Warga',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: DesaColors.ink,
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 20,
+                  bottom: MediaQuery.viewInsetsOf(ctx).bottom + 20,
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Kirim Laporan / Aspirasi Warga',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: DesaColors.ink,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    DropdownButtonFormField<String>(
-                      initialValue: kategori,
-                      decoration: const InputDecoration(labelText: 'Kategori Laporan'),
-                      items: const [
-                        DropdownMenuItem(value: 'Infrastruktur', child: Text('Infrastruktur / Jalan')),
-                        DropdownMenuItem(value: 'Pelayanan', child: Text('Pelayanan Publik')),
-                        DropdownMenuItem(value: 'Keamanan', child: Text('Keamanan & Ketertiban')),
-                        DropdownMenuItem(value: 'Kesehatan', child: Text('Kesehatan & Posyandu')),
-                        DropdownMenuItem(value: 'Sosial', child: Text('Sosial & Bansos')),
-                        DropdownMenuItem(value: 'Lainnya', child: Text('Aspirasi Lainnya')),
+                      const SizedBox(height: 14),
+                      if (formError != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(11),
+                          decoration: BoxDecoration(
+                            color: DesaColors.terracottaSoft,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            formError!,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: DesaColors.terracotta,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
                       ],
-                      onChanged: (v) {
-                        if (v != null) setModalState(() => kategori = v);
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: judulCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Judul Singkat',
-                        hintText: 'Contoh: Lampu PJU RT 02 padam',
+                      DropdownButtonFormField<String>(
+                        initialValue: kategori,
+                        isExpanded: true,
+                        decoration: const InputDecoration(labelText: 'Kategori Laporan'),
+                        items: const [
+                          DropdownMenuItem(value: 'Infrastruktur', child: Text('Infrastruktur / Jalan', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'Pelayanan', child: Text('Pelayanan Publik', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'Keamanan', child: Text('Keamanan & Ketertiban', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'Kesehatan', child: Text('Kesehatan & Posyandu', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'Sosial', child: Text('Sosial & Bansos', overflow: TextOverflow.ellipsis)),
+                          DropdownMenuItem(value: 'Lainnya', child: Text('Aspirasi Lainnya', overflow: TextOverflow.ellipsis)),
+                        ],
+                        onChanged: (v) {
+                          if (v != null) setModalState(() => kategori = v);
+                        },
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: lokasiCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Lokasi / Dusun / RT (opsional)',
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: judulCtrl,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          labelText: 'Judul Singkat *',
+                          hintText: 'Contoh: Lampu PJU RT 02 padam',
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: hpCtrl,
-                      keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(
-                        labelText: 'No. HP / WhatsApp (opsional)',
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: lokasiCtrl,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          labelText: 'Lokasi / Dusun / RT (opsional)',
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: isiCtrl,
-                      maxLines: 3,
-                      decoration: const InputDecoration(
-                        labelText: 'Uraian Lengkap Laporan',
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: hpCtrl,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          labelText: 'No. HP / WhatsApp (opsional)',
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: submitting
-                          ? null
-                          : () async {
-                              if (judulCtrl.text.trim().isEmpty ||
-                                  isiCtrl.text.trim().isEmpty) {
-                                return;
-                              }
-                              setModalState(() => submitting = true);
-                              final res = await ApiService.submitLapor(
-                                kategori: kategori,
-                                judul: judulCtrl.text,
-                                isiLaporan: isiCtrl.text,
-                                lokasi: lokasiCtrl.text,
-                                pelaporHp: hpCtrl.text,
-                              );
-                              if (!ctx.mounted) return;
-                              Navigator.pop(ctx);
-                              if (res['success'] == true) {
-                                final tiket = res['data']?['kodeTiket'] ?? '';
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Laporan terkirim! Tiket: $tiket'),
-                                    backgroundColor: DesaColors.forest,
-                                  ),
-                                );
-                                _load();
-                              }
-                            },
-                      icon: const Icon(Icons.send_rounded),
-                      label: Text(submitting ? 'Mengirim...' : 'Kirim Laporan'),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: isiCtrl,
+                        maxLines: 3,
+                        decoration: const InputDecoration(
+                          labelText: 'Uraian Lengkap Laporan *',
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        onPressed: submitting
+                            ? null
+                            : () async {
+                                if (judulCtrl.text.trim().isEmpty ||
+                                    isiCtrl.text.trim().isEmpty) {
+                                  setModalState(
+                                    () => formError = 'Judul dan uraian laporan wajib diisi.',
+                                  );
+                                  return;
+                                }
+                                setModalState(() {
+                                  submitting = true;
+                                  formError = null;
+                                });
+                                try {
+                                  final res = await ApiService.submitLapor(
+                                    kategori: kategori,
+                                    judul: judulCtrl.text,
+                                    isiLaporan: isiCtrl.text,
+                                    lokasi: lokasiCtrl.text,
+                                    pelaporHp: hpCtrl.text,
+                                  );
+                                  if (!ctx.mounted) return;
+                                  if (res['success'] == true) {
+                                    Navigator.pop(ctx);
+                                    final tiket = res['data']?['kodeTiket'] ?? '';
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text('Laporan terkirim! Tiket: $tiket'),
+                                          backgroundColor: DesaColors.forest,
+                                        ),
+                                      );
+                                      _load();
+                                    }
+                                  } else {
+                                    setModalState(() {
+                                      formError = (res['error'] ?? 'Gagal mengirim laporan.').toString();
+                                    });
+                                  }
+                                } catch (e) {
+                                  if (ctx.mounted) {
+                                    setModalState(() => formError = 'Koneksi gagal: $e');
+                                  }
+                                } finally {
+                                  if (ctx.mounted) {
+                                    setModalState(() => submitting = false);
+                                  }
+                                }
+                              },
+                        icon: submitting
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              )
+                            : const Icon(Icons.send_rounded),
+                        label: Text(submitting ? 'Mengirim...' : 'Kirim Laporan'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
           },
         );
       },
-    );
+    ).whenComplete(() {
+      judulCtrl.dispose();
+      isiCtrl.dispose();
+      lokasiCtrl.dispose();
+      hpCtrl.dispose();
+    });
   }
 
   Color _statusBg(String status) {
@@ -187,25 +253,40 @@ class _LaporScreenState extends State<LaporScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: DesaColors.creamBg,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openCreateSheet,
-        backgroundColor: DesaColors.forest,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.campaign_rounded),
-        label: const Text('Buat Laporan'),
-      ),
-      body: RefreshIndicator(
+    return ColoredBox(
+      color: DesaColors.creamBg,
+      child: RefreshIndicator(
         onRefresh: _load,
         color: DesaColors.forest,
         child: _loading
             ? const Center(child: CircularProgressIndicator(color: DesaColors.forest))
             : _error != null
-                ? Center(child: Text(_error!))
+                ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(24),
+                    children: [
+                      const SizedBox(height: 48),
+                      const Icon(Icons.wifi_off_rounded, size: 52, color: DesaColors.terracotta),
+                      const SizedBox(height: 12),
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: DesaColors.mutedInk, fontSize: 13),
+                      ),
+                      const SizedBox(height: 16),
+                      Center(
+                        child: ElevatedButton.icon(
+                          onPressed: _load,
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: const Text('Coba Lagi'),
+                        ),
+                      ),
+                    ],
+                  )
                 : _items.isEmpty
                     ? ListView(
-                        padding: const EdgeInsets.all(24),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(24, 24, 24, 110),
                         children: const [
                           SizedBox(height: 60),
                           Icon(Icons.campaign_outlined, size: 56, color: DesaColors.mutedInk),
@@ -218,7 +299,8 @@ class _LaporScreenState extends State<LaporScreen> {
                         ],
                       )
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
                         itemCount: _items.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 12),
                         itemBuilder: (_, index) {
@@ -236,8 +318,11 @@ class _LaporScreenState extends State<LaporScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  alignment: WrapAlignment.spaceBetween,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
                                     Container(
                                       padding: const EdgeInsets.symmetric(

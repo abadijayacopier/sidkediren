@@ -1399,7 +1399,7 @@ export default function PosyanduDashboard() {
                                           <button 
                                             type="button"
                                             onClick={() => handleDeletePengukuran(p.id)}
-                                            className="p-1 text-slate-350 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
+                                            className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
                                             title="Hapus"
                                           >
                                             <Trash2 size={13} />

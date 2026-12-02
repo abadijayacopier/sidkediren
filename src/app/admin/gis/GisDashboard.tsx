@@ -64,7 +64,7 @@ const DUSUN_BOUNDARIES = [
 
 // Static Infrastructure items in Desa Kediren
 const STATIC_INFRASTRUCTURE = [
-  { id: 'inf-1', nama: 'Kantor Kepala Desa Kediren', tipe: 'kantor', lat: -7.7602, lng: 111.3732, color: '#6366f1', deskripsi: 'Pusat pelayanan administrasi kependudukan dan kemasyarakatan.' },
+  { id: 'inf-1', nama: 'Kantor Kepala Desa Kediren', tipe: 'kantor', lat: -7.7602, lng: 111.3732, color: '#1B4332', deskripsi: 'Pusat pelayanan administrasi kependudukan dan kemasyarakatan.' },
   { id: 'inf-2', nama: 'SDN 1 Kediren', tipe: 'sekolah', lat: -7.7592, lng: 111.3718, color: '#f59e0b', deskripsi: 'Sekolah dasar negeri andalan warga Desa Kediren.' },
   { id: 'inf-3', nama: 'Polindes / Pustu Kediren', tipe: 'kesehatan', lat: -7.7612, lng: 111.3745, color: '#ef4444', deskripsi: 'Pusat pelayanan kesehatan dasar warga desa.' },
   { id: 'inf-4', nama: 'Masjid Jami\' Desa Kediren', tipe: 'ibadah', lat: -7.7605, lng: 111.3728, color: '#10b981', deskripsi: 'Tempat ibadah utama warga desa.' },
@@ -75,7 +75,8 @@ const STATIC_INFRASTRUCTURE = [
 export default function GisDashboard() {
   const [activeLayer, setActiveLayer] = useState<'kependudukan' | 'batas' | 'infrastruktur'>('kependudukan');
   const [mapType, setMapType] = useState<'street' | 'satellite' | 'dark'>('street');
-  
+  const [showLegend, setShowLegend] = useState(false);
+
   // Real database stats from Server Action
   const [dbData, setDbData] = useState<any>(null);
   const [dbLoading, setDbLoading] = useState(true);
@@ -157,19 +158,19 @@ export default function GisDashboard() {
     const radius = 6378137; // Earth's radius in meters
     const rad = Math.PI / 180;
     let area = 0;
-    
+
     for (let i = 0; i < latlngs.length; i++) {
       const p1 = latlngs[i];
       const p2 = latlngs[(i + 1) % latlngs.length];
-      
+
       const x1 = p1.lng * rad * Math.cos(p1.lat * rad) * radius;
       const y1 = p1.lat * rad * radius;
       const x2 = p2.lng * rad * Math.cos(p2.lat * rad) * radius;
       const y2 = p2.lat * rad * radius;
-      
+
       area += (x1 * y2) - (x2 * y1);
     }
-    
+
     return Math.abs(area / 2);
   };
 
@@ -209,14 +210,19 @@ export default function GisDashboard() {
     loadStats();
   }, []);
 
-  // Initialize Leaflet Map once
+  // Initialize Leaflet Map once with race-safe CDN loader, ResizeObserver, and proper unmount cleanup
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    let disposed = false;
+    let resizeObserver: ResizeObserver | null = null;
+    let existingScript: HTMLScriptElement | null = null;
 
-    // Load Leaflet dynamically
+    const onScriptLoad = () => {
+      if (!disposed) setupMap();
+    };
+
     const L = (window as any).L;
     if (!L) {
-      // Stylesheet
       if (!document.getElementById('leaflet-css-cdn')) {
         const link = document.createElement('link');
         link.id = 'leaflet-css-cdn';
@@ -225,16 +231,17 @@ export default function GisDashboard() {
         document.head.appendChild(link);
       }
 
-      // Script
-      if (!document.getElementById('leaflet-js-cdn')) {
+      existingScript = document.getElementById('leaflet-js-cdn') as HTMLScriptElement | null;
+      if (!existingScript) {
         const script = document.createElement('script');
         script.id = 'leaflet-js-cdn';
         script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
         script.async = true;
-        script.onload = () => {
-          setupMap();
-        };
+        script.addEventListener('load', onScriptLoad);
         document.body.appendChild(script);
+        existingScript = script;
+      } else {
+        existingScript.addEventListener('load', onScriptLoad);
       }
     } else {
       setupMap();
@@ -242,11 +249,11 @@ export default function GisDashboard() {
 
     function setupMap() {
       const Leaflet = (window as any).L;
-      if (!Leaflet || !mapContainerRef.current) return;
+      if (disposed || !Leaflet || !mapContainerRef.current) return;
 
-      // Clean existing instance
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
       }
 
       const map = Leaflet.map(mapContainerRef.current, {
@@ -256,28 +263,42 @@ export default function GisDashboard() {
 
       mapInstanceRef.current = map;
       Leaflet.control.zoom({ position: 'bottomright' }).addTo(map);
-
-      // Create overlay layers group
       layersGroupRef.current = Leaflet.layerGroup().addTo(map);
 
-      // Render base tile
       updateTileLayer();
+      renderActiveLayers();
 
-      // Ensure Leaflet computes full width after mobile/responsive layout mount
       setTimeout(() => {
         try {
-          map.invalidateSize();
+          if (!disposed) map.invalidateSize();
         } catch {}
       }, 250);
 
-      // Dynamic map click handler is now managed in a separate useEffect to prevent React closure bugs
-
-      // Populate layers immediately after map setup
-      renderActiveLayers();
+      if (typeof ResizeObserver !== 'undefined' && mapContainerRef.current) {
+        resizeObserver = new ResizeObserver(() => {
+          try {
+            map.invalidateSize();
+          } catch {}
+        });
+        resizeObserver.observe(mapContainerRef.current);
+      }
     }
 
     return () => {
-      // No-op cleanup
+      disposed = true;
+      if (existingScript) {
+        existingScript.removeEventListener('load', onScriptLoad);
+      }
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
+      if (mapInstanceRef.current) {
+        try {
+          mapInstanceRef.current.remove();
+        } catch {}
+        mapInstanceRef.current = null;
+        layersGroupRef.current = null;
+      }
     };
   }, []);
 
@@ -466,7 +487,7 @@ export default function GisDashboard() {
       const villagePolygon = L.polygon(outerCoords, {
         color: '#1B4332', // solid forest green outer border
         fillOpacity: 0.05,
-        fillColor: '#6366f1',
+        fillColor: '#1B4332',
         weight: 5,
         dashArray: 'none'
       });
@@ -555,7 +576,7 @@ export default function GisDashboard() {
       const getMarkerColor = (t: string) => {
         if (t === 'rumah') return '#3b82f6';
         if (t === 'wisata') return '#10b981';
-        if (t === 'faskes') return '#6366f1';
+        if (t === 'faskes') return '#0D9488';
         if (t === 'sawah') return '#84cc16';
         if (t === 'bengkok') return '#eab308';
         if (t === 'bencana') return '#ef4444';
@@ -884,14 +905,15 @@ export default function GisDashboard() {
             }
           </p>
         </div>
-        <div className="flex items-center gap-2">
-           <button 
+        <div className="flex items-center gap-2 shrink-0">
+           <button
+             type="button"
              onClick={() => {
                if (mapInstanceRef.current) {
                  mapInstanceRef.current.setView([-7.7610, 111.3736], 15);
                }
              }}
-             className="px-4 py-2 bg-white text-slate-700 border border-slate-200 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-slate-50 hover:border-slate-300 transition"
+             className="px-4 py-2.5 bg-white text-slate-700 border border-slate-200 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer shrink-0"
            >
              <Maximize2 size={16} /> Reset Kamera
            </button>
@@ -899,29 +921,29 @@ export default function GisDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        
+
         {/* Sidebar Controls */}
         <div className="lg:col-span-1 space-y-6">
           {/* Active Layer Switcher */}
           <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
             <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Pilih Layer Spasial</h3>
             <div className="space-y-2">
-               <LayerButton 
-                 active={activeLayer === 'kependudukan'} 
+               <LayerButton
+                 active={activeLayer === 'kependudukan'}
                  onClick={() => { setActiveLayer('kependudukan'); setSelectedEntity(null); }}
                  icon={<Users size={16} />}
                  label="Sebaran Penduduk (RT)"
                  color="bg-[#FBF3E0] text-[#9A6714]"
                />
-               <LayerButton 
-                 active={activeLayer === 'batas'} 
+               <LayerButton
+                 active={activeLayer === 'batas'}
                  onClick={() => { setActiveLayer('batas'); setSelectedEntity(null); }}
                  icon={<Layers size={16} />}
                  label="Batas Administrasi Dusun"
                  color="bg-emerald-50 text-emerald-600"
                />
-               <LayerButton 
-                 active={activeLayer === 'infrastruktur'} 
+               <LayerButton
+                 active={activeLayer === 'infrastruktur'}
                  onClick={() => { setActiveLayer('infrastruktur'); setSelectedEntity(null); }}
                  icon={<Building size={16} />}
                  label="Infrastruktur & Faskes"
@@ -934,25 +956,28 @@ export default function GisDashboard() {
           <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
             <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Tipe Peta</h3>
             <div className="grid grid-cols-3 gap-2">
-              <button 
+              <button
+                type="button"
                 onClick={() => setMapType('street')}
-                className={`py-2 px-1 text-center rounded-xl font-bold text-[10px] uppercase border transition ${
+                className={`py-2.5 px-1 text-center rounded-xl font-bold text-[10px] uppercase border transition cursor-pointer ${
                   mapType === 'street' ? 'bg-[#E6F0EA] border-[#2D6A4F]/40 text-[#1B4332] shadow-sm' : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100'
                 }`}
               >
                 Peta Jalan
               </button>
-              <button 
+              <button
+                type="button"
                 onClick={() => setMapType('satellite')}
-                className={`py-2 px-1 text-center rounded-xl font-bold text-[10px] uppercase border transition ${
+                className={`py-2.5 px-1 text-center rounded-xl font-bold text-[10px] uppercase border transition cursor-pointer ${
                   mapType === 'satellite' ? 'bg-[#E6F0EA] border-[#2D6A4F]/40 text-[#1B4332] shadow-sm' : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100'
                 }`}
               >
                 Satelit
               </button>
-              <button 
+              <button
+                type="button"
                 onClick={() => setMapType('dark')}
-                className={`py-2 px-1 text-center rounded-xl font-bold text-[10px] uppercase border transition ${
+                className={`py-2.5 px-1 text-center rounded-xl font-bold text-[10px] uppercase border transition cursor-pointer ${
                   mapType === 'dark' ? 'bg-[#E6F0EA] border-[#2D6A4F]/40 text-[#1B4332] shadow-sm' : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-slate-100'
                 }`}
               >
@@ -972,14 +997,14 @@ export default function GisDashboard() {
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <span 
+                    <span
                       className="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider text-white"
                       style={{ backgroundColor: selectedEntity.color }}
                     >
                       {selectedEntity.tipe}
                     </span>
                     <h4 className="font-black text-slate-900 text-sm mt-1.5 leading-snug">
-                      {selectedEntity.tipe === 'rt' 
+                      {selectedEntity.tipe === 'rt'
                         ? `RT ${selectedEntity.rt} / RW ${selectedEntity.rw}`
                         : selectedEntity.nama
                       }
@@ -989,9 +1014,11 @@ export default function GisDashboard() {
                     )}
                   </div>
                   {(selectedEntity.tipe === 'custom' || selectedEntity.tipe === 'lahan_bpn') && (
-                    <button 
+                    <button
+                      type="button"
                       onClick={() => handleDeleteCustomMarker(selectedEntity.id)}
-                      className="p-1 text-rose-500 hover:bg-rose-50 rounded-lg transition"
+                      aria-label="Hapus data marker"
+                      className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition cursor-pointer"
                       title="Hapus Data"
                     >
                       <Trash2 size={16} />
@@ -1038,13 +1065,13 @@ export default function GisDashboard() {
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-500 font-bold">Kategori Pemetaan:</span>
                         <span className="text-[#1B4332] font-black capitalize">
-                          {selectedEntity.kategori === 'rumah' ? '🏠 Rumah Warga' : 
-                           selectedEntity.kategori === 'wisata' ? '🌳 Potensi/Wisata' : 
-                           selectedEntity.kategori === 'faskes' ? '🏛️ Fasilitas Umum' : 
-                           selectedEntity.kategori === 'sawah' ? '🌾 Pertanian' : 
-                           selectedEntity.kategori === 'bengkok' ? '👑 Tanah Bengkok' : 
-                           selectedEntity.kategori === 'bencana' ? '⚠️ Rawan Bencana' : 
-                           selectedEntity.kategori === 'umkm' ? '🛍️ Pos UMKM' : 
+                          {selectedEntity.kategori === 'rumah' ? '🏠 Rumah Warga' :
+                           selectedEntity.kategori === 'wisata' ? '🌳 Potensi/Wisata' :
+                           selectedEntity.kategori === 'faskes' ? '🏛️ Fasilitas Umum' :
+                           selectedEntity.kategori === 'sawah' ? '🌾 Pertanian' :
+                           selectedEntity.kategori === 'bengkok' ? '👑 Tanah Bengkok' :
+                           selectedEntity.kategori === 'bencana' ? '⚠️ Rawan Bencana' :
+                           selectedEntity.kategori === 'umkm' ? '🛍️ Pos UMKM' :
                            selectedEntity.kategori}
                         </span>
                       </div>
@@ -1105,14 +1132,15 @@ export default function GisDashboard() {
 
           {/* Marker Builder Panel */}
           <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Marking Peta Mandiri</h3>
-              <button 
+              <button
+                type="button"
                 onClick={() => {
                   setIsAddingMarker(!isAddingMarker);
                   setTempCoords(null);
                 }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition cursor-pointer shrink-0 ${
                   isAddingMarker ? 'bg-rose-50 text-rose-600 border border-rose-100' : 'bg-[#E6F0EA] text-[#1B4332] hover:bg-[#D5E6DC]'
                 }`}
               >
@@ -1121,7 +1149,7 @@ export default function GisDashboard() {
             </div>
 
             {isAddingMarker && (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 className="space-y-3 pt-2"
@@ -1129,7 +1157,7 @@ export default function GisDashboard() {
                 <div className="bg-rose-50 border border-rose-100 p-2.5 rounded-2xl flex gap-2">
                   <MapPin size={18} className="text-rose-500 shrink-0 mt-0.5" />
                   <p className="text-[10px] font-bold text-rose-700 leading-normal">
-                    {tempCoords 
+                    {tempCoords
                       ? `Koordinat disetujui: ${tempCoords.lat.toFixed(5)}, ${tempCoords.lng.toFixed(5)}`
                       : 'Langkah: Klik lokasi persil rumah atau area di peta untuk mengunci koordinat.'
                     }
@@ -1165,8 +1193,9 @@ export default function GisDashboard() {
                 </div>
 
                 <button
+                  type="button"
                   onClick={handleSaveCustomMarker}
-                  className="w-full bg-[#1B4332] hover:bg-[#2D6A4F] text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-md shadow-[#1B4332]/15"
+                  className="w-full bg-[#1B4332] hover:bg-[#2D6A4F] text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-md shadow-[#1B4332]/15 cursor-pointer"
                 >
                   <CheckCircle2 size={14} /> Simpan Koordinat
                 </button>
@@ -1176,18 +1205,19 @@ export default function GisDashboard() {
 
           {/* BPN Cadastral Polygon Builder Panel */}
           <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pola Bidang Lahan (BPN)</h3>
                 <p className="text-[9px] text-slate-400 font-bold leading-none mt-0.5">Pemetaan Poligon & Luas Tanah</p>
               </div>
-              <button 
+              <button
+                type="button"
                 onClick={() => {
                   setIsDrawingPolygon(!isDrawingPolygon);
                   setDrawingPoints([]);
                   setIsAddingMarker(false);
                 }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition cursor-pointer shrink-0 ${
                   isDrawingPolygon ? 'bg-rose-50 text-rose-600 border border-rose-100' : 'bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-100'
                 }`}
               >
@@ -1196,7 +1226,7 @@ export default function GisDashboard() {
             </div>
 
             {isDrawingPolygon && (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 className="space-y-3 pt-2"
@@ -1223,16 +1253,18 @@ export default function GisDashboard() {
 
                 <div className="flex gap-2">
                   <button
+                    type="button"
                     disabled={drawingPoints.length === 0}
                     onClick={() => setDrawingPoints(prev => prev.slice(0, -1))}
-                    className="flex-1 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 font-black py-2 rounded-xl text-xs flex items-center justify-center gap-1 transition"
+                    className="flex-1 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1 transition cursor-pointer"
                   >
                     Hapus Titik
                   </button>
                   <button
+                    type="button"
                     disabled={drawingPoints.length < 3}
                     onClick={handleSavePolygon}
-                    className="flex-1 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white font-black py-2 rounded-xl text-xs flex items-center justify-center gap-1 transition shadow-md shadow-orange-100"
+                    className="flex-1 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1 transition shadow-md shadow-orange-100 cursor-pointer"
                   >
                     Selesai & Petakan
                   </button>
@@ -1242,48 +1274,60 @@ export default function GisDashboard() {
           </div>
         </div>
 
-        {/* Map Container */}
-        <div className="lg:col-span-3 bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
-          <div className="flex-1 bg-slate-100 rounded-2xl overflow-hidden relative min-h-[550px] shadow-inner border border-slate-200/50">
-            
+        {/* Map Container (isolated stacking context so Leaflet panes never cover Sidebar/Header/BottomNav) */}
+        <div className="lg:col-span-3 bg-white p-3 sm:p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
+          <div className="flex-1 bg-slate-100 rounded-2xl overflow-hidden relative isolate z-0 h-[380px] sm:h-[500px] lg:min-h-[550px] shadow-inner border border-slate-200/50">
+
             {/* Real Interactive Leaflet Map Div */}
-            <div 
-              ref={mapContainerRef} 
-              className="w-full h-full min-h-[550px] z-0" 
+            <div
+              ref={mapContainerRef}
+              className="w-full h-full z-0"
             />
 
-            {/* Float Overlay Info */}
-            <div className="absolute top-4 left-4 z-[400] bg-white/90 backdrop-blur-md px-4 py-3 rounded-2xl shadow-lg border border-white/50 w-64 pointer-events-auto">
-              <p className="text-[10px] font-black uppercase tracking-widest text-[#2D6A4F] mb-2">Legenda Aktif</p>
-              
-              {activeLayer === 'kependudukan' && (
-                <div className="space-y-2">
-                   <div className="flex items-center gap-3"><div className="w-3 h-3 rounded-full bg-[#C68B2C] opacity-85 shadow-sm border border-[#E8B85C]"></div><span className="text-[10px] font-bold text-slate-700">Dusun Selungguh (Emas Panen)</span></div>
-                   <div className="flex items-center gap-3"><div className="w-3 h-3 rounded-full bg-emerald-500 opacity-85 shadow-sm border border-emerald-200"></div><span className="text-[10px] font-bold text-slate-700">Dusun Sekadalan (Hijau)</span></div>
-                   <div className="flex items-center gap-3"><div className="w-3 h-3 rounded-full bg-blue-500 opacity-85 shadow-sm border border-blue-200"></div><span className="text-[10px] font-bold text-slate-700">Dusun Ledok (Biru)</span></div>
-                </div>
-              )}
+            {/* Float Overlay Info (collapsible on mobile so it never obstructs map) */}
+            <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-[400] max-w-[calc(100%-1.5rem)] sm:w-64 pointer-events-auto">
+              <button
+                type="button"
+                onClick={() => setShowLegend((v) => !v)}
+                aria-expanded={showLegend}
+                className="sm:hidden inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-md px-3 py-2 rounded-xl shadow-md border border-slate-200 text-[11px] font-black uppercase tracking-wider text-[#1B4332] cursor-pointer"
+              >
+                <Layers size={14} />
+                {showLegend ? 'Tutup Legenda' : 'Legenda'}
+              </button>
 
-              {activeLayer === 'batas' && (
-                <div className="space-y-2">
-                   <div className="flex items-center gap-3"><div className="w-3 h-1.5 rounded-sm bg-[#1B4332] opacity-95"></div><span className="text-[10px] font-bold text-slate-800 uppercase tracking-tight">Batas Luar Desa Kediren</span></div>
-                   <div className="flex items-center gap-3"><div className="w-3 h-3 rounded bg-[#FBF3E0] border-2 border-dashed border-[#C68B2C]"></div><span className="text-[10px] font-bold text-slate-700">Batas Dusun Selungguh</span></div>
-                   <div className="flex items-center gap-3"><div className="w-3 h-3 rounded bg-emerald-200 border-2 border-dashed border-emerald-500"></div><span className="text-[10px] font-bold text-slate-700">Batas Dusun Sekadalan</span></div>
-                   <div className="flex items-center gap-3"><div className="w-3 h-3 rounded bg-blue-200 border-2 border-dashed border-blue-500"></div><span className="text-[10px] font-bold text-slate-700">Batas Dusun Ledok</span></div>
-                </div>
-              )}
+              <div className={`${showLegend ? 'block mt-2' : 'hidden'} sm:block bg-white/92 backdrop-blur-md px-4 py-3 rounded-2xl shadow-lg border border-white/60`}>
+                <p className="text-[10px] font-black uppercase tracking-widest text-[#2D6A4F] mb-2">Legenda Aktif</p>
 
-              {activeLayer === 'infrastruktur' && (
-                <div className="space-y-2">
-                   <div className="flex items-center gap-3"><div className="w-3.5 h-3.5 bg-[#1B4332] border border-white shadow rounded flex items-center justify-center text-[7px] text-white font-bold">K</div><span className="text-[10px] font-bold text-slate-700">Kantor Desa & Pelayanan</span></div>
-                   <div className="flex items-center gap-3"><div className="w-3.5 h-3.5 bg-amber-500 border border-white shadow rounded flex items-center justify-center text-[7px] text-white font-bold">S</div><span className="text-[10px] font-bold text-slate-700">Fasilitas Pendidikan / Sekolah</span></div>
-                   <div className="flex items-center gap-3"><div className="w-3.5 h-3.5 bg-red-500 border border-white shadow rounded flex items-center justify-center text-[7px] text-white font-bold">H</div><span className="text-[10px] font-bold text-slate-700">Puskesmas Pembantu / Polindes</span></div>
-                </div>
-              )}
+                {activeLayer === 'kependudukan' && (
+                  <div className="space-y-2">
+                     <div className="flex items-center gap-3"><div className="w-3 h-3 rounded-full bg-[#C68B2C] opacity-85 shadow-sm border border-[#E8B85C] shrink-0"></div><span className="text-[10px] font-bold text-slate-700">Dusun Selungguh (Emas Panen)</span></div>
+                     <div className="flex items-center gap-3"><div className="w-3 h-3 rounded-full bg-emerald-500 opacity-85 shadow-sm border border-emerald-200 shrink-0"></div><span className="text-[10px] font-bold text-slate-700">Dusun Sekadalan (Hijau)</span></div>
+                     <div className="flex items-center gap-3"><div className="w-3 h-3 rounded-full bg-blue-500 opacity-85 shadow-sm border border-blue-200 shrink-0"></div><span className="text-[10px] font-bold text-slate-700">Dusun Ledok (Biru)</span></div>
+                  </div>
+                )}
+
+                {activeLayer === 'batas' && (
+                  <div className="space-y-2">
+                     <div className="flex items-center gap-3"><div className="w-3 h-1.5 rounded-sm bg-[#1B4332] opacity-95 shrink-0"></div><span className="text-[10px] font-bold text-slate-800 uppercase tracking-tight">Batas Luar Desa Kediren</span></div>
+                     <div className="flex items-center gap-3"><div className="w-3 h-3 rounded bg-[#FBF3E0] border-2 border-dashed border-[#C68B2C] shrink-0"></div><span className="text-[10px] font-bold text-slate-700">Batas Dusun Selungguh</span></div>
+                     <div className="flex items-center gap-3"><div className="w-3 h-3 rounded bg-emerald-200 border-2 border-dashed border-emerald-500 shrink-0"></div><span className="text-[10px] font-bold text-slate-700">Batas Dusun Sekadalan</span></div>
+                     <div className="flex items-center gap-3"><div className="w-3 h-3 rounded bg-blue-200 border-2 border-dashed border-blue-500 shrink-0"></div><span className="text-[10px] font-bold text-slate-700">Batas Dusun Ledok</span></div>
+                  </div>
+                )}
+
+                {activeLayer === 'infrastruktur' && (
+                  <div className="space-y-2">
+                     <div className="flex items-center gap-3"><div className="w-3.5 h-3.5 bg-[#1B4332] border border-white shadow rounded flex items-center justify-center text-[7px] text-white font-bold shrink-0">K</div><span className="text-[10px] font-bold text-slate-700">Kantor Desa &amp; Pelayanan</span></div>
+                     <div className="flex items-center gap-3"><div className="w-3.5 h-3.5 bg-amber-500 border border-white shadow rounded flex items-center justify-center text-[7px] text-white font-bold shrink-0">S</div><span className="text-[10px] font-bold text-slate-700">Fasilitas Pendidikan / Sekolah</span></div>
+                     <div className="flex items-center gap-3"><div className="w-3.5 h-3.5 bg-red-500 border border-white shadow rounded flex items-center justify-center text-[7px] text-white font-bold shrink-0">H</div><span className="text-[10px] font-bold text-slate-700">Puskesmas Pembantu / Polindes</span></div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-          
-          <div className="pt-4 mt-2 border-t border-slate-50 flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+
+          <div className="pt-4 mt-2 border-t border-slate-50 flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
             <span>Sistem GIS Terpadu V1.2</span>
             <span>Koordinat Desa: -7.76100, 111.37360</span>
           </div>
@@ -1296,16 +1340,17 @@ export default function GisDashboard() {
 
 function LayerButton({ active, onClick, icon, label, color }: any) {
   return (
-    <button 
+    <button
+      type="button"
       onClick={onClick}
-      className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all font-bold text-xs border ${
+      className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all font-bold text-xs border cursor-pointer text-left ${
         active ? 'border-[#2D6A4F]/30 bg-[#E6F0EA] text-[#1B4332] shadow-inner' : 'border-slate-100 bg-white text-slate-600 hover:bg-slate-50'
       }`}
     >
       <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${active ? 'bg-white shadow-sm' : color}`}>
         {icon}
       </div>
-      {label}
+      <span className="truncate">{label}</span>
     </button>
   );
 }

@@ -27,61 +27,66 @@ export default async function ProfilPage() {
   let misiList = [];
   try {
     misiList = profil?.misi ? JSON.parse(profil.misi) : [
-      "Meningkatkan pelayanan publik yang transparan and akuntabel.",
+      "Meningkatkan pelayanan publik yang transparan dan akuntabel.",
       "Mengoptimalkan potensi pertanian desa berbasis teknologi.",
-      "Membangun infrastruktur desa yang merata and berkelanjutan."
+      "Membangun infrastruktur desa yang merata dan berkelanjutan."
     ];
   } catch (e) {
-    misiList = ["Meningkatkan pelayanan publik yang transparan and akuntabel."];
+    misiList = ["Meningkatkan pelayanan publik yang transparan dan akuntabel."];
   }
 
+  const rawWa = (profil?.telepon || '085655620979').replace(/\D/g, '');
+  const waNumber = rawWa.startsWith('0') ? `62${rawWa.slice(1)}` : rawWa || '6285655620979';
+
   return (
-    <div className="min-h-screen bg-[#f8f9ff] font-arial selection:bg-[#154212] selection:text-white overflow-x-hidden text-[#0b1c30]">
+    <div className="min-h-screen bg-[#FAF6EE] selection:bg-[#1B4332] selection:text-white overflow-x-clip text-[#26201B]">
       <Navbar profil={profil} />
 
-      <main className="pt-20">
+      <main className="pt-16 sm:pt-[68px]">
         {/* Header Profil */}
-        <section className="relative py-24 bg-white overflow-hidden">
+        <section className="relative py-16 sm:py-24 bg-[#FFFDF8] overflow-hidden border-b border-[#E3DAC8]">
           <div className="absolute inset-0 batik-pattern opacity-10" style={{ backgroundImage: batikPattern }}></div>
-          <div className="max-w-[1280px] mx-auto px-6 relative z-10 text-center">
-            <span className="text-[#154212] font-bold tracking-[0.2em] text-xs uppercase mb-4 block">Mengenal Lebih Dekat</span>
-            <h2 className="text-4xl md:text-5xl font-black text-[#0b1c30] mb-6 tracking-tight">Profil Desa {profil?.namaDesa || 'Kediren'}</h2>
-            <div className="w-24 h-1 bg-[#a1d494] mx-auto rounded-full"></div>
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 relative z-10 text-center">
+            <span className="text-[#1B4332] font-bold tracking-[0.2em] text-xs uppercase mb-3 sm:mb-4 block">Mengenal Lebih Dekat</span>
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-black text-[#26201B] mb-5 sm:mb-6 tracking-tight">
+              Profil Desa {profil?.namaDesa || 'Kediren'}
+            </h1>
+            <div className="w-24 h-1 bg-[#C68B2C] mx-auto rounded-full"></div>
           </div>
         </section>
 
         {/* Visi & Misi */}
-        <section className="py-[80px] bg-[#f8f9ff]">
-          <div className="max-w-[1280px] mx-auto px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <section className="py-14 sm:py-20 bg-[#F6F2EA]">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
               <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <Target className="text-[#154212]" size={32} />
-                  <h3 className="text-3xl font-bold text-[#0b1c30]">Visi & Misi</h3>
+                <div className="flex items-center gap-3 mb-5 sm:mb-6">
+                  <Target className="text-[#1B4332] shrink-0" size={30} />
+                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#26201B]">Visi &amp; Misi</h2>
                 </div>
-                <div className="bg-white p-10 rounded-[32px] shadow-xl shadow-emerald-900/5 border border-[#eff4ff] mb-10">
-                  <p className="text-xl italic text-[#154212] leading-relaxed font-medium">
-                    "{profil?.visi || 'Mewujudkan Desa Kediren yang Mandiri, Religius, dan Berbudaya Menuju Masyarakat Sejahtera.'}"
+                <div className="bg-[#FFFDF8] p-6 sm:p-10 rounded-3xl shadow-sm border border-[#E3DAC8] mb-8 sm:mb-10">
+                  <p className="text-lg sm:text-xl italic text-[#1B4332] leading-relaxed font-medium">
+                    &ldquo;{profil?.visi || 'Mewujudkan Desa Kediren yang Mandiri, Religius, dan Berbudaya Menuju Masyarakat Sejahtera.'}&rdquo;
                   </p>
                 </div>
-                <div className="space-y-6">
+                <div className="space-y-5">
                   {misiList.map((misi: string, i: number) => (
-                    <div key={i} className="flex gap-4">
-                      <div className="w-8 h-8 bg-[#154212] text-white rounded-full flex items-center justify-center font-bold shrink-0 text-sm">{i+1}</div>
-                      <p className="text-[#42493e] leading-relaxed">{misi}</p>
+                    <div key={i} className="flex gap-3.5 sm:gap-4 items-start">
+                      <div className="w-8 h-8 bg-[#1B4332] text-[#FFFDF8] rounded-full flex items-center justify-center font-bold shrink-0 text-sm">{i+1}</div>
+                      <p className="text-sm sm:text-base text-[#4B433B] leading-relaxed">{misi}</p>
                     </div>
                   ))}
                 </div>
               </div>
               <div className="relative">
-                <img 
-                  src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=1500&auto=format&fit=crop" 
-                  alt="Visi Misi" 
-                  className="rounded-[40px] shadow-2xl"
+                <img
+                  src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=1500&auto=format&fit=crop"
+                  alt="Visi Misi Pemerintah Desa Kediren"
+                  className="rounded-3xl sm:rounded-[40px] shadow-xl w-full object-cover"
                 />
-                <div className="absolute -bottom-6 -right-6 bg-[#154212] text-white p-8 rounded-3xl shadow-xl">
-                  <div className="text-4xl font-black mb-1">2026</div>
-                  <div className="text-xs uppercase tracking-widest font-bold opacity-60">Target Desa Mandiri</div>
+                <div className="relative -mt-8 mx-4 sm:mx-0 sm:mt-0 sm:absolute sm:-bottom-6 sm:-right-4 lg:-right-6 bg-[#1B4332] text-[#FFFDF8] p-6 sm:p-8 rounded-3xl shadow-xl border border-[#2D6A4F]">
+                  <div className="text-3xl sm:text-4xl font-black mb-1 text-[#E8B85C]">2026</div>
+                  <div className="text-xs uppercase tracking-widest font-bold text-[#D8E8DF]">Target Desa Mandiri</div>
                 </div>
               </div>
             </div>
@@ -89,26 +94,29 @@ export default async function ProfilPage() {
         </section>
 
         {/* Sejarah Desa */}
-        <section className="py-[100px] bg-white relative overflow-hidden">
+        <section className="py-16 sm:py-24 bg-[#FFFDF8] relative overflow-hidden">
           <div className="absolute inset-0 batik-pattern opacity-[0.03] pointer-events-none" style={{ backgroundImage: batikPattern }}></div>
-          <div className="max-w-[1280px] mx-auto px-6">
-            <div className="flex flex-col md:flex-row gap-16 items-start">
-              <div className="md:w-1/3">
-                <div className="sticky top-32">
-                  <div className="flex items-center gap-3 mb-6">
-                    <History className="text-[#154212]" size={32} />
-                    <h3 className="text-3xl font-bold text-[#0b1c30]">Sejarah Desa</h3>
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
+            <div className="flex flex-col md:flex-row gap-10 lg:gap-16 items-start">
+              <div className="md:w-1/3 w-full">
+                <div className="md:sticky md:top-28">
+                  <div className="flex items-center gap-3 mb-5">
+                    <History className="text-[#1B4332] shrink-0" size={30} />
+                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#26201B]">Sejarah Desa</h2>
                   </div>
-                  <p className="text-[#42493e] leading-loose mb-8">
+                  <p className="text-sm sm:text-base text-[#6B6156] leading-relaxed mb-6 sm:mb-8">
                     Menelusuri jejak langkah leluhur yang membangun fondasi Desa {profil?.namaDesa || 'Kediren'} dari masa ke masa.
                   </p>
-                  <button className="flex items-center gap-2 px-8 py-3 border-2 border-[#154212] text-[#154212] rounded-full font-bold hover:bg-[#154212] hover:text-white transition-all">
-                    Lihat Arsip Lama <Download size={18} />
-                  </button>
+                  <Link
+                    href="/berita"
+                    className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 min-h-[44px] border-2 border-[#1B4332] text-[#1B4332] rounded-full font-bold text-sm hover:bg-[#1B4332] hover:text-white transition-all"
+                  >
+                    Lihat Arsip &amp; Warta Desa <ArrowRight size={18} />
+                  </Link>
                 </div>
               </div>
-              <div className="md:w-2/3 bg-[#f8f9ff] p-12 md:p-20 rounded-[48px] border border-[#eff4ff]">
-                <p className="text-lg text-[#42493e] leading-[2] whitespace-pre-wrap">
+              <div className="md:w-2/3 w-full bg-[#F6F2EA] p-6 sm:p-12 md:p-16 rounded-3xl sm:rounded-[40px] border border-[#E3DAC8]">
+                <p className="text-sm sm:text-base md:text-lg text-[#4B433B] leading-relaxed sm:leading-[2] whitespace-pre-wrap">
                   {profil?.sejarah || 'Sejarah desa belum diisi. Silakan lengkapi informasi sejarah desa melalui Dashboard Admin.'}
                 </p>
               </div>
@@ -117,18 +125,18 @@ export default async function ProfilPage() {
         </section>
 
         {/* Struktur Organisasi */}
-        <section className="py-[100px] bg-[#f8f9ff]">
-          <div className="max-w-[1280px] mx-auto px-6">
-            <div className="text-center mb-16">
-              <div className="flex items-center justify-center gap-3 mb-4">
-                <Users className="text-[#154212]" size={32} />
-                <h3 className="text-3xl font-bold text-[#0b1c30]">Struktur Organisasi</h3>
+        <section className="py-16 sm:py-24 bg-[#F6F2EA]">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
+            <div className="text-center mb-12 sm:mb-16">
+              <div className="flex items-center justify-center gap-3 mb-3 sm:mb-4">
+                <Users className="text-[#1B4332] shrink-0" size={30} />
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#26201B]">Struktur Organisasi</h2>
               </div>
-              <p className="text-[#42493e]">Pemerintah Desa {profil?.namaDesa || 'Kediren'} Periode Aktif</p>
+              <p className="text-sm sm:text-base text-[#6B6156]">Pemerintah Desa {profil?.namaDesa || 'Kediren'} Periode Aktif</p>
             </div>
 
             {/* Bagan Organisasi - Hierarkis */}
-            <div className="space-y-16">
+            <div className="space-y-12 sm:space-y-16">
               {/* Level 1: Kepala Desa */}
               <div className="flex justify-center">
                 {struktur.filter(j => j.level === 1).map(j => (
@@ -137,15 +145,15 @@ export default async function ProfilPage() {
               </div>
 
               {/* Level 2: Sekdes / BPD */}
-              <div className="flex flex-wrap justify-center gap-12 md:gap-24 relative">
-                <div className="absolute top-[-40px] left-1/2 -translate-x-1/2 w-[2px] h-10 bg-[#d3e4fe] hidden md:block"></div>
+              <div className="flex flex-wrap justify-center gap-10 sm:gap-16 md:gap-24 relative">
+                <div className="absolute top-[-40px] left-1/2 -translate-x-1/2 w-[2px] h-10 bg-[#D5C9B5] hidden md:block"></div>
                 {struktur.filter(j => j.level === 2).map(j => (
                   <OrgMember key={j.id} jabatan={j.namaJabatan} nama={(j as any).perangkatDesa?.[0]?.nama || undefined} foto={(j as any).perangkatDesa?.[0]?.fotoProfil || undefined} />
                 ))}
               </div>
 
               {/* Level 3: Kaur / Kasi */}
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-8">
                 {struktur.filter(j => j.level === 3).map(j => (
                   <OrgMember key={j.id} jabatan={j.namaJabatan} nama={(j as any).perangkatDesa?.[0]?.nama || undefined} foto={(j as any).perangkatDesa?.[0]?.fotoProfil || undefined} small />
                 ))}
@@ -155,22 +163,32 @@ export default async function ProfilPage() {
         </section>
 
         {/* CTA Section */}
-        <section className="py-[100px] bg-white">
-          <div className="max-w-[1280px] mx-auto px-6">
-            <div className="bg-[#154212] rounded-[40px] p-12 md:p-20 text-center relative overflow-hidden">
-              <div className="absolute inset-0 batik-pattern opacity-10" style={{ backgroundImage: batikPattern }}></div>
+        <section className="py-16 sm:py-24 bg-[#FFFDF8]">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
+            <div className="bg-[#1B4332] rounded-3xl sm:rounded-[40px] p-7 sm:p-12 md:p-20 text-center relative overflow-hidden border border-[#2D6A4F]">
+              <div className="absolute inset-0 batik-pattern opacity-10 pointer-events-none" style={{ backgroundImage: batikPattern }}></div>
               <div className="relative z-10">
-                <h3 className="text-3xl md:text-4xl font-bold text-white mb-8">Butuh Informasi Lebih Lengkap?</h3>
-                <p className="text-white/70 max-w-2xl mx-auto mb-10 leading-relaxed">
-                  Kami melayani keterbukaan informasi publik. Silakan hubungi kami atau unduh dokumen profil desa secara lengkap di bawah ini.
+                <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-[#FFFDF8] mb-5 sm:mb-6">
+                  Butuh Informasi Lebih Lengkap?
+                </h2>
+                <p className="text-sm sm:text-base text-[#D8E8DF]/85 max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed">
+                  Kami melayani keterbukaan informasi publik. Silakan hubungi kantor desa atau lihat laporan transparansi APBDes secara lengkap di bawah ini.
                 </p>
-                <div className="flex flex-wrap justify-center gap-6">
-                  <button className="px-10 py-4 bg-white text-[#154212] rounded-xl font-bold hover:scale-105 transition-all shadow-xl">
-                    Unduh Profil (PDF)
-                  </button>
-                  <button className="px-10 py-4 border border-white/30 text-white rounded-xl font-bold hover:bg-white/10 transition-all flex items-center gap-2">
-                    <Phone size={18} /> Hubungi Kami
-                  </button>
+                <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3.5 sm:gap-5">
+                  <Link
+                    href="/transparansi"
+                    className="inline-flex items-center justify-center gap-2 px-7 sm:px-10 py-3.5 sm:py-4 bg-[#FFFDF8] text-[#1B4332] rounded-xl font-bold text-sm hover:bg-[#F6F2EA] transition-all shadow-lg"
+                  >
+                    <Download size={18} /> Lihat Dokumen Transparansi
+                  </Link>
+                  <a
+                    href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo Pemerintah Desa ${profil?.namaDesa || 'Kediren'}, saya ingin menanyakan informasi layanan desa.`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-7 sm:px-10 py-3.5 sm:py-4 border border-white/30 text-[#FFFDF8] rounded-xl font-bold text-sm hover:bg-white/10 transition-all"
+                  >
+                    <Phone size={18} /> Hubungi WhatsApp Desa
+                  </a>
                 </div>
               </div>
             </div>

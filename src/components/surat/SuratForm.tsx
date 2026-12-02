@@ -162,7 +162,7 @@ export default function SuratForm({ masterSurat, initialPenduduk }: { masterSura
           </div>
         </div>
 
-        <div className="flex items-center gap-3 p-1.5 bg-slate-100 rounded-2xl border border-slate-200 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 p-1.5 bg-slate-100 rounded-2xl border border-slate-200 overflow-x-auto max-w-full scrollbar-none">
            <StepTab active={step === 1} done={step > 1} label="Pilih Jenis Surat" icon={<Files size={16} />} />
            <StepTab active={step === 2} done={step > 2} label="Cari Warga" icon={<ScanFace size={16} />} />
            <StepTab active={step === 3} done={step > 3} label="Detail Final" icon={<Signature size={16} />} />
@@ -173,14 +173,14 @@ export default function SuratForm({ masterSurat, initialPenduduk }: { masterSura
         <AnimatePresence mode="wait">
           {/* Step 1: Pilih Jenis Surat */}
           {step === 1 && (
-            <motion.div 
+            <motion.div
               key="step1"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 20 }}
               className="space-y-8"
             >
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
                 {masterSurat.map((s, idx) => (
                   <motion.div
                     key={s.id}
@@ -191,38 +191,36 @@ export default function SuratForm({ masterSurat, initialPenduduk }: { masterSura
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { setSelectedSurat(s); setStep(2); } }}
-                    className="group relative bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-2xl hover:border-blue-300 transition-all text-left overflow-hidden cursor-pointer"
+                    className="group relative bg-white p-6 sm:p-8 rounded-3xl sm:rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-2xl hover:border-emerald-300 transition-all text-left overflow-hidden cursor-pointer"
                   >
-                    <div className="absolute top-4 right-4 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all z-20">
-                       <button 
-                         onClick={(e) => { e.stopPropagation(); /* TODO: Edit Logic */ }}
-                         className="p-2 bg-white/80 backdrop-blur-sm border border-slate-100 rounded-lg text-slate-400 hover:text-emerald-600 hover:border-emerald-100 hover:shadow-lg transition-all"
+                    <div className="absolute top-4 right-4 flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all z-20">
+                       <button
+                         type="button"
+                         onClick={(e) => {
+                           e.stopPropagation();
+                           router.push(`/admin/surat/master/edit/${s.id}`);
+                         }}
+                         aria-label={`Edit template ${s.namaSurat}`}
+                         className="w-9 h-9 flex items-center justify-center bg-white/90 backdrop-blur-sm border border-slate-200 rounded-lg text-slate-500 hover:text-emerald-600 hover:border-emerald-200 hover:shadow-md transition-all cursor-pointer"
                          title="Edit Template"
                        >
                          <Edit size={14} />
                        </button>
-                       <button 
-                         onClick={(e) => { e.stopPropagation(); /* TODO: Delete Logic */ }}
-                         className="p-2 bg-white/80 backdrop-blur-sm border border-slate-100 rounded-lg text-slate-400 hover:text-rose-600 hover:border-rose-100 hover:shadow-lg transition-all"
-                         title="Hapus Template"
-                       >
-                         <Trash2 size={14} />
-                       </button>
                     </div>
 
-                    <div className="absolute -right-4 -top-4 w-32 h-32 bg-blue-50 rounded-full opacity-0 group-hover:opacity-100 transition-all transform scale-50 group-hover:scale-100 -z-0" />
-                    
-                    <div className="relative z-10 space-y-6">
-                      <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:text-white transition-all shadow-inner group-hover:shadow-lg group-hover:shadow-blue-200">
-                        <FileText size={32} />
+                    <div className="absolute -right-4 -top-4 w-32 h-32 bg-emerald-50 rounded-full opacity-0 group-hover:opacity-100 transition-all transform scale-50 group-hover:scale-100 -z-0" />
+
+                    <div className="relative z-10 space-y-5 sm:space-y-6">
+                      <div className="w-14 h-14 sm:w-16 sm:h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-[#1B4332] group-hover:text-white transition-all shadow-inner group-hover:shadow-lg">
+                        <FileText size={28} />
                       </div>
                       <div>
-                        <p className="text-lg font-bold text-slate-800 group-hover:text-blue-700 transition-colors leading-tight">{s.namaSurat}</p>
+                        <p className="text-base sm:text-lg font-bold text-slate-800 group-hover:text-[#1B4332] transition-colors leading-tight pr-8 sm:pr-0">{s.namaSurat}</p>
                         <p className="text-[10px] text-slate-400 font-bold mt-2 uppercase tracking-widest">{s.kodeSurat}</p>
                       </div>
                       <div className="pt-4 border-t border-slate-50 flex items-center justify-between">
                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Pilih Format Ini</span>
-                         <ChevronRight size={16} className="text-slate-300 group-hover:text-blue-600 transform group-hover:translate-x-1 transition-all" />
+                         <ChevronRight size={16} className="text-slate-300 group-hover:text-[#1B4332] transform group-hover:translate-x-1 transition-all" />
                       </div>
                     </div>
                   </motion.div>
@@ -391,43 +389,44 @@ export default function SuratForm({ masterSurat, initialPenduduk }: { masterSura
               </div>
 
               {/* Form Content */}
-              <div className="lg:col-span-8 space-y-8 bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-xl">
+              <div className="lg:col-span-8 space-y-6 sm:space-y-8 bg-white p-5 sm:p-10 rounded-3xl sm:rounded-[2.5rem] border border-slate-100 shadow-xl">
                  <div className="space-y-2">
                     <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2">Keperluan Utama Surat</label>
-                    <textarea 
+                    <textarea
                       placeholder="Contoh: Digunakan untuk persyaratan pengajuan beasiswa pendidikan..."
-                      className="w-full px-6 py-6 bg-slate-50 border-none rounded-2xl text-slate-700 font-bold placeholder:text-slate-300 focus:ring-4 focus:ring-emerald-500/10 transition-all text-lg shadow-inner min-h-[120px] resize-none"
+                      className="w-full px-4 py-3.5 sm:px-6 sm:py-5 bg-slate-50 border border-slate-200/70 rounded-2xl text-slate-700 font-bold placeholder:text-slate-400 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all text-base shadow-inner min-h-[110px] resize-y"
                       value={keterangan}
                       onChange={(e) => setKeterangan(e.target.value)}
                     />
                  </div>
 
                  {selectedSurat?.formSchema && (
-                   <div className="space-y-6 pt-8 border-t border-slate-50">
+                   <div className="space-y-6 pt-6 sm:pt-8 border-t border-slate-50">
                       <div className="flex items-center gap-3 px-2">
                         <div className="w-3 h-3 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.8)]" />
                         <h3 className="text-xs font-bold text-slate-800 uppercase tracking-widest">Informasi Atribut Khusus</h3>
                       </div>
-                      <DynamicForm 
-                        schema={selectedSurat.formSchema} 
-                        values={dynamicValues} 
-                        onChange={(name, val) => setDynamicValues(prev => ({ ...prev, [name]: val }))} 
+                      <DynamicForm
+                        schema={selectedSurat.formSchema}
+                        values={dynamicValues}
+                        onChange={(name, val) => setDynamicValues(prev => ({ ...prev, [name]: val }))}
                       />
                    </div>
                  )}
 
-                 <div className="pt-10">
-                    <button 
+                 <div className="pt-6 sm:pt-10">
+                    <button
+                      type="button"
                       onClick={handleCreate}
                       disabled={loading}
-                      className="w-full flex items-center justify-center gap-4 px-8 py-6 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 hover:scale-[1.02] active:scale-95 transition-all shadow-2xl shadow-emerald-200 uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                      className="w-full flex items-center justify-center gap-3 px-6 sm:px-8 py-4 sm:py-5 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 active:scale-[0.99] transition-all shadow-xl shadow-emerald-200 uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed text-sm cursor-pointer"
                     >
                       {loading ? (
-                        <Loader2 className="animate-spin" size={24} />
+                        <Loader2 className="animate-spin" size={22} />
                       ) : (
                         <>
-                          <Printer size={24} />
-                          <span>Simpan & Preview Cetak</span>
+                          <Printer size={22} />
+                          <span>Simpan &amp; Preview Cetak</span>
                         </>
                       )}
                     </button>
@@ -443,7 +442,7 @@ export default function SuratForm({ masterSurat, initialPenduduk }: { masterSura
 
 function StepTab({ active, done, label, icon }: { active: boolean, done: boolean, label: string, icon: React.ReactNode }) {
   return (
-    <div className={`flex items-center gap-2 px-6 py-2.5 rounded-xl transition-all ${
+    <div className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl transition-all shrink-0 whitespace-nowrap ${
       active ? 'bg-white text-emerald-600 shadow-sm' : (done ? 'text-emerald-500' : 'text-slate-400')
     }`}>
       {done ? <CheckCircle2 size={16} /> : icon}

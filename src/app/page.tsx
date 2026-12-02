@@ -50,12 +50,13 @@ export default async function HomePage() {
     console.error('Fatal error loading homepage database data:', e);
   }
 
+  const defaultHero = 'https://images.unsplash.com/photo-1596401057633-54a8fe8ef647?q=80&w=1600&auto=format&fit=crop';
   const sliderImages = (() => {
     try {
       const imgs = profil?.sliderImages ? JSON.parse(profil.sliderImages) : [];
-      return imgs.length > 0 ? imgs : [profil?.heroImage || "/placeholder-hero.jpg"];
-    } catch (e) {
-      return [profil?.heroImage || "/placeholder-hero.jpg"];
+      return imgs.length > 0 ? imgs : [profil?.heroImage || defaultHero];
+    } catch {
+      return [profil?.heroImage || defaultHero];
     }
   })();
 
@@ -65,7 +66,7 @@ export default async function HomePage() {
       <Navbar profil={profil} />
 
       {/* Hero Slider */}
-      <div className="mt-16 sm:mt-20">
+      <div className="mt-16 sm:mt-[68px]">
         <HeroSlider
           images={sliderImages}
           title={profil?.heroTitle || "Sistem Informasi Desa Kediren"}
@@ -74,12 +75,12 @@ export default async function HomePage() {
       </div>
 
       {/* Marquee / Running Text (Dynamically loaded from latest news titles) */}
-      <Marquee 
+      <Marquee
         text={
-          berita && berita.length > 0 
-            ? "UPDATE TERKINI:    " + berita.map((b: any) => b.judul).join('   ✦   ') 
+          berita && berita.length > 0
+            ? "UPDATE TERKINI:    " + berita.map((b: any) => b.judul).join('   ✦   ')
             : profil?.runningText || "Selamat Datang di Portal Resmi Desa Kediren — Informasi Transparan, Warga Sejahtera."
-        } 
+        }
       />
       <main>
         {/* ════════════════════════════════════════════ */}
@@ -159,8 +160,8 @@ export default async function HomePage() {
                     <p className="text-sm sm:text-base text-gray-600 leading-relaxed italic">
                       &ldquo;{profil.welcomeMessage}&rdquo;
                     </p>
-                    <Link 
-                      href="/profil" 
+                    <Link
+                      href="/profil"
                       className="inline-flex items-center gap-1.5 mt-6 text-[#1a6b3c] text-sm font-semibold hover:text-[#145a30] transition-colors"
                     >
                       ...selengkapnya <ChevronRight size={14} />
@@ -184,18 +185,18 @@ export default async function HomePage() {
             {berita.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {berita.map((item: any) => (
-                  <Link 
-                    key={item.id} 
-                    href={`/berita/${item.slug}`} 
+                  <Link
+                    key={item.id}
+                    href={`/berita/${item.slug}`}
                     className="group bg-white rounded-lg border border-gray-100 overflow-hidden hover:shadow-lg transition-all"
                   >
                     {/* Thumbnail */}
                     <div className="aspect-[16/10] overflow-hidden bg-gray-100 relative">
                       {item.gambar ? (
-                        <img 
-                          src={item.gambar} 
-                          alt={item.judul} 
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                        <img
+                          src={item.gambar}
+                          alt={item.judul}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-gray-300">
@@ -205,7 +206,7 @@ export default async function HomePage() {
                     </div>
                     {/* Meta */}
                     <div className="p-4 sm:p-5">
-                      <div className="flex items-center gap-4 text-xs text-gray-400 mb-2">
+                      <div className="flex flex-wrap items-center gap-2.5 text-xs text-gray-400 mb-2">
                         <span className="flex items-center gap-1">
                           <Calendar size={12} />
                           {new Date(item.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -233,8 +234,8 @@ export default async function HomePage() {
 
             {berita.length > 0 && (
               <div className="text-center mt-8">
-                <Link 
-                  href="/berita" 
+                <Link
+                  href="/berita"
                   className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#1a6b3c] text-white rounded-lg text-sm font-semibold hover:bg-[#145a30] transition-colors"
                 >
                   Lihat Semua Berita <ArrowRight size={16} />
@@ -258,13 +259,17 @@ export default async function HomePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {masterSurat.slice(0, 4).map((surat: any) => (
-                <div key={surat.id} className="bg-white p-5 sm:p-6 rounded-lg border border-gray-100 hover:shadow-lg transition-all hover:-translate-y-0.5 group">
+                <Link
+                  key={surat.id}
+                  href="/layanan/pengajuan"
+                  className="bg-white p-5 sm:p-6 rounded-lg border border-gray-100 hover:shadow-lg transition-all hover:-translate-y-0.5 group block"
+                >
                   <div className="w-12 h-12 bg-[#e8f5e9] rounded-lg flex items-center justify-center mb-4 group-hover:bg-[#1a6b3c] transition-colors">
                     <FileText size={22} className="text-[#1a6b3c] group-hover:text-white transition-colors" />
                   </div>
-                  <h3 className="text-sm font-bold text-[#333] mb-1 leading-snug">{surat.namaSurat}</h3>
+                  <h3 className="text-sm font-bold text-[#333] group-hover:text-[#1a6b3c] mb-1 leading-snug">{surat.namaSurat}</h3>
                   <p className="text-xs text-gray-400">{surat.klasifikasi?.nama || "Administrasi"}</p>
-                </div>
+                </Link>
               ))}
               {masterSurat.length === 0 && (
                 <>
@@ -277,8 +282,8 @@ export default async function HomePage() {
             </div>
 
             <div className="text-center mt-8">
-              <Link 
-                href="/layanan" 
+              <Link
+                href="/layanan"
                 className="inline-flex items-center gap-2 text-[#1a6b3c] text-sm font-semibold hover:text-[#145a30] transition-colors"
               >
                 Lihat Semua Layanan <ArrowRight size={16} />

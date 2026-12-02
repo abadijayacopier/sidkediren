@@ -140,15 +140,15 @@ export default function UnifiedLoginPage() {
         <div className="relative z-10 flex flex-col justify-between p-14 w-full">
           {/* Top Brand */}
           <div className="flex items-center gap-4">
-            <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#C68B2C] to-[#A66E1B] flex items-center justify-center text-[#FFFDF8] shadow-lg ring-1 ring-white/20">
-              <Sprout size={26} />
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#C68B2C] to-[#A66E1B] flex items-center justify-center text-[#FFFDF8] shadow-lg ring-1 ring-white/20 shrink-0">
+              <Sprout size={24} />
             </div>
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#E8B85C]">
                 Pemerintah Desa Kediren
               </p>
               <h2 className="font-serif text-xl font-bold text-[#FFFDF8] leading-tight">
-                Smart Desa Terpadu v3.0
+                Smart Desa Terpadu v3.2
               </h2>
             </div>
           </div>
@@ -172,15 +172,15 @@ export default function UnifiedLoginPage() {
 
             {/* Role Route Cards */}
             <div className="grid grid-cols-3 gap-3 pt-2 max-w-xl">
-              <div className="p-3.5 rounded-2xl bg-white/8 border border-white/12">
+              <div className="p-3.5 rounded-2xl bg-white/[0.08] border border-white/[0.12]">
                 <p className="text-xs font-bold text-[#E8B85C]">Warga Desa</p>
                 <p className="text-[11px] text-[#D8E8DF]/80 mt-1">Surat Mandiri, KK &amp; Lapor</p>
               </div>
-              <div className="p-3.5 rounded-2xl bg-white/8 border border-white/12">
+              <div className="p-3.5 rounded-2xl bg-white/[0.08] border border-white/[0.12]">
                 <p className="text-xs font-bold text-[#E8B85C]">Ketua RT / Kasun</p>
                 <p className="text-[11px] text-[#D8E8DF]/80 mt-1">Warga Wilayah &amp; Kas RT</p>
               </div>
-              <div className="p-3.5 rounded-2xl bg-white/8 border border-white/12">
+              <div className="p-3.5 rounded-2xl bg-white/[0.08] border border-white/[0.12]">
                 <p className="text-xs font-bold text-[#E8B85C]">Kaur / Admin</p>
                 <p className="text-[11px] text-[#D8E8DF]/80 mt-1">APBDes, Surat &amp; Sistem</p>
               </div>
@@ -188,7 +188,7 @@ export default function UnifiedLoginPage() {
           </div>
 
           {/* Bottom Attribution */}
-          <div className="pt-6 border-t border-white/12 flex items-center justify-between text-xs text-[#C6DDD0]/80">
+          <div className="pt-6 border-t border-white/[0.12] flex items-center justify-between text-xs text-[#C6DDD0]/80">
             <span>Kec. Lembeyan · Kab. Magetan · Jawa Timur</span>
             <Link
               href="/tentang"
@@ -202,21 +202,21 @@ export default function UnifiedLoginPage() {
       </div>
 
       {/* Right Panel - Unified Multi-Role Login Form */}
-      <div className="flex-1 flex items-center justify-center p-5 sm:p-10">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-10">
         <div className="w-full max-w-[460px] space-y-6">
           {/* Mobile Brand Header */}
           <div className="lg:hidden flex items-center gap-3.5 justify-center">
-            <div className="w-12 h-12 rounded-2xl bg-[#1B4332] text-[#E8B85C] flex items-center justify-center shadow-md">
+            <div className="w-12 h-12 rounded-2xl bg-[#1B4332] text-[#E8B85C] flex items-center justify-center shadow-md shrink-0">
               <Sprout size={24} />
             </div>
             <div>
               <h1 className="font-serif text-xl font-bold text-[#26201B]">SID Desa Kediren</h1>
-              <p className="text-xs font-semibold text-[#6B6156]">Smart Desa Terpadu v3.0</p>
+              <p className="text-xs font-semibold text-[#6B6156]">Smart Desa Terpadu v3.2</p>
             </div>
           </div>
 
           {/* Card Container */}
-          <div className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] shadow-xl shadow-[#1B4332]/5 p-6 sm:p-8 space-y-6">
+          <div className="bg-[#FFFDF8] rounded-3xl border border-[#E3DAC8] shadow-xl shadow-[#1B4332]/5 p-5 sm:p-8 space-y-5 sm:space-y-6">
             <div>
               <h2 className="font-serif text-2xl font-bold text-[#26201B] tracking-tight">
                 Masuk Sistem Desa
@@ -238,7 +238,7 @@ export default function UnifiedLoginPage() {
                       setActiveTab(tab.id);
                       setError('');
                     }}
-                    className={`flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                    className={`flex flex-col items-center justify-center gap-1 py-2.5 px-2 min-h-[52px] rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                       active
                         ? 'bg-[#1B4332] text-[#FFFDF8] shadow-sm'
                         : 'text-[#6B6156] hover:text-[#1B4332] hover:bg-[#FFFDF8]/70'
@@ -254,9 +254,9 @@ export default function UnifiedLoginPage() {
             </div>
 
             {/* Active Role Hint */}
-            <div className="p-3.5 rounded-2xl bg-[#E6F0EA]/70 border border-[#1B4332]/15 flex items-start justify-between gap-3">
+            <div className="p-3.5 rounded-2xl bg-[#E6F0EA]/70 border border-[#1B4332]/15 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
               <p className="text-xs text-[#26201B] leading-relaxed">{currentTabInfo.desc}</p>
-              <span className="shrink-0 px-2.5 py-1 rounded-lg bg-[#FFFDF8] border border-[#E3DAC8] text-[10px] font-bold text-[#1B4332]">
+              <span className="shrink-0 self-start px-2.5 py-1 rounded-lg bg-[#FFFDF8] border border-[#E3DAC8] text-[10px] font-bold text-[#1B4332]">
                 {currentTabInfo.badge}
               </span>
             </div>
@@ -311,12 +311,13 @@ export default function UnifiedLoginPage() {
                       onChange={(e) => setPin(e.target.value.toUpperCase())}
                       placeholder="Masukkan 6 karakter PIN"
                       required
-                      className="w-full pl-11 pr-11 py-3 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-sm font-mono font-bold tracking-widest text-[#26201B] uppercase focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/30 focus:border-[#2D6A4F]"
+                      className="w-full pl-11 pr-12 py-3 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-sm font-mono font-bold tracking-widest text-[#26201B] uppercase focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/30 focus:border-[#2D6A4F]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8B7F72] hover:text-[#26201B] cursor-pointer"
+                      aria-label={showPassword ? 'Sembunyikan PIN' : 'Tampilkan PIN'}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg flex items-center justify-center text-[#8B7F72] hover:text-[#26201B] cursor-pointer"
                     >
                       {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                     </button>
@@ -385,12 +386,13 @@ export default function UnifiedLoginPage() {
                       placeholder="••••••••"
                       required
                       autoComplete="current-password"
-                      className="w-full pl-11 pr-11 py-3 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-sm font-semibold text-[#26201B] focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/30 focus:border-[#2D6A4F]"
+                      className="w-full pl-11 pr-12 py-3 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-sm font-semibold text-[#26201B] focus:outline-none focus:ring-2 focus:ring-[#2D6A4F]/30 focus:border-[#2D6A4F]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#8B7F72] hover:text-[#26201B] cursor-pointer"
+                      aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg flex items-center justify-center text-[#8B7F72] hover:text-[#26201B] cursor-pointer"
                     >
                       {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                     </button>

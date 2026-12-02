@@ -7,18 +7,17 @@ const DEFAULT_APK_URL =
   'https://github.com/abadijayacopier/sidkediren/releases/latest/download/SID-Kediren-SmartDesa.apk';
 
 const DEFAULT_RELEASE = {
-  latestVersion: '3.2.0',
-  buildNumber: 3,
+  latestVersion: '3.2.1',
+  buildNumber: 4,
   forceUpdate: false,
-  releaseTitle: 'Smart Desa Kediren v3.2.0 — Tampilan Modern',
+  releaseTitle: 'Smart Desa Kediren v3.2.1 — Responsif & Stabilitas Penuh',
   apkUrl: DEFAULT_APK_URL,
   releaseDate: '2026-12-01',
   changelog: [
-    'Desain ulang UI/UX modern bergaya Super-App Gojek (Hijau segar, bersih & responsif)',
-    'Bar ringkasan cepat ala GoPay di bagian atas Dashboard Warga & Pengurus/RT',
-    'Grid 8 ikon layanan desa warna-warni (Surat, Lapor, AI Desa, Berita, APBDes, Posyandu, UMKM, Pengaturan)',
-    'Carousel kartu informasi interaktif & floating pill bottom navigation bar',
-    'Tetap dilengkapi Auto-Update In-App, Lonceng Notifikasi real-time & Icon HD Smart Desa Kediren',
+    'Perbaikan responsif penuh pada layar HP 320dp–360dp & dukungan skala teks besar tanpa overflow',
+    'Navigasi bawah otomatis bersembunyi saat keyboard muncul & state tab Chat AI/Lapor tetap terjaga',
+    'Validasi formulir Surat, Lapor & Buku Kas + konfirmasi keluar akun + berita dashboard dapat diketuk',
+    'Perbaikan warna Material 3 bebas ungu & peningkatan stabilitas download pembaruan in-app',
   ],
 };
 

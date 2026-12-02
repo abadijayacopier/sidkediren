@@ -85,6 +85,13 @@ class _ChatAiScreenState extends State<ChatAiScreen> {
     });
   }
 
+  Future<String> _ensureSessionCode() async {
+    if (_sessionCode.isEmpty) {
+      _sessionCode = await ApiService.getOrCreateChatSessionCode();
+    }
+    return _sessionCode;
+  }
+
   Future<void> _send(String text) async {
     final clean = text.trim();
     if (clean.isEmpty || _sending) return;
@@ -97,8 +104,9 @@ class _ChatAiScreenState extends State<ChatAiScreen> {
     _scrollToBottom();
 
     try {
+      final sessionCode = await _ensureSessionCode();
       final res = await ApiService.sendChatAi(
-        sessionCode: _sessionCode,
+        sessionCode: sessionCode,
         message: clean,
         pengirimNama: widget.user.name,
         pengirimNik: widget.user.nik,
@@ -108,7 +116,7 @@ class _ChatAiScreenState extends State<ChatAiScreen> {
         setState(() {
           _messages.add({
             'sender': 'AI',
-            'content': (res['reply'] ?? 'Maaf, coba beberapa saat lagi.').toString(),
+            'content': (res['reply'] ?? res['error'] ?? 'Maaf, coba beberapa saat lagi.').toString(),
           });
         });
       }
@@ -133,8 +141,9 @@ class _ChatAiScreenState extends State<ChatAiScreen> {
     if (_sending) return;
     setState(() => _sending = true);
     try {
+      final sessionCode = await _ensureSessionCode();
       final res = await ApiService.sendChatAi(
-        sessionCode: _sessionCode,
+        sessionCode: sessionCode,
         escalate: true,
         pengirimNama: widget.user.name,
         pengirimNik: widget.user.nik,
@@ -149,6 +158,15 @@ class _ChatAiScreenState extends State<ChatAiScreen> {
         });
         _scrollToBottom();
       }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Gagal menghubungkan ke Admin Desa. Periksa koneksi internet Anda.'),
+            backgroundColor: DesaColors.terracotta,
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -156,21 +174,40 @@ class _ChatAiScreenState extends State<ChatAiScreen> {
 
   Future<void> _openWa() async {
     try {
-      await launchUrl(
+      final ok = await launchUrl(
         Uri.parse('https://wa.me/6285655620979'),
         mode: LaunchMode.externalApplication,
       );
-    } catch (_) {}
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tidak dapat membuka WhatsApp.'),
+            backgroundColor: DesaColors.terracotta,
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Gagal membuka WhatsApp.'),
+            backgroundColor: DesaColors.terracotta,
+          ),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+
     return Column(
       children: [
         // Top Action Strip
         Container(
           color: DesaColors.ivorySurface,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
             children: [
               Expanded(
@@ -179,11 +216,14 @@ class _ChatAiScreenState extends State<ChatAiScreen> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: DesaColors.harvestGold,
                     side: const BorderSide(color: DesaColors.harvestGold),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   icon: const Icon(Icons.support_agent_rounded, size: 17),
                   label: Text(
                     _escalated ? 'Menunggu Admin Desa' : 'Hubungkan Admin Desa',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -235,7 +275,7 @@ class _ChatAiScreenState extends State<ChatAiScreen> {
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   constraints: BoxConstraints(
-                    maxWidth: MediaQuery.of(context).size.width * 0.8,
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.8,
                   ),
                   decoration: BoxDecoration(
                     color: isUser
@@ -277,57 +317,64 @@ class _ChatAiScreenState extends State<ChatAiScreen> {
           ),
         ),
 
-        // Quick Prompts
-        SizedBox(
-          height: 40,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            itemCount: _quickPrompts.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 6),
-            itemBuilder: (_, idx) => ActionChip(
-              backgroundColor: DesaColors.ivorySurface,
-              side: const BorderSide(color: DesaColors.border),
-              label: Text(
-                _quickPrompts[idx],
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: DesaColors.forest,
+        // Quick Prompts (dynamic height — safe at 1.3x+ text scale)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+          child: Row(
+            children: List.generate(_quickPrompts.length, (idx) {
+              return Padding(
+                padding: EdgeInsets.only(right: idx == _quickPrompts.length - 1 ? 0 : 6),
+                child: ActionChip(
+                  backgroundColor: DesaColors.ivorySurface,
+                  side: const BorderSide(color: DesaColors.border),
+                  label: Text(
+                    _quickPrompts[idx],
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: DesaColors.forest,
+                    ),
+                  ),
+                  onPressed: _sending ? null : () => _send(_quickPrompts[idx]),
                 ),
-              ),
-              onPressed: () => _send(_quickPrompts[idx]),
-            ),
+              );
+            }),
           ),
         ),
 
         // Input Composer
-        Container(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-          color: DesaColors.ivorySurface,
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _msgCtrl,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: _send,
-                  decoration: const InputDecoration(
-                    hintText: 'Tulis pertanyaan ke Asisten AI Desa...',
-                    isDense: true,
+        SafeArea(
+          top: false,
+          bottom: keyboardOpen,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+            color: DesaColors.ivorySurface,
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _msgCtrl,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: _send,
+                    decoration: const InputDecoration(
+                      hintText: 'Tulis pertanyaan ke Asisten AI Desa...',
+                      isDense: true,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              IconButton.filled(
-                onPressed: _sending ? null : () => _send(_msgCtrl.text),
-                style: IconButton.styleFrom(
-                  backgroundColor: DesaColors.forest,
-                  minimumSize: const Size(48, 48),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  onPressed: _sending ? null : () => _send(_msgCtrl.text),
+                  tooltip: 'Kirim pesan',
+                  style: IconButton.styleFrom(
+                    backgroundColor: DesaColors.forest,
+                    minimumSize: const Size(48, 48),
+                  ),
+                  icon: const Icon(Icons.send_rounded, color: Colors.white),
                 ),
-                icon: const Icon(Icons.send_rounded, color: Colors.white),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

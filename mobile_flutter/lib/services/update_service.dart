@@ -78,11 +78,11 @@ class UpdateService {
     try {
       final info = await PackageInfo.fromPlatform();
       return InstalledAppInfo(
-        version: info.version.isNotEmpty ? info.version : '3.2.0',
-        buildNumber: int.tryParse(info.buildNumber) ?? 3,
+        version: info.version.isNotEmpty ? info.version : '3.2.1',
+        buildNumber: int.tryParse(info.buildNumber) ?? 4,
       );
     } catch (_) {
-      return const InstalledAppInfo(version: '3.2.0', buildNumber: 3);
+      return const InstalledAppInfo(version: '3.2.1', buildNumber: 4);
     }
   }
 
@@ -169,12 +169,23 @@ class UpdateService {
 
       sink = apkFile.openWrite();
       var receivedBytes = 0;
+      var lastEmitTime = DateTime.fromMillisecondsSinceEpoch(0);
+      var lastEmitPct = -1;
 
-      await for (final chunk in response.stream) {
+      await for (final chunk in response.stream.timeout(const Duration(seconds: 30))) {
         sink.add(chunk);
         receivedBytes += chunk.length;
         final progress = totalBytes > 0 ? (receivedBytes / totalBytes).clamp(0.0, 1.0) : null;
-        onProgress(progress, receivedBytes, totalBytes);
+        final now = DateTime.now();
+        final currentPct = progress != null ? (progress * 100).floor() : -1;
+        final shouldEmit = now.difference(lastEmitTime).inMilliseconds >= 100 ||
+            (currentPct >= 0 && currentPct != lastEmitPct) ||
+            (totalBytes > 0 && receivedBytes >= totalBytes);
+        if (shouldEmit) {
+          lastEmitTime = now;
+          lastEmitPct = currentPct;
+          onProgress(progress, receivedBytes, totalBytes);
+        }
       }
 
       await sink.flush();

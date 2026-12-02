@@ -81,6 +81,7 @@ export async function createBerita(formData: FormData) {
   }
 
   revalidatePath('/admin/berita');
+  revalidatePath('/berita');
   revalidatePath('/');
   redirect('/admin/berita');
 }
@@ -117,6 +118,7 @@ export async function updateBerita(formData: FormData) {
   }
 
   revalidatePath('/admin/berita');
+  revalidatePath('/berita');
   revalidatePath('/');
   redirect('/admin/berita');
 }
@@ -127,6 +129,7 @@ export async function deleteBerita(id: number) {
       where: { id },
     });
     revalidatePath('/admin/berita');
+    revalidatePath('/berita');
     revalidatePath('/');
     return { success: true };
   } catch (error) {

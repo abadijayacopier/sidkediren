@@ -1,0 +1,16 @@
+# Flutter / Dart build & local tooling artifacts
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+build/
+pubspec.lock
+android/
+ios/
+linux/
+macos/
+web/
+windows/
+*.iml
+.idea/

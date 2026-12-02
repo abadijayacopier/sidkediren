@@ -627,7 +627,7 @@ export default function AdminTransparansiPage() {
                             paddingAngle={5}
                             dataKey="value"
                           >
-                            {[ '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6' ].map((color, index) => (
+                            {[ '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#0f766e' ].map((color, index) => (
                               <Cell key={`cell-${index}`} fill={color} />
                             ))}
                           </Pie>

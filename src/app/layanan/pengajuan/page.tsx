@@ -130,14 +130,14 @@ export default function PengajuanPage() {
     <div className="min-h-screen bg-[#f8f9ff] selection:bg-[#154212] selection:text-white text-[#0b1c30]">
       <Navbar profil={profil} />
 
-      <main className="pt-28 pb-24">
-        <div className="max-w-4xl mx-auto px-6">
+      <main className="pt-24 sm:pt-28 pb-24">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
           {/* Header */}
-          <div className="text-center mb-12">
+          <div className="text-center mb-8 sm:mb-12">
             <span className="inline-flex px-4 py-1.5 bg-[#2d5a27]/10 text-[#154212] rounded-full text-[10px] font-black uppercase tracking-widest mb-4">
               Layanan Mandiri Warga
             </span>
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight">
               Pengajuan Surat Online
             </h1>
             <p className="text-sm text-slate-500 mt-2 font-medium">
@@ -146,21 +146,21 @@ export default function PengajuanPage() {
           </div>
 
           {/* Step Progress Indicators */}
-          <div className="flex items-center justify-center gap-4 md:gap-8 mb-12">
+          <div className="flex items-center justify-center gap-3 sm:gap-4 md:gap-8 mb-8 sm:mb-12">
             <div className={`flex items-center gap-2 ${step >= 1 ? 'text-[#154212] font-black' : 'text-slate-300'}`}>
               <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${step >= 1 ? 'bg-[#154212] text-white' : 'bg-slate-100 text-slate-400'}`}>
                 1
               </div>
               <span className="hidden sm:inline text-xs uppercase tracking-widest">Verifikasi</span>
             </div>
-            <div className="w-12 h-0.5 bg-slate-200"></div>
+            <div className="w-8 sm:w-12 h-0.5 bg-slate-200"></div>
             <div className={`flex items-center gap-2 ${step >= 2 ? 'text-[#154212] font-black' : 'text-slate-300'}`}>
               <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${step >= 2 ? 'bg-[#154212] text-white' : 'bg-slate-100 text-slate-400'}`}>
                 2
               </div>
               <span className="hidden sm:inline text-xs uppercase tracking-widest">Formulir</span>
             </div>
-            <div className="w-12 h-0.5 bg-slate-200"></div>
+            <div className="w-8 sm:w-12 h-0.5 bg-slate-200"></div>
             <div className={`flex items-center gap-2 ${step >= 3 ? 'text-[#154212] font-black' : 'text-slate-300'}`}>
               <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${step >= 3 ? 'bg-[#154212] text-white' : 'bg-slate-100 text-slate-400'}`}>
                 3
@@ -171,39 +171,39 @@ export default function PengajuanPage() {
 
           {/* Error Alert Box */}
           {errorMsg && (
-            <div className="mb-8 p-5 bg-rose-50 border border-rose-100 rounded-3xl flex items-center gap-4 text-rose-600 animate-shake">
-              <XCircle className="shrink-0" size={24} />
+            <div className="mb-6 sm:mb-8 p-4 sm:p-5 bg-rose-50 border border-rose-100 rounded-3xl flex items-center gap-3 sm:gap-4 text-rose-600 animate-shake">
+              <XCircle className="shrink-0" size={22} />
               <div className="text-xs font-bold leading-relaxed">{errorMsg}</div>
             </div>
           )}
 
           {/* Main Card Container */}
-          <div className="bg-white rounded-[40px] border border-slate-100 shadow-xl overflow-hidden relative">
+          <div className="bg-white rounded-3xl sm:rounded-[40px] border border-slate-100 shadow-xl overflow-hidden relative">
             <div className="absolute top-0 right-0 w-48 h-48 batik-pattern opacity-[0.03] pointer-events-none" style={{ backgroundImage: batikPattern }}></div>
-            
-            <div className="p-8 md:p-12">
+
+            <div className="p-5 sm:p-8 md:p-12">
               {/* STEP 1: VERIFIKASI IDENTITAS */}
               {step === 1 && (
-                <form onSubmit={handleVerification} className="space-y-8">
+                <form onSubmit={handleVerification} className="space-y-6 sm:space-y-8">
                   <div className="space-y-2">
-                    <h2 className="text-xl font-extrabold text-slate-800 flex items-center gap-3">
-                      <ShieldCheck className="text-[#154212]" size={24} />
+                    <h2 className="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-3">
+                      <ShieldCheck className="text-[#154212] shrink-0" size={24} />
                       Langkah 1: Verifikasi Keamanan
                     </h2>
-                    <p className="text-xs text-slate-400 leading-relaxed font-medium">
+                    <p className="text-xs text-slate-500 leading-relaxed font-medium">
                       Pilih jenis surat dan masukkan detail kependudukan resmi Anda untuk memulai.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-6">
+                  <div className="grid grid-cols-1 gap-5 sm:gap-6">
                     {/* Select Jenis Surat */}
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-3">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">
                         Jenis Surat Keterangan
                       </label>
                       <select
                         required
-                        className="w-full px-6 py-5 bg-[#f8f9ff] border border-[#d3e4fe] rounded-2xl focus:ring-2 focus:ring-[#154212] focus:border-transparent text-sm font-bold text-slate-700 appearance-none cursor-pointer shadow-sm"
+                        className="w-full px-4 sm:px-6 py-4 bg-[#f8f9ff] border border-[#d3e4fe] rounded-2xl focus:ring-2 focus:ring-[#154212] focus:border-transparent text-sm font-bold text-slate-700 cursor-pointer shadow-sm"
                         onChange={handleTemplateChange}
                         value={selectedTemplate?.id || ''}
                       >
@@ -214,26 +214,27 @@ export default function PengajuanPage() {
                       </select>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                       {/* NIK Input */}
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-3">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">
                           Nomor Induk Kependudukan (NIK)
                         </label>
                         <input
                           type="text"
+                          inputMode="numeric"
                           maxLength={16}
                           required
                           placeholder="Masukkan NIK 16 digit Anda..."
                           value={nik}
                           onChange={(e) => setNik(e.target.value.replace(/\D/g, ''))}
-                          className="w-full px-6 py-5 bg-[#f8f9ff] border border-[#d3e4fe] rounded-2xl focus:ring-2 focus:ring-[#154212] focus:border-transparent text-sm font-bold text-[#0b1c30] placeholder:text-slate-300 shadow-sm font-mono tracking-wider"
+                          className="w-full px-4 sm:px-6 py-4 bg-[#f8f9ff] border border-[#d3e4fe] rounded-2xl focus:ring-2 focus:ring-[#154212] focus:border-transparent text-sm font-bold text-[#0b1c30] placeholder:text-slate-400 shadow-sm font-mono tracking-wider"
                         />
                       </div>
 
                       {/* Nama Ibu Kandung */}
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-3">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">
                           Nama Ibu Kandung
                         </label>
                         <input
@@ -242,17 +243,17 @@ export default function PengajuanPage() {
                           placeholder="Verifikasi nama ibu kandung sesuai KK..."
                           value={namaIbu}
                           onChange={(e) => setNamaIbu(e.target.value)}
-                          className="w-full px-6 py-5 bg-[#f8f9ff] border border-[#d3e4fe] rounded-2xl focus:ring-2 focus:ring-[#154212] focus:border-transparent text-sm font-bold text-[#0b1c30] placeholder:text-slate-300 shadow-sm"
+                          className="w-full px-4 sm:px-6 py-4 bg-[#f8f9ff] border border-[#d3e4fe] rounded-2xl focus:ring-2 focus:ring-[#154212] focus:border-transparent text-sm font-bold text-[#0b1c30] placeholder:text-slate-400 shadow-sm"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="pt-6 border-t border-slate-50 flex justify-end">
+                  <div className="pt-5 sm:pt-6 border-t border-slate-50 flex justify-end">
                     <button
                       type="submit"
                       disabled={loading}
-                      className="px-8 py-4 bg-[#154212] hover:bg-[#2d5a27] text-white rounded-2xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-emerald-950/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-3 disabled:opacity-50"
+                      className="w-full sm:w-auto justify-center px-8 py-4 bg-[#154212] hover:bg-[#2d5a27] text-white rounded-2xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-emerald-950/20 active:scale-95 transition-all flex items-center gap-3 disabled:opacity-50 cursor-pointer"
                     >
                       {loading ? 'Memproses...' : 'Mulai Pengisian'}
                       <ArrowRight size={16} />
@@ -263,21 +264,22 @@ export default function PengajuanPage() {
 
               {/* STEP 2: ISI FORMULIR SURAT */}
               {step === 2 && selectedTemplate && (
-                <form onSubmit={handleSubmit} className="space-y-8">
+                <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
                   <div className="space-y-2">
-                    <h2 className="text-xl font-extrabold text-slate-800 flex items-center gap-3">
-                      <FileText className="text-[#154212]" size={24} />
+                    <h2 className="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-3">
+                      <FileText className="text-[#154212] shrink-0" size={24} />
                       Langkah 2: Detail Informasi Surat
                     </h2>
-                    <p className="text-xs text-slate-400 leading-relaxed font-medium">
-                      Lengkapi data dinamis untuk format surat **{selectedTemplate.namaSurat}** di bawah ini.
+                    <p className="text-xs text-slate-500 leading-relaxed font-medium">
+                      Lengkapi data dinamis untuk format surat{' '}
+                      <strong className="text-slate-800">{selectedTemplate.namaSurat}</strong> di bawah ini.
                     </p>
                   </div>
 
                   <div className="space-y-6">
                     {/* Keperluan Pembuatan Surat */}
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-3">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">
                         Tujuan / Keperluan Surat <span className="text-rose-500">*</span>
                       </label>
                       <textarea
@@ -286,14 +288,14 @@ export default function PengajuanPage() {
                         placeholder="Contoh: Pengajuan pinjaman modal usaha di Bank BRI Cabang Magetan..."
                         value={keperluan}
                         onChange={(e) => setKeperluan(e.target.value)}
-                        className="w-full px-6 py-5 bg-[#f8f9ff] border border-[#d3e4fe] rounded-2xl focus:ring-2 focus:ring-[#154212] focus:border-transparent text-sm font-bold text-slate-700 placeholder:text-slate-300 shadow-sm resize-none"
+                        className="w-full px-4 sm:px-6 py-4 bg-[#f8f9ff] border border-[#d3e4fe] rounded-2xl focus:ring-2 focus:ring-[#154212] focus:border-transparent text-sm font-bold text-slate-700 placeholder:text-slate-400 shadow-sm resize-y"
                       />
                     </div>
 
                     {/* Dynamic Fields */}
                     {selectedTemplate.formSchema && (
-                      <div className="p-8 bg-slate-50/50 rounded-3xl border border-slate-100 space-y-4">
-                        <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest border-b border-slate-100 pb-3 mb-4">
+                      <div className="p-4 sm:p-6 bg-slate-50/70 rounded-3xl border border-slate-100 space-y-4">
+                        <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest border-b border-slate-200/60 pb-3 mb-4">
                           Variabel Tambahan Surat
                         </h3>
                         <DynamicForm
@@ -305,18 +307,18 @@ export default function PengajuanPage() {
                     )}
                   </div>
 
-                  <div className="pt-6 border-t border-slate-50 flex justify-between items-center">
+                  <div className="pt-5 sm:pt-6 border-t border-slate-50 flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="px-6 py-4 bg-slate-50 text-slate-500 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-slate-100 hover:text-slate-700 transition-all"
+                      className="w-full sm:w-auto px-6 py-4 bg-slate-100 text-slate-600 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-slate-200 hover:text-slate-800 transition-all cursor-pointer"
                     >
                       Kembali
                     </button>
                     <button
                       type="submit"
                       disabled={loading}
-                      className="px-8 py-4 bg-[#154212] hover:bg-[#2d5a27] text-white rounded-2xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-emerald-950/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-3 disabled:opacity-50"
+                      className="w-full sm:w-auto justify-center px-8 py-4 bg-[#154212] hover:bg-[#2d5a27] text-white rounded-2xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-emerald-950/20 active:scale-95 transition-all flex items-center gap-3 disabled:opacity-50 cursor-pointer"
                     >
                       {loading ? 'Mengirimkan...' : 'Kirim Pengajuan'}
                       <CheckCircle2 size={16} />
@@ -327,7 +329,7 @@ export default function PengajuanPage() {
 
               {/* STEP 3: SUKSES / RESI */}
               {step === 3 && (
-                <div className="py-8 text-center space-y-8 flex flex-col items-center">
+                <div className="py-4 sm:py-8 text-center space-y-6 sm:space-y-8 flex flex-col items-center">
                   <div className="w-20 h-20 bg-emerald-50 text-emerald-600 rounded-[30px] flex items-center justify-center shadow-inner animate-bounce">
                     <UserCheck size={40} />
                   </div>
@@ -342,42 +344,43 @@ export default function PengajuanPage() {
                   </div>
 
                   {/* Receipt Card */}
-                  <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 w-full max-w-md text-left space-y-4">
-                    <div className="flex justify-between items-center text-xs font-bold text-slate-400 pb-3 border-b border-slate-200/60 uppercase tracking-widest">
+                  <div className="p-5 sm:p-6 bg-slate-50 rounded-3xl border border-slate-100 w-full max-w-md text-left space-y-4">
+                    <div className="flex flex-wrap justify-between items-center gap-2 text-xs font-bold text-slate-400 pb-3 border-b border-slate-200/60 uppercase tracking-widest">
                       <span>Kode Tracking Anda</span>
-                      <span className="text-[#154212] font-mono tracking-normal">{successId}</span>
+                      <span className="text-[#154212] font-mono tracking-normal break-all">{successId}</span>
                     </div>
 
                     <div className="space-y-3">
-                      <div className="flex justify-between items-baseline">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Nama Pemohon</span>
-                        <span className="text-xs font-extrabold text-slate-700">{nik.substr(0, 4) + '**********' + nik.substr(14, 2)}</span>
+                      <div className="flex justify-between items-baseline gap-2">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">NIK Pemohon</span>
+                        <span className="text-xs font-extrabold text-slate-700 font-mono">{nik.slice(0, 4) + '**********' + nik.slice(14, 16)}</span>
                       </div>
-                      <div className="flex justify-between items-baseline">
+                      <div className="flex justify-between items-baseline gap-2">
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Format Surat</span>
-                        <span className="text-xs font-extrabold text-slate-700">{selectedTemplate?.namaSurat}</span>
+                        <span className="text-xs font-extrabold text-slate-700 text-right">{selectedTemplate?.namaSurat}</span>
                       </div>
-                      <div className="flex justify-between items-baseline">
+                      <div className="flex justify-between items-baseline gap-2">
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</span>
-                        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-600 text-[9px] font-black uppercase tracking-widest border border-amber-100 flex items-center gap-1">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-600 text-[9px] font-black uppercase tracking-widest border border-amber-100 items-center gap-1">
                           <Clock size={10} /> Pending
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-5 bg-[#eff4ff] border border-[#d3e4fe] rounded-2xl flex items-start gap-4 max-w-lg text-left">
+                  <div className="p-4 sm:p-5 bg-[#eff4ff] border border-[#d3e4fe] rounded-2xl flex items-start gap-3 sm:gap-4 max-w-lg text-left">
                     <HelpCircle className="text-blue-500 shrink-0 mt-0.5" size={20} />
                     <div className="space-y-1">
                       <p className="text-xs font-black text-[#0b1c30]">Apa langkah berikutnya?</p>
-                      <p className="text-[11px] text-slate-500 leading-relaxed font-medium">
+                      <p className="text-[11px] text-slate-600 leading-relaxed font-medium">
                         Admin desa akan melakukan verifikasi berkas dan mencetak surat dinas Anda dalam waktu 1x24 jam kerja. Anda akan menerima notifikasi jika surat siap diambil di Kantor Desa Kediren dengan membawa bukti fotokopi KK/KTP asli.
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-6 border-t border-slate-100 w-full flex justify-center gap-4">
+                  <div className="pt-5 sm:pt-6 border-t border-slate-100 w-full flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
                     <button
+                      type="button"
                       onClick={() => {
                         setStep(1);
                         setNik('');
@@ -387,13 +390,13 @@ export default function PengajuanPage() {
                         setDynamicValues({});
                         setErrorMsg('');
                       }}
-                      className="px-6 py-4 bg-[#154212] hover:bg-[#2d5a27] text-white rounded-2xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-emerald-950/20 hover:scale-[1.02] active:scale-95 transition-all"
+                      className="w-full sm:w-auto px-6 py-4 bg-[#154212] hover:bg-[#2d5a27] text-white rounded-2xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-emerald-950/20 active:scale-95 transition-all cursor-pointer"
                     >
                       Ajukan Surat Lain
                     </button>
                     <Link
                       href="/layanan"
-                      className="px-6 py-4 bg-white border border-slate-200 text-slate-600 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-slate-50 hover:text-slate-800 transition-all flex items-center gap-2"
+                      className="w-full sm:w-auto justify-center px-6 py-4 bg-white border border-slate-200 text-slate-600 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-slate-50 hover:text-slate-800 transition-all flex items-center gap-2"
                     >
                       Kembali ke Layanan <ExternalLink size={14} />
                     </Link>

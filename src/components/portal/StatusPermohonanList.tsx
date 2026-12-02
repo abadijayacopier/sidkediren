@@ -1,8 +1,17 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Eye, Edit2, Trash2, X, AlertCircle, Loader2, Clock, CheckCircle2, XCircle, Info } from 'lucide-react';
 import { cancelPermohonanSurat, updatePermohonanSurat } from '@/app/actions/warga';
+
+function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
 
 export default function StatusPermohonanList({ permohonan }: { permohonan: any[] }) {
   const [viewing, setViewing] = useState<any>(null);
@@ -13,6 +22,18 @@ export default function StatusPermohonanList({ permohonan }: { permohonan: any[]
   // Edit form states
   const [editFormData, setEditFormData] = useState<Record<string, string>>({});
   const [editKeperluan, setEditKeperluan] = useState('');
+
+  useEffect(() => {
+    if (!viewing && !editing) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setViewing(null);
+        setEditing(null);
+      }
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [viewing, editing]);
 
   const handleCancel = async (id: string) => {
     if (!confirm('Apakah Anda yakin ingin membatalkan permohonan ini?')) return;
@@ -28,7 +49,7 @@ export default function StatusPermohonanList({ permohonan }: { permohonan: any[]
   };
 
   const startEdit = (p: any) => {
-    const meta = p.metaData ? JSON.parse(p.metaData) : {};
+    const meta = safeParseJson<Record<string, string>>(p.metaData, {});
     setEditFormData(meta);
     setEditKeperluan(p.keperluan || '');
     setEditing(p);
@@ -53,22 +74,27 @@ export default function StatusPermohonanList({ permohonan }: { permohonan: any[]
   };
 
   if (permohonan.length === 0) {
-    return <div className="p-8 text-center text-slate-500 text-sm">Belum ada permohonan surat aktif.</div>;
+    return <div className="p-8 text-center text-[#6B6156] text-sm">Belum ada permohonan surat aktif.</div>;
   }
 
+  const viewingMeta = viewing ? safeParseJson<Record<string, any>>(viewing.metaData, {}) : {};
+  const editingSchema = editing
+    ? safeParseJson<any[]>(editing.masterSurat?.formSchema, [])
+    : [];
+
   return (
-    <div className="divide-y divide-slate-100">
+    <div className="divide-y divide-[#ECE5D8]">
       {permohonan.map((p) => {
         const isPending = p.status === 'Pending';
         const isApproved = p.status === 'Disetujui';
-        
+
         return (
-          <div key={p.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50 transition-colors">
-            <div className="flex-1">
-              <p className="font-bold text-slate-800 text-sm">{p.masterSurat.namaSurat}</p>
+          <div key={p.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 hover:bg-[#FAF6EE]/60 transition-colors">
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-[#26201B] text-sm break-words">{p.masterSurat.namaSurat}</p>
               <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                <p className="text-xs text-slate-500">{new Date(p.tanggalAjuan).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                <span className="text-slate-300">•</span>
+                <p className="text-xs text-[#6B6156]">{new Date(p.tanggalAjuan).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                <span className="text-[#C6B8A6]">•</span>
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${
                   isApproved ? 'bg-emerald-100 text-emerald-700' :
                   p.status === 'Ditolak' ? 'bg-rose-100 text-rose-700' :
@@ -81,7 +107,7 @@ export default function StatusPermohonanList({ permohonan }: { permohonan: any[]
                 </span>
               </div>
               {p.status === 'Ditolak' && p.keteranganBatal && (
-                <p className="text-[11px] text-rose-600 mt-2 bg-rose-50 p-2 rounded-lg inline-block font-medium">Alasan Penolakan: {p.keteranganBatal}</p>
+                <p className="text-[11px] text-rose-700 mt-2 bg-rose-50 p-2 rounded-lg inline-block font-medium">Alasan Penolakan: {p.keteranganBatal}</p>
               )}
               {p.status === 'Disetujui' && p.keteranganBatal && (
                 <div className="mt-2 inline-flex items-start gap-1.5 bg-emerald-50 border border-emerald-100 p-2 rounded-lg">
@@ -90,29 +116,35 @@ export default function StatusPermohonanList({ permohonan }: { permohonan: any[]
                 </div>
               )}
             </div>
-            
-            <div className="flex items-center gap-2 shrink-0">
-              <button 
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
                 onClick={() => setViewing(p)}
-                className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                aria-label={`Lihat detail ${p.masterSurat.namaSurat}`}
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-[#6B6156] hover:text-[#1B4332] hover:bg-[#E6F0EA] rounded-xl transition-colors cursor-pointer"
                 title="Lihat Detail"
               >
                 <Eye size={18} />
               </button>
-              
+
               {isPending && (
                 <>
-                  <button 
+                  <button
+                    type="button"
                     onClick={() => startEdit(p)}
-                    className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                    aria-label={`Edit pengajuan ${p.masterSurat.namaSurat}`}
+                    className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-[#6B6156] hover:text-[#2D6A4F] hover:bg-[#E8F3EC] rounded-xl transition-colors cursor-pointer"
                     title="Edit Pengajuan"
                   >
                     <Edit2 size={18} />
                   </button>
-                  <button 
+                  <button
+                    type="button"
                     onClick={() => handleCancel(p.id)}
                     disabled={deletingId === p.id}
-                    className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
+                    aria-label={`Batalkan pengajuan ${p.masterSurat.namaSurat}`}
+                    className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-[#6B6156] hover:text-[#B8502A] hover:bg-[#FAEDE7] rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
                     title="Batalkan Pengajuan"
                   >
                     {deletingId === p.id ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />}
@@ -126,39 +158,55 @@ export default function StatusPermohonanList({ permohonan }: { permohonan: any[]
 
       {/* VIEW MODAL */}
       {viewing && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="font-bold text-slate-800 text-lg">Detail Permohonan</h3>
-              <button onClick={() => setViewing(null)} className="text-slate-400 hover:text-slate-600 p-2"><X size={20} /></button>
+        <div
+          className="fixed inset-0 bg-[#1B1713]/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setViewing(null);
+          }}
+        >
+          <div className="bg-[#FFFDF8] rounded-3xl w-full max-w-lg max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden border border-[#E3DAC8]">
+            <div className="p-5 sm:p-6 border-b border-[#ECE5D8] flex items-center justify-between shrink-0">
+              <h3 className="font-serif font-bold text-[#26201B] text-lg">Detail Permohonan</h3>
+              <button
+                type="button"
+                onClick={() => setViewing(null)}
+                aria-label="Tutup detail permohonan"
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-[#6B6156] hover:text-[#26201B] hover:bg-[#F6F2EA] cursor-pointer"
+              >
+                <X size={20} />
+              </button>
             </div>
-            <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+            <div className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
               <div>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Jenis Surat</p>
-                <p className="text-sm font-bold text-slate-700 mt-1">{viewing.masterSurat.namaSurat}</p>
+                <p className="text-[10px] font-bold text-[#8C7F70] uppercase tracking-widest">Jenis Surat</p>
+                <p className="text-sm font-bold text-[#26201B] mt-1">{viewing.masterSurat.namaSurat}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Keperluan</p>
-                <p className="text-sm font-medium text-slate-700 mt-1">{viewing.keperluan}</p>
+                <p className="text-[10px] font-bold text-[#8C7F70] uppercase tracking-widest">Keperluan</p>
+                <p className="text-sm font-medium text-[#26201B] mt-1">{viewing.keperluan}</p>
               </div>
-              <div className="pt-4 border-t border-slate-100">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Data Formulir</p>
-                {viewing.metaData && Object.keys(JSON.parse(viewing.metaData)).length > 0 ? (
+              <div className="pt-4 border-t border-[#ECE5D8]">
+                <p className="text-[10px] font-bold text-[#8C7F70] uppercase tracking-widest mb-3">Data Formulir</p>
+                {Object.keys(viewingMeta).length > 0 ? (
                   <div className="space-y-3">
-                    {Object.entries(JSON.parse(viewing.metaData)).map(([key, val]: any) => (
-                      <div key={key} className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                        <p className="text-[10px] font-bold text-slate-500 uppercase">{key.replace(/([A-Z])/g, ' $1')}</p>
-                        <p className="text-sm font-bold text-slate-800 mt-1">{val}</p>
+                    {Object.entries(viewingMeta).map(([key, val]: any) => (
+                      <div key={key} className="bg-[#F6F2EA] p-3 rounded-xl border border-[#E3DAC8]">
+                        <p className="text-[10px] font-bold text-[#6B6156] uppercase">{key.replace(/([A-Z])/g, ' $1')}</p>
+                        <p className="text-sm font-bold text-[#26201B] mt-1 break-words">{String(val)}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500">Tidak ada data tambahan.</p>
+                  <p className="text-xs text-[#6B6156]">Tidak ada data tambahan.</p>
                 )}
               </div>
             </div>
-            <div className="p-4 bg-slate-50 border-t border-slate-100 text-right">
-              <button onClick={() => setViewing(null)} className="px-6 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold text-sm hover:bg-slate-50 transition-colors">
+            <div className="p-4 bg-[#FAF6EE] border-t border-[#ECE5D8] text-right shrink-0">
+              <button
+                type="button"
+                onClick={() => setViewing(null)}
+                className="px-6 py-2.5 bg-[#FFFDF8] border border-[#E3DAC8] text-[#26201B] rounded-xl font-bold text-sm hover:bg-[#F6F2EA] transition-colors cursor-pointer"
+              >
                 Tutup
               </button>
             </div>
@@ -168,64 +216,79 @@ export default function StatusPermohonanList({ permohonan }: { permohonan: any[]
 
       {/* EDIT MODAL */}
       {editing && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <form onSubmit={handleUpdate} className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="font-bold text-slate-800 text-lg">Edit Permohonan</h3>
-              <button type="button" onClick={() => setEditing(null)} className="text-slate-400 hover:text-slate-600 p-2"><X size={20} /></button>
+        <div
+          className="fixed inset-0 bg-[#1B1713]/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditing(null);
+          }}
+        >
+          <form onSubmit={handleUpdate} className="bg-[#FFFDF8] rounded-3xl w-full max-w-lg max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden border border-[#E3DAC8]">
+            <div className="p-5 sm:p-6 border-b border-[#ECE5D8] flex items-center justify-between shrink-0">
+              <h3 className="font-serif font-bold text-[#26201B] text-lg">Edit Permohonan</h3>
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                aria-label="Tutup edit permohonan"
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-[#6B6156] hover:text-[#26201B] hover:bg-[#F6F2EA] cursor-pointer"
+              >
+                <X size={20} />
+              </button>
             </div>
-            <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
-              
-              <div className="bg-amber-50 text-amber-700 p-3 rounded-xl flex items-start gap-3 text-xs mb-4">
+            <div className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
+              <div className="bg-[#FBF3E0] text-[#9A6714] border border-[#C68B2C]/30 p-3 rounded-xl flex items-start gap-3 text-xs">
                 <AlertCircle size={16} className="shrink-0 mt-0.5" />
                 <p>Hanya permohonan dengan status PENDING yang dapat diubah.</p>
               </div>
 
-              {/* Dynamic form fields from masterSchema */}
-              {editing.masterSurat.formSchema && JSON.parse(editing.masterSurat.formSchema).length > 0 && (
-                JSON.parse(editing.masterSurat.formSchema).map((field: any) => (
-                  <div key={field.name} className="space-y-2">
-                    <label className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">
-                      {field.label} {field.required && <span className="text-red-500">*</span>}
-                    </label>
-                    {field.type === 'textarea' ? (
-                      <textarea
-                        required={field.required}
-                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 text-sm min-h-[80px]"
-                        value={editFormData[field.name] || ''}
-                        onChange={(e) => setEditFormData({...editFormData, [field.name]: e.target.value})}
-                      />
-                    ) : (
-                      <input
-                        type={field.type || 'text'}
-                        required={field.required}
-                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 text-sm"
-                        value={editFormData[field.name] || ''}
-                        onChange={(e) => setEditFormData({...editFormData, [field.name]: e.target.value})}
-                      />
-                    )}
-                  </div>
-                ))
-              )}
+              {editingSchema.map((field: any, idx: number) => (
+                <div key={field.name || idx} className="space-y-2">
+                  <label className="text-[10px] font-bold text-[#6B6156] uppercase tracking-wider block">
+                    {field.label} {field.required && <span className="text-[#B8502A]">*</span>}
+                  </label>
+                  {field.type === 'textarea' ? (
+                    <textarea
+                      required={field.required}
+                      className="w-full px-4 py-2.5 bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4332]/25 focus:border-[#1B4332] text-sm min-h-[80px]"
+                      value={editFormData[field.name] || ''}
+                      onChange={(e) => setEditFormData({ ...editFormData, [field.name]: e.target.value })}
+                    />
+                  ) : (
+                    <input
+                      type={field.type || 'text'}
+                      required={field.required}
+                      className="w-full px-4 py-2.5 bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4332]/25 focus:border-[#1B4332] text-sm"
+                      value={editFormData[field.name] || ''}
+                      onChange={(e) => setEditFormData({ ...editFormData, [field.name]: e.target.value })}
+                    />
+                  )}
+                </div>
+              ))}
 
-              <div className="space-y-2 pt-4 border-t border-slate-100">
-                <label className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">
-                  Keperluan <span className="text-red-500">*</span>
+              <div className="space-y-2 pt-4 border-t border-[#ECE5D8]">
+                <label className="text-[10px] font-bold text-[#6B6156] uppercase tracking-wider block">
+                  Keperluan <span className="text-[#B8502A]">*</span>
                 </label>
                 <textarea
                   required
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 text-sm min-h-[80px]"
+                  className="w-full px-4 py-2.5 bg-[#F6F2EA] border border-[#E3DAC8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1B4332]/25 focus:border-[#1B4332] text-sm min-h-[80px]"
                   value={editKeperluan}
                   onChange={(e) => setEditKeperluan(e.target.value)}
                 />
               </div>
-
             </div>
-            <div className="p-6 bg-slate-50 border-t border-slate-100 flex gap-3">
-              <button type="button" onClick={() => setEditing(null)} className="flex-1 py-3 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold text-sm hover:bg-slate-100 transition-colors">
+            <div className="p-5 sm:p-6 bg-[#FAF6EE] border-t border-[#ECE5D8] flex gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className="flex-1 py-3 bg-[#FFFDF8] border border-[#E3DAC8] text-[#6B6156] rounded-xl font-bold text-sm hover:bg-[#F6F2EA] transition-colors cursor-pointer"
+              >
                 Batal
               </button>
-              <button type="submit" disabled={loading} className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold text-sm hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex-1 py-3 bg-[#1B4332] text-[#FFFDF8] rounded-xl font-bold text-sm hover:bg-[#2D6A4F] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+              >
                 {loading && <Loader2 size={16} className="animate-spin" />}
                 Simpan Perubahan
               </button>

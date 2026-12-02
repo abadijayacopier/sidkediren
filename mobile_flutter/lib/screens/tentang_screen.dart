@@ -22,7 +22,7 @@ class TentangScreen extends StatefulWidget {
 
 class _TentangScreenState extends State<TentangScreen> {
   String _serverUrl = ApiService.defaultBaseUrl;
-  InstalledAppInfo _installed = const InstalledAppInfo(version: '3.1.0', buildNumber: 2);
+  InstalledAppInfo _installed = const InstalledAppInfo(version: '3.2.1', buildNumber: 4);
   AppReleaseInfo? _latestRelease;
   bool _hasUpdate = false;
   bool _checkingUpdate = false;
@@ -46,6 +46,7 @@ class _TentangScreenState extends State<TentangScreen> {
   }
 
   Future<void> _manualCheckUpdate() async {
+    if (_checkingUpdate) return;
     setState(() => _checkingUpdate = true);
     final check = await UpdateService.checkForUpdate();
     if (!mounted) return;
@@ -77,11 +78,55 @@ class _TentangScreenState extends State<TentangScreen> {
 
   Future<void> _launchUri(String url) async {
     try {
-      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    } catch (_) {}
+      final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tidak dapat membuka aplikasi tujuan pada perangkat ini.'),
+            backgroundColor: DesaColors.terracotta,
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Gagal membuka tautan eksternal.'),
+            backgroundColor: DesaColors.terracotta,
+          ),
+        );
+      }
+    }
   }
 
-  Future<void> _logout() async {
+  Future<void> _confirmAndLogout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: DesaColors.ivorySurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text(
+          'Keluar dari Akun?',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+        ),
+        content: Text(
+          'Sesi login ${widget.user?.name ?? ''} akan diakhiri. Anda dapat masuk kembali kapan saja.',
+          style: const TextStyle(fontSize: 13, color: DesaColors.mutedInk, height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal', style: TextStyle(color: DesaColors.mutedInk)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: DesaColors.terracotta),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Ya, Keluar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
     await ApiService.logout();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
@@ -94,14 +139,14 @@ class _TentangScreenState extends State<TentangScreen> {
   Widget build(BuildContext context) {
     final changelog = _latestRelease?.changelog ??
         const [
-          'Icon aplikasi modern HD resmi Smart Desa Kediren',
-          'Popup Pembaruan otomatis lengkap dengan progress download 0–100%',
-          'Lonceng Notifikasi real-time di Dashboard (Pembaruan, Surat, Lapor & Berita)',
-          'Menu Pengaturan & Cek Pembaruan Aplikasi beserta detail Apa yang Baru',
+          'Perbaikan responsif penuh pada layar HP 320dp–360dp & skala font besar',
+          'Navigasi bottom bar otomatis bersembunyi saat keyboard muncul & state tab terjaga',
+          'Validasi formulir Surat, Lapor & Kas + konfirmasi keluar akun lebih aman',
+          'Auto-Update In-App (0–100%), Lonceng Notifikasi & Icon HD Smart Desa Kediren',
         ];
 
     final content = ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, widget.isStandalone ? 28 : 104),
       children: [
         // App Identity Banner with Modern HD Smart Desa Icon
         Container(
@@ -176,19 +221,25 @@ class _TentangScreenState extends State<TentangScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
                 children: [
                   const Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.system_update_rounded, color: DesaColors.forest, size: 20),
                       SizedBox(width: 8),
-                      Text(
-                        'Pembaruan Aplikasi',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          color: DesaColors.ink,
+                      Flexible(
+                        child: Text(
+                          'Pembaruan Aplikasi',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: DesaColors.ink,
+                          ),
                         ),
                       ),
                     ],
@@ -203,6 +254,8 @@ class _TentangScreenState extends State<TentangScreen> {
                       _hasUpdate
                           ? 'Tersedia v${_latestRelease?.latestVersion ?? ''}'
                           : 'Versi Terbaru',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
@@ -278,21 +331,32 @@ class _TentangScreenState extends State<TentangScreen> {
 
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton.icon(
+                child: ElevatedButton(
                   onPressed: _checkingUpdate ? null : _manualCheckUpdate,
-                  icon: _checkingUpdate
-                      ? const SizedBox(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (_checkingUpdate)
+                        const SizedBox(
                           width: 17,
                           height: 17,
                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
-                      : Icon(_hasUpdate ? Icons.download_rounded : Icons.refresh_rounded),
-                  label: Text(
-                    _checkingUpdate
-                        ? 'Memeriksa Server...'
-                        : _hasUpdate
-                            ? 'Unduh & Pasang Pembaruan Sekarang'
-                            : 'Cek Pembaruan Aplikasi',
+                      else
+                        Icon(_hasUpdate ? Icons.download_rounded : Icons.refresh_rounded, size: 19),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          _checkingUpdate
+                              ? 'Memeriksa Server...'
+                              : _hasUpdate
+                                  ? 'Unduh & Pasang Pembaruan'
+                                  : 'Cek Pembaruan Aplikasi',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -317,12 +381,14 @@ class _TentangScreenState extends State<TentangScreen> {
                 children: [
                   Icon(Icons.verified_rounded, color: DesaColors.harvestGold, size: 20),
                   SizedBox(width: 8),
-                  Text(
-                    'Pengembang Aplikasi',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: DesaColors.mutedInk,
+                  Expanded(
+                    child: Text(
+                      'Pengembang Aplikasi',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: DesaColors.mutedInk,
+                      ),
                     ),
                   ),
                 ],
@@ -352,12 +418,14 @@ class _TentangScreenState extends State<TentangScreen> {
                   children: [
                     Icon(Icons.phone_in_talk_rounded, color: DesaColors.harvestGold, size: 18),
                     SizedBox(width: 8),
-                    Text(
-                      'WhatsApp / Telepon: 085655620979',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: DesaColors.ink,
+                    Expanded(
+                      child: Text(
+                        'WhatsApp / Telepon: 085655620979',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          color: DesaColors.ink,
+                        ),
                       ),
                     ),
                   ],
@@ -367,26 +435,55 @@ class _TentangScreenState extends State<TentangScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: ElevatedButton.icon(
+                    child: ElevatedButton(
                       onPressed: () => _launchUri('https://wa.me/6285655620979'),
-                      icon: const Icon(Icons.chat_rounded, size: 18),
-                      label: const Text('Chat WhatsApp'),
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.chat_rounded, size: 17),
+                          SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              'WhatsApp',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: OutlinedButton.icon(
+                    child: OutlinedButton(
                       onPressed: () => _launchUri('tel:085655620979'),
                       style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(48, 50),
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                         foregroundColor: DesaColors.forest,
-                        side: const BorderSide(color: DesaColors.forest),
+                        side: const BorderSide(color: DesaColors.forest, width: 1.4),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(28),
                         ),
                       ),
-                      icon: const Icon(Icons.call_rounded, size: 18),
-                      label: const Text('Telepon'),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.call_rounded, size: 17),
+                          SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              'Telepon',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -415,10 +512,14 @@ class _TentangScreenState extends State<TentangScreen> {
                   children: [
                     const Text(
                       'Server Cloud Desa Terhubung',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
                     ),
                     Text(
                       _serverUrl,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 11.5, color: DesaColors.mutedInk),
                     ),
                   ],
@@ -434,16 +535,29 @@ class _TentangScreenState extends State<TentangScreen> {
 
         if (widget.user != null) ...[
           const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: _logout,
+          OutlinedButton(
+            onPressed: _confirmAndLogout,
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(48, 50),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               foregroundColor: DesaColors.terracotta,
-              side: const BorderSide(color: DesaColors.terracotta),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              side: const BorderSide(color: DesaColors.terracotta, width: 1.4),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
             ),
-            icon: const Icon(Icons.logout_rounded),
-            label: Text('Keluar (${widget.user!.name})'),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.logout_rounded, size: 19),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Keluar (${widget.user!.name})',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ],
@@ -452,7 +566,7 @@ class _TentangScreenState extends State<TentangScreen> {
     if (widget.isStandalone) {
       return Scaffold(
         appBar: AppBar(title: const Text('Pengaturan & Tentang Aplikasi')),
-        body: content,
+        body: SafeArea(top: false, child: content),
       );
     }
 

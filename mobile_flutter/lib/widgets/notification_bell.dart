@@ -112,7 +112,6 @@ class _NotificationBellState extends State<NotificationBell> {
   }
 
   void _openSheet() {
-    _loadNotifications();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -121,96 +120,115 @@ class _NotificationBellState extends State<NotificationBell> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) {
+        var initialRefreshTriggered = false;
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
-            return DraggableScrollableSheet(
-              expand: false,
-              initialChildSize: 0.72,
-              minChildSize: 0.45,
-              maxChildSize: 0.92,
-              builder: (_, scrollCtrl) {
-                return Column(
-                  children: [
-                    const SizedBox(height: 10),
-                    Container(
-                      width: 42,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: DesaColors.border,
-                        borderRadius: BorderRadius.circular(10),
+            if (!initialRefreshTriggered) {
+              initialRefreshTriggered = true;
+              _loadNotifications().then((_) {
+                if (ctx.mounted) setSheetState(() {});
+              });
+            }
+            return SafeArea(
+              top: false,
+              child: DraggableScrollableSheet(
+                expand: false,
+                initialChildSize: 0.72,
+                minChildSize: 0.45,
+                maxChildSize: 0.92,
+                builder: (_, scrollCtrl) {
+                  return Column(
+                    children: [
+                      const SizedBox(height: 10),
+                      Container(
+                        width: 42,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: DesaColors.border,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 14, 12, 10),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.notifications_active_rounded,
-                              color: DesaColors.forest, size: 22),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text(
-                              'Notifikasi Smart Desa',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                color: DesaColors.ink,
-                              ),
-                            ),
-                          ),
-                          if (_unreadCount > 0)
-                            TextButton(
-                              onPressed: () async {
-                                await _markAllRead();
-                                setSheetState(() {});
-                              },
-                              child: const Text(
-                                'Tandai Dibaca',
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.notifications_active_rounded,
+                                color: DesaColors.forest, size: 22),
+                            const SizedBox(width: 8),
+                            const Expanded(
+                              child: Text(
+                                'Notifikasi Smart Desa',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w800,
-                                  color: DesaColors.leaf,
+                                  color: DesaColors.ink,
                                 ),
                               ),
                             ),
-                          IconButton(
-                            onPressed: () async {
-                              await _loadNotifications();
-                              setSheetState(() {});
-                            },
-                            icon: const Icon(Icons.refresh_rounded, color: DesaColors.forest),
-                          ),
-                        ],
+                            if (_unreadCount > 0)
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                  minimumSize: const Size(0, 36),
+                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                onPressed: () async {
+                                  await _markAllRead();
+                                  if (ctx.mounted) setSheetState(() {});
+                                },
+                                child: const Text(
+                                  'Tandai Dibaca',
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: DesaColors.leaf,
+                                  ),
+                                ),
+                              ),
+                            IconButton(
+                              tooltip: 'Muat ulang notifikasi',
+                              onPressed: () async {
+                                await _loadNotifications();
+                                if (ctx.mounted) setSheetState(() {});
+                              },
+                              icon: const Icon(Icons.refresh_rounded, color: DesaColors.forest),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const Divider(height: 1, color: DesaColors.border),
-                    Expanded(
-                      child: _loading && _items.isEmpty
-                          ? const Center(
-                              child: CircularProgressIndicator(color: DesaColors.forest),
-                            )
-                          : _items.isEmpty
-                              ? const Center(
-                                  child: Padding(
-                                    padding: EdgeInsets.all(24),
-                                    child: Text(
-                                      'Belum ada notifikasi terbaru dari Desa Kediren.',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: DesaColors.mutedInk,
+                      const Divider(height: 1, color: DesaColors.border),
+                      Expanded(
+                        child: _loading && _items.isEmpty
+                            ? const Center(
+                                child: CircularProgressIndicator(color: DesaColors.forest),
+                              )
+                            : _items.isEmpty
+                                ? const Center(
+                                    child: Padding(
+                                      padding: EdgeInsets.all(24),
+                                      child: Text(
+                                        'Belum ada notifikasi terbaru dari Desa Kediren.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: DesaColors.mutedInk,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                )
-                              : ListView.separated(
-                                  controller: scrollCtrl,
-                                  padding: const EdgeInsets.all(14),
-                                  itemCount: _items.length,
-                                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                                  itemBuilder: (_, idx) {
-                                    final item = _items[idx];
-                                    final id = (item['id'] ?? '$idx').toString();
-                                    final type = (item['type'] ?? 'BERITA').toString();
-                                    final isUnread = !_readIds.contains(id);
+                                  )
+                                : ListView.separated(
+                                    controller: scrollCtrl,
+                                    padding: const EdgeInsets.all(14),
+                                    itemCount: _items.length,
+                                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                                    itemBuilder: (_, idx) {
+                                      final item = _items[idx];
+                                      final id = (item['id'] ?? '$idx').toString();
+                                      final type = (item['type'] ?? 'BERITA').toString();
+                                      final isUnread = !_readIds.contains(id);
 
                                     return InkWell(
                                       borderRadius: BorderRadius.circular(18),
@@ -325,6 +343,7 @@ class _NotificationBellState extends State<NotificationBell> {
                   ],
                 );
               },
+              ),
             );
           },
         );

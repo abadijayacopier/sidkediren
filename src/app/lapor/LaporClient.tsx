@@ -107,15 +107,15 @@ export default function LaporClient({
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-20 space-y-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-20 space-y-8">
       {/* Hero Banner */}
-      <section className="rounded-3xl bg-[#1B4332] text-[#FFFDF8] p-7 sm:p-10 border border-[#2D6A4F] shadow-lg relative overflow-hidden">
+      <section className="rounded-3xl bg-[#1B4332] text-[#FFFDF8] p-5 sm:p-10 border border-[#2D6A4F] shadow-lg relative overflow-hidden">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C68B2C]/25 border border-[#E8B85C]/40 text-[#FBF3E0] text-xs font-bold">
               <Megaphone size={14} className="text-[#E8B85C]" /> LAPOR! Smart Desa Kediren
             </span>
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold leading-tight">
+            <h1 className="font-serif text-2xl sm:text-4xl font-bold leading-tight">
               Layanan Aspirasi &amp; Pengaduan Warga Online
             </h1>
             <p className="text-sm text-[#D8E8DF]/90 leading-relaxed">
@@ -123,11 +123,11 @@ export default function LaporClient({
             </p>
           </div>
 
-          <div className="inline-flex p-1.5 rounded-2xl bg-black/25 border border-white/15 shrink-0 self-start">
+          <div className="grid grid-cols-2 sm:inline-flex p-1.5 rounded-2xl bg-black/25 border border-white/15 shrink-0 w-full sm:w-auto self-stretch sm:self-start gap-1">
             <button
               type="button"
               onClick={() => setActiveTab('kirim')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              className={`px-3 sm:px-4 py-2.5 min-h-[40px] rounded-xl text-xs font-bold transition-colors cursor-pointer text-center ${
                 activeTab === 'kirim'
                   ? 'bg-[#FFFDF8] text-[#1B4332]'
                   : 'text-[#D8E8DF] hover:text-white'
@@ -138,7 +138,7 @@ export default function LaporClient({
             <button
               type="button"
               onClick={() => setActiveTab('lacak')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              className={`px-3 sm:px-4 py-2.5 min-h-[40px] rounded-xl text-xs font-bold transition-colors cursor-pointer text-center ${
                 activeTab === 'lacak'
                   ? 'bg-[#FFFDF8] text-[#1B4332]'
                   : 'text-[#D8E8DF] hover:text-white'
@@ -156,9 +156,9 @@ export default function LaporClient({
           {activeTab === 'kirim' ? (
             <form
               onSubmit={handleSubmit}
-              className="bg-[#FFFDF8] p-6 sm:p-8 rounded-3xl border border-[#E3DAC8] shadow-sm space-y-5"
+              className="bg-[#FFFDF8] p-5 sm:p-8 rounded-3xl border border-[#E3DAC8] shadow-sm space-y-5"
             >
-              <div className="flex items-center justify-between border-b border-[#ECE5D8] pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECE5D8] pb-4">
                 <h2 className="font-serif text-lg font-bold text-[#26201B]">Formulir Laporan Warga</h2>
                 <span className="text-[11px] font-bold text-[#2D6A4F] inline-flex items-center gap-1">
                   <ShieldCheck size={14} /> Terenkripsi Neon DB
@@ -323,11 +323,11 @@ export default function LaporClient({
               </button>
             </form>
           ) : (
-            <div className="bg-[#FFFDF8] p-6 sm:p-8 rounded-3xl border border-[#E3DAC8] shadow-sm space-y-5">
+            <div className="bg-[#FFFDF8] p-5 sm:p-8 rounded-3xl border border-[#E3DAC8] shadow-sm space-y-5">
               <h2 className="font-serif text-lg font-bold text-[#26201B]">
                 Lacak Status Tiket Pengaduan
               </h2>
-              <form onSubmit={handleTrack} className="flex gap-2.5">
+              <form onSubmit={handleTrack} className="flex flex-col sm:flex-row gap-2.5">
                 <div className="relative flex-1">
                   <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8B7F72]" />
                   <input
@@ -335,27 +335,28 @@ export default function LaporClient({
                     value={kodeCari}
                     onChange={(e) => setKodeCari(e.target.value)}
                     placeholder="Masukkan kode tiket, contoh: LPR-2026-1234"
+                    aria-label="Kode tiket pengaduan"
                     className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F6F2EA] border border-[#E3DAC8] text-xs font-mono font-bold text-[#26201B]"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={tracking}
-                  className="px-5 py-3 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-[#FFFDF8] text-xs font-bold cursor-pointer"
+                  className="px-5 py-3 min-h-[42px] rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-[#FFFDF8] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0 w-full sm:w-auto"
                 >
                   {tracking ? <Loader2 size={15} className="animate-spin" /> : 'Lacak'}
                 </button>
               </form>
 
               {trackedResult === null && (
-                <div className="p-5 rounded-2xl bg-[#FAEDE7] border border-[#B8502A]/25 text-xs font-bold text-[#B8502A] flex items-center gap-2">
-                  <AlertTriangle size={16} /> Kode tiket tidak ditemukan. Periksa kembali penulisan kode Anda.
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#FAEDE7] border border-[#B8502A]/25 text-xs font-bold text-[#B8502A] flex items-center gap-2">
+                  <AlertTriangle size={16} className="shrink-0" /> Kode tiket tidak ditemukan. Periksa kembali penulisan kode Anda.
                 </div>
               )}
 
               {trackedResult && (
                 <div className="p-5 rounded-2xl bg-[#F6F2EA] border border-[#E3DAC8] space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-xs font-extrabold text-[#1B4332]">
                       {trackedResult.kodeTiket}
                     </span>
@@ -385,8 +386,8 @@ export default function LaporClient({
 
         {/* Right: Recent Public Reports Transparency Feed */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="bg-[#FFFDF8] p-6 rounded-3xl border border-[#E3DAC8] shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-[#ECE5D8] pb-3">
+          <div className="bg-[#FFFDF8] p-5 sm:p-6 rounded-3xl border border-[#E3DAC8] shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ECE5D8] pb-3">
               <h3 className="font-serif font-bold text-[#26201B] text-base flex items-center gap-2">
                 <MessageSquareText size={18} className="text-[#C68B2C]" />
                 Laporan Warga Terbaru
@@ -405,12 +406,12 @@ export default function LaporClient({
                     key={r.id}
                     className="p-4 rounded-2xl bg-[#F6F2EA] border border-[#E3DAC8] space-y-2"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono font-bold text-[#1B4332]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono font-bold text-[#1B4332] break-words">
                         {r.kodeTiket} · {r.kategori}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                           r.status === 'Selesai'
                             ? 'bg-[#E6F0EA] text-[#1B4332]'
                             : r.status === 'Diproses'
@@ -422,12 +423,12 @@ export default function LaporClient({
                       </span>
                     </div>
                     <p className="text-xs font-bold text-[#26201B]">{r.judul}</p>
-                    <div className="flex items-center justify-between text-[10px] text-[#6B6156]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#6B6156]">
                       <span className="inline-flex items-center gap-1">
-                        <MapPin size={11} /> {r.dusun || r.lokasi || 'Desa Kediren'}
+                        <MapPin size={11} className="shrink-0" /> {r.dusun || r.lokasi || 'Desa Kediren'}
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Clock size={11} /> {new Date(r.createdAt).toLocaleDateString('id-ID')}
+                        <Clock size={11} className="shrink-0" /> {new Date(r.createdAt).toLocaleDateString('id-ID')}
                       </span>
                     </div>
                   </div>
@@ -435,9 +436,9 @@ export default function LaporClient({
               </div>
             )}
 
-            <div className="pt-2 border-t border-[#ECE5D8] flex items-center justify-between text-xs">
+            <div className="pt-2 border-t border-[#ECE5D8] flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-[#6B6156]">Butuh surat resmi?</span>
-              <Link href="/login" className="font-bold text-[#1B4332] hover:underline">
+              <Link href="/login?tab=warga" className="font-bold text-[#1B4332] hover:underline">
                 Masuk Portal Warga →
               </Link>
             </div>

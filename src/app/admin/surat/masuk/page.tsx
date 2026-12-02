@@ -220,10 +220,11 @@ export default function SuratMasukPage() {
           {['Semua', 'Belum Diproses', 'Dalam Proses', 'Selesai'].map((st) => (
             <button
               key={st}
+              type="button"
               onClick={() => setFilterDisposisi(st)}
-              className={`flex-1 md:flex-initial px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all border ${
+              className={`flex-1 md:flex-initial px-4 sm:px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all border ${
                 filterDisposisi === st 
-                  ? 'bg-slate-800 border-slate-850 text-white shadow-lg' 
+                  ? 'bg-slate-800 border-slate-800 text-white shadow-lg' 
                   : 'bg-slate-50 border-slate-100 text-slate-400 hover:bg-slate-100'
               }`}
             >
@@ -417,7 +418,7 @@ export default function SuratMasukPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Nomor Surat */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-450 uppercase tracking-widest px-1">Nomor Surat Dinas</label>
+                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">Nomor Surat Dinas</label>
                   <input
                     type="text"
                     required
@@ -430,7 +431,7 @@ export default function SuratMasukPage() {
 
                 {/* Tanggal Surat */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-450 uppercase tracking-widest px-1">Tanggal Surat Dinas</label>
+                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">Tanggal Surat Dinas</label>
                   <input
                     type="date"
                     required
@@ -442,7 +443,7 @@ export default function SuratMasukPage() {
 
                 {/* Pengirim */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-450 uppercase tracking-widest px-1">Asal Instansi / Pengirim</label>
+                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">Asal Instansi / Pengirim</label>
                   <input
                     type="text"
                     required
@@ -455,7 +456,7 @@ export default function SuratMasukPage() {
 
                 {/* Klasifikasi */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-450 uppercase tracking-widest px-1">Klasifikasi Arsip</label>
+                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">Klasifikasi Arsip</label>
                   <select
                     value={klasifikasiId}
                     onChange={(e) => setKlasifikasiId(parseInt(e.target.value))}
@@ -471,7 +472,7 @@ export default function SuratMasukPage() {
 
               {/* Perihal */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-450 uppercase tracking-widest px-1">Perihal / Hal Surat</label>
+                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">Perihal / Hal Surat</label>
                 <textarea
                   required
                   rows={2}
@@ -484,7 +485,7 @@ export default function SuratMasukPage() {
 
               {/* Upload Mock / FileScan URL */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-450 uppercase tracking-widest px-1">Unggah Berkas Scan Surat (Optional)</label>
+                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">Unggah Berkas Scan Surat (Opsional)</label>
                 <div className="p-8 border-2 border-dashed border-slate-200 rounded-3xl flex flex-col items-center justify-center hover:border-emerald-400 hover:bg-emerald-50/20 transition-all cursor-pointer">
                   <UploadCloud className="text-slate-300 mb-2" size={32} />
                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Klik atau seret file PDF / scan surat</span>
@@ -499,18 +500,18 @@ export default function SuratMasukPage() {
               </div>
             </div>
 
-            <div className="p-8 bg-slate-50 border-t border-slate-100 flex gap-4">
+            <div className="p-6 sm:p-8 bg-slate-50 border-t border-slate-100 flex gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={() => setIsAddOpen(false)}
-                className="flex-1 py-4 bg-white text-slate-500 rounded-2xl text-xs font-black uppercase tracking-widest border shadow-sm"
+                className="flex-1 py-3.5 sm:py-4 bg-white text-slate-500 rounded-2xl text-xs font-black uppercase tracking-widest border shadow-sm"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-emerald-250"
+                className="flex-1 py-3.5 sm:py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-emerald-200"
               >
                 {loading ? 'Menyimpan...' : 'Registrasikan'}
               </button>
@@ -521,29 +522,30 @@ export default function SuratMasukPage() {
 
       {/* MODAL DISPOSISI */}
       {disposisiTarget && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-6 animate-fadeIn">
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
           <form 
             onSubmit={handleDisposisiSubmit}
-            className="bg-white rounded-[2.5rem] border border-slate-100 shadow-2xl w-full max-w-md overflow-hidden animate-slideUp"
+            className="bg-white rounded-3xl sm:rounded-[2.5rem] border border-slate-100 shadow-2xl w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden animate-slideUp"
           >
-            <div className="p-8 border-b border-slate-50 flex items-center justify-between">
+            <div className="p-6 sm:p-8 border-b border-slate-50 flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-black text-slate-800">Penerbitan Disposisi</h3>
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Tugaskan Perangkat Desa Kediren</p>
               </div>
               <button 
                 type="button"
+                aria-label="Tutup modal disposisi"
                 onClick={() => setDisposisiTarget(null)}
-                className="w-10 h-10 bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-600 rounded-full flex items-center justify-center transition-all border"
+                className="w-10 h-10 bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-600 rounded-full flex items-center justify-center transition-all border shrink-0"
               >
                 <X size={18} />
               </button>
             </div>
             
-            <div className="p-8 space-y-6">
+            <div className="p-6 sm:p-8 space-y-6 overflow-y-auto">
               {/* Tugaskan Kepada */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-450 uppercase tracking-widest px-1">Tugaskan Kepada Perangkat</label>
+                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">Tugaskan Kepada Perangkat</label>
                 <select
                   required
                   value={disposisiKepada}
@@ -553,7 +555,7 @@ export default function SuratMasukPage() {
                   <option value="">-- Pilih Staf Perangkat --</option>
                   <option value="Sekretaris Desa (Sekdes)">Sekretaris Desa (Sekdes)</option>
                   <option value="Kaur Keuangan">Kaur Keuangan</option>
-                  <option value="Kaur Tata Usaha & Umum">Kaur Tata Usaha & Umum</option>
+                  <option value="Kaur Tata Usaha & Umum">Kaur Tata Usaha &amp; Umum</option>
                   <option value="Kasi Pemerintahan">Kasi Pemerintahan</option>
                   <option value="Kasi Kesejahteraan (Kesra)">Kasi Kesejahteraan (Kesra)</option>
                   <option value="Kasi Pelayanan">Kasi Pelayanan</option>
@@ -564,7 +566,7 @@ export default function SuratMasukPage() {
 
               {/* Catatan Disposisi */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-455 uppercase tracking-widest px-1">Arahan / Petunjuk Tugas</label>
+                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">Arahan / Petunjuk Tugas</label>
                 <textarea
                   required
                   rows={3}
@@ -577,7 +579,7 @@ export default function SuratMasukPage() {
 
               {/* Status Disposisi */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-450 uppercase tracking-widest px-1">Status Penugasan</label>
+                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">Status Penugasan</label>
                 <div className="flex gap-3">
                   {['Dalam Proses', 'Selesai'].map((st) => (
                     <button
@@ -586,7 +588,7 @@ export default function SuratMasukPage() {
                       onClick={() => setStatusDisposisi(st)}
                       className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border ${
                         statusDisposisi === st 
-                          ? 'bg-slate-800 border-slate-850 text-white shadow-lg' 
+                          ? 'bg-slate-800 border-slate-800 text-white shadow-lg' 
                           : 'bg-slate-50 border-slate-100 text-slate-400 hover:bg-slate-100'
                       }`}
                     >
@@ -608,7 +610,7 @@ export default function SuratMasukPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-emerald-250"
+                className="flex-1 py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-emerald-200"
               >
                 {loading ? 'Mengirimkan...' : 'Simpan Arahan'}
               </button>

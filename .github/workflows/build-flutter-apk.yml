@@ -39,13 +39,14 @@ jobs:
           mkdir -p /tmp/smart_desa_src
           cp -r lib /tmp/smart_desa_src/lib
           cp -r assets /tmp/smart_desa_src/assets
+          if [ -d test ]; then cp -r test /tmp/smart_desa_src/test; fi
           cp pubspec.yaml /tmp/smart_desa_src/pubspec.yaml
           flutter create --platforms=android --org id.desa.kediren --project-name smart_desa_kediren .
-          rm -rf lib assets
+          rm -rf lib assets test analysis_options.yaml
           cp -r /tmp/smart_desa_src/lib ./lib
           cp -r /tmp/smart_desa_src/assets ./assets
+          if [ -d /tmp/smart_desa_src/test ]; then cp -r /tmp/smart_desa_src/test ./test; fi
           cp /tmp/smart_desa_src/pubspec.yaml ./pubspec.yaml
-          rm -rf test analysis_options.yaml
 
       - name: Install Modern Smart Desa Kediren Android Launcher & Adaptive Icons
         working-directory: mobile_flutter
@@ -117,11 +118,12 @@ jobs:
           fi
           sed -i 's|android:label="[^"]*"|android:label="Smart Desa Kediren"|g' "$MANIFEST"
 
-      - name: Install dependencies & analyze Dart code
+      - name: Install dependencies, analyze & run responsive widget tests
         working-directory: mobile_flutter
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings
+          if [ -d test ]; then flutter test; fi
 
       - name: Configure Google Maven Central mirror (prevent 429 rate limit)
         run: |
@@ -176,14 +178,13 @@ jobs:
           TAG="v${APP_VER}"
           APK_STABLE="mobile_flutter/build/app/outputs/flutter-apk/SID-Kediren-SmartDesa.apk"
           APK_VERSIONED="mobile_flutter/build/app/outputs/flutter-apk/SID-Kediren-SmartDesa-v${APP_VER}.apk"
-          NOTES="Rilis Resmi Aplikasi Android **Smart Desa Kediren ${TAG}** — Tampilan Modern Super-App ala Gojek (Developer: Supriyanto — Abadi Jaya 085655620979).
+          NOTES="Rilis Resmi Aplikasi Android **Smart Desa Kediren ${TAG}** — Super-App Modern Responsif (Developer: Supriyanto — Abadi Jaya 085655620979).
 
           **Apa yang Baru di ${TAG}:**
-          - Desain ulang UI/UX modern bergaya Super-App Gojek (Hijau segar, bersih & responsif)
-          - Bar ringkasan cepat ala GoPay di Dashboard Warga & Pengurus/RT
-          - Grid 8 ikon layanan desa warna-warni (Surat, Lapor, AI Desa, Berita, APBDes, Posyandu, UMKM, Pengaturan)
-          - Carousel kartu informasi interaktif & Floating Pill Bottom Navigation
-          - Auto-Update In-App + Progress Bar Download (0–100%), Lonceng Notifikasi & Icon HD Smart Desa Kediren"
+          - Perbaikan responsif penuh pada layar HP 320dp–360dp & dukungan skala teks besar (1.3x) tanpa overflow
+          - Floating bottom navigation otomatis bersembunyi saat keyboard muncul & state tab Chat AI/Lapor tetap terjaga
+          - Validasi formulir Surat, Lapor & Buku Kas + konfirmasi keluar akun + berita dashboard dapat diketuk
+          - Bebas warna ungu Material 3 & peningkatan stabilitas download Auto-Update In-App (0–100%)"
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_STABLE" "$APK_VERSIONED" --clobber
