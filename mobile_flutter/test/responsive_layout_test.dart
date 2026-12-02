@@ -178,7 +178,8 @@ void main() {
       await tester.pumpWidget(_wrapTestApp(const LoginScreen(), textScale: 1.3));
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.text('Selamat datang!'), findsOneWidget);
+      expect(find.text('SMART DIGITAL'), findsOneWidget);
+      expect(find.text('DESA KEDIREN'), findsOneWidget);
 
       // Tap submit with empty fields -> displays validation message cleanly
       final submitBtn = find.text('Masuk sebagai Warga');
