@@ -155,6 +155,106 @@ jobs:
           }
           EOF
 
+      - name: Configure Permanent Release Signing Keystore (Enables Seamless In-App Auto-Update)
+        working-directory: mobile_flutter
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 secret is missing!"
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          cat <<EOF > android/key.properties
+          storePassword=${ANDROID_KEYSTORE_PASSWORD}
+          keyPassword=${ANDROID_KEY_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS}
+          storeFile=upload-keystore.jks
+          EOF
+
+          python3 - <<'PY'
+          import os, re
+
+          kts_path = 'android/app/build.gradle.kts'
+          groovy_path = 'android/app/build.gradle'
+
+          if os.path.exists(kts_path):
+              with open(kts_path, 'r') as f:
+                  content = f.read()
+
+              imports_block = """import java.util.Properties
+          import java.io.FileInputStream
+          """
+              if 'java.util.Properties' not in content:
+                  content = imports_block + content
+
+              props_loader = """
+          val keystoreProperties = Properties()
+          val keystorePropertiesFile = rootProject.file("key.properties")
+          if (keystorePropertiesFile.exists()) {
+              keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+          }
+          """
+              if 'keystorePropertiesFile' not in content:
+                  content = content.replace('android {', props_loader + '\nandroid {', 1)
+
+              signing_cfg = """    signingConfigs {
+                  create("release") {
+                      keyAlias = keystoreProperties.getProperty("keyAlias")
+                      keyPassword = keystoreProperties.getProperty("keyPassword")
+                      storeFile = file(keystoreProperties.getProperty("storeFile"))
+                      storePassword = keystoreProperties.getProperty("storePassword")
+                  }
+              }
+
+              buildTypes {"""
+              content = content.replace('    buildTypes {', signing_cfg, 1)
+              content = re.sub(
+                  r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
+                  'signingConfig = signingConfigs.getByName("release")',
+                  content,
+              )
+              with open(kts_path, 'w') as f:
+                  f.write(content)
+              print('PATCHED_BUILD_GRADLE_KTS_OK')
+
+          elif os.path.exists(groovy_path):
+              with open(groovy_path, 'r') as f:
+                  content = f.read()
+
+              props_loader = """
+          def keystoreProperties = new Properties()
+          def keystorePropertiesFile = rootProject.file('key.properties')
+          if (keystorePropertiesFile.exists()) {
+              keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+          }
+          """
+              if 'keystorePropertiesFile' not in content:
+                  content = content.replace('android {', props_loader + '\nandroid {', 1)
+
+              signing_cfg = """    signingConfigs {
+                  release {
+                      keyAlias keystoreProperties['keyAlias']
+                      keyPassword keystoreProperties['keyPassword']
+                      storeFile file(keystoreProperties['storeFile'])
+                      storePassword keystoreProperties['storePassword']
+                  }
+              }
+
+              buildTypes {"""
+              content = content.replace('    buildTypes {', signing_cfg, 1)
+              content = content.replace('signingConfig = signingConfigs.debug', 'signingConfig = signingConfigs.release')
+              content = content.replace('signingConfig signingConfigs.debug', 'signingConfig signingConfigs.release')
+              with open(groovy_path, 'w') as f:
+                  f.write(content)
+              print('PATCHED_BUILD_GRADLE_GROOVY_OK')
+          else:
+              raise SystemExit('No build.gradle or build.gradle.kts found!')
+          PY
+
       - name: Build Release APK
         working-directory: mobile_flutter
         run: |
@@ -178,13 +278,12 @@ jobs:
           TAG="v${APP_VER}"
           APK_STABLE="mobile_flutter/build/app/outputs/flutter-apk/SID-Kediren-SmartDesa.apk"
           APK_VERSIONED="mobile_flutter/build/app/outputs/flutter-apk/SID-Kediren-SmartDesa-v${APP_VER}.apk"
-          NOTES="Rilis Resmi Aplikasi Android **Smart Desa Kediren ${TAG}** — Super-App Modern Responsif (Developer: Supriyanto — Abadi Jaya 085655620979).
+          NOTES="Rilis Resmi Aplikasi Android **Smart Desa Kediren ${TAG}** — 100% Native CRUD & Pengaturan Setara Web (Developer: Supriyanto — Abadi Jaya 085655620979).
 
           **Apa yang Baru di ${TAG}:**
-          - Perbaikan responsif penuh pada layar HP 320dp–360dp & dukungan skala teks besar (1.3x) tanpa overflow
-          - Floating bottom navigation otomatis bersembunyi saat keyboard muncul & state tab Chat AI/Lapor tetap terjaga
-          - Validasi formulir Surat, Lapor & Buku Kas + konfirmasi keluar akun + berita dashboard dapat diketuk
-          - Bebas warna ungu Material 3 & peningkatan stabilitas download Auto-Update In-App (0–100%)"
+          - Semua layanan desa kini 100% NATIVE CRUD di Android tanpa lempar ke browser web (Persuratan 14 Nasional, Kependudukan + PIN Warga, KK, Mutasi, Wilayah, Lapor, Berita, Buku Kas 6 Unit, APBDes, Posyandu e-KMS, PKK & Dasawisma, Potensi/UMKM, Chat Admin & GIS)
+          - Pusat Pengaturan setara Web Admin: Identitas & Kop Surat, Struktur Perangkat, Pengguna & 12 Peran/11 Modul RBAC, Integrasi Cloud, Log Aktivitas, Rekap Laporan & Kontrol Update APK
+          - Sertifikat tanda tangan rilis permanen (Auto-Update In-App ke versi berikutnya langsung menimpa tanpa perlu uninstall lagi)"
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_STABLE" "$APK_VERSIONED" --clobber
