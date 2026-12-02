@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import '../config/app_version.dart';
 import 'api_service.dart';
 
 class InstalledAppInfo {
@@ -42,16 +43,17 @@ class AppReleaseInfo {
         : <String>[];
 
     return AppReleaseInfo(
-      latestVersion: (json['latestVersion'] ?? '3.1.0').toString(),
+      latestVersion: (json['latestVersion'] ?? AppVersionConfig.version).toString(),
       buildNumber: (json['buildNumber'] is num)
           ? (json['buildNumber'] as num).toInt()
-          : int.tryParse(json['buildNumber']?.toString() ?? '2') ?? 2,
+          : int.tryParse(json['buildNumber']?.toString() ?? '${AppVersionConfig.buildNumber}') ??
+              AppVersionConfig.buildNumber,
       forceUpdate: json['forceUpdate'] == true,
-      releaseTitle: (json['releaseTitle'] ?? 'Smart Desa Kediren').toString(),
+      releaseTitle: (json['releaseTitle'] ?? AppVersionConfig.releaseTitle).toString(),
       apkUrl: (json['apkUrl'] ??
               'https://github.com/abadijayacopier/sidkediren/releases/latest/download/SID-Kediren-SmartDesa.apk')
           .toString(),
-      releaseDate: (json['releaseDate'] ?? '').toString(),
+      releaseDate: (json['releaseDate'] ?? AppVersionConfig.releaseDate).toString(),
       changelog: logList,
     );
   }
@@ -78,11 +80,14 @@ class UpdateService {
     try {
       final info = await PackageInfo.fromPlatform();
       return InstalledAppInfo(
-        version: info.version.isNotEmpty ? info.version : '3.2.1',
-        buildNumber: int.tryParse(info.buildNumber) ?? 4,
+        version: info.version.isNotEmpty ? info.version : AppVersionConfig.version,
+        buildNumber: int.tryParse(info.buildNumber) ?? AppVersionConfig.buildNumber,
       );
     } catch (_) {
-      return const InstalledAppInfo(version: '3.2.1', buildNumber: 4);
+      return const InstalledAppInfo(
+        version: AppVersionConfig.version,
+        buildNumber: AppVersionConfig.buildNumber,
+      );
     }
   }
 

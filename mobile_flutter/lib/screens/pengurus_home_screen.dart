@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
 import '../theme/desa_theme.dart';
+import '../widgets/desa_menu_hub.dart';
 import '../widgets/gojek_widgets.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/update_dialog.dart';
-import 'lapor_screen.dart';
+import 'apbdes/apbdes_screen.dart';
+import 'berita/berita_screen.dart';
 import 'chat_ai_screen.dart';
+import 'keuangan/keuangan_screen.dart';
+import 'lapor_screen.dart';
+import 'pemberdayaan/chat_admin_screen.dart';
+import 'pemberdayaan/pkk_screen.dart';
+import 'pemberdayaan/posyandu_screen.dart';
+import 'pemberdayaan/potensi_screen.dart';
+import 'pemberdayaan/profil_gis_screen.dart';
+import 'penduduk/penduduk_hub_screen.dart';
+import 'surat/surat_hub_screen.dart';
 import 'tentang_screen.dart';
 
 class PengurusHomeScreen extends StatefulWidget {
@@ -21,11 +31,11 @@ class PengurusHomeScreen extends StatefulWidget {
 
 class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
   final _laporKey = GlobalKey<LaporScreenState>();
+  final _keuanganKey = GlobalKey<KeuanganScreenState>();
   int _tabIndex = 0;
   bool _loading = true;
   Map<String, dynamic> _stats = {};
   List<dynamic> _kasItems = [];
-  Map<String, dynamic> _kasSummary = {};
   List<dynamic> _permohonan = [];
 
   final _rp = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
@@ -57,7 +67,6 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
         setState(() {
           _stats = (results[0]['stats'] as Map<String, dynamic>?) ?? {};
           _kasItems = (results[1]['items'] as List<dynamic>?) ?? [];
-          _kasSummary = (results[1]['summary'] as Map<String, dynamic>?) ?? {};
           _permohonan = (results[2]['permohonan'] as List<dynamic>?) ?? [];
           _loading = false;
         });
@@ -67,42 +76,26 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
     }
   }
 
-  Future<void> _openWebPath(String path) async {
-    try {
-      final base = await ApiService.getBaseUrl();
-      final ok = await launchUrl(
-        Uri.parse('$base$path'),
-        mode: LaunchMode.externalApplication,
-      );
-      if (!ok && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tidak dapat membuka browser pada perangkat ini.'),
-            backgroundColor: DesaColors.goRed,
-          ),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Gagal membuka halaman web desa.'),
-            backgroundColor: DesaColors.goRed,
-          ),
-        );
-      }
-    }
+  void _openNative(Widget screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
   }
 
   void _openQuickSearchSheet() {
     final searchCtrl = TextEditingController();
     final allShortcuts = [
-      (title: 'Catat Buku Kas Unit', sub: 'Kas Desa, RT, PKK, Posyandu & BUMDes', icon: Icons.account_balance_wallet_rounded, color: DesaColors.goGreen, action: _openCatatKasSheet),
+      (title: 'Persuratan 14 Nasional (CRUD)', sub: 'Antrean Setujui/Tolak, Arsip, Surat Masuk & Master', icon: Icons.description_rounded, color: DesaColors.goGreenDeep, action: () => _openNative(SuratHubScreen(user: widget.user))),
+      (title: 'Kependudukan, KK, PIN & Wilayah', sub: 'CRUD Penduduk, Reset PIN Warga, Mutasi LAMPID & RT', icon: Icons.people_alt_rounded, color: DesaColors.goTealDark, action: () => _openNative(PendudukHubScreen(user: widget.user))),
+      (title: 'Catat Buku Kas Unit (6 Unit)', sub: 'Kas Desa, RT, PKK, Posyandu & BUMDes', icon: Icons.account_balance_wallet_rounded, color: DesaColors.goGreen, action: _openCatatKasSheet),
       (title: 'Kelola Laporan Warga', sub: 'Cek laporan masuk & tanggapi tiket warga', icon: Icons.campaign_rounded, color: DesaColors.goRed, action: () => setState(() => _tabIndex = 2)),
-      (title: 'Asisten AI Smart Desa', sub: 'Tanya data desa & informasi administrasi', icon: Icons.smart_toy_rounded, color: DesaColors.goGold, action: () => setState(() => _tabIndex = 3)),
-      (title: 'Buka Panel Web Admin / RT', sub: 'Kelola kependudukan, surat & laporan PDF', icon: Icons.admin_panel_settings_rounded, color: DesaColors.goTealDark, action: () => _openWebPath(widget.user.role.toLowerCase().contains('rt') ? '/rt' : '/admin')),
-      (title: 'Transparansi APBDes', sub: 'Anggaran & realisasi keuangan desa', icon: Icons.pie_chart_rounded, color: DesaColors.goTeal, action: () => _openWebPath('/transparansi')),
-      (title: 'Cek Pembaruan & Pengaturan', sub: 'Versi aplikasi, Apa yang Baru & kontak dev', icon: Icons.settings_rounded, color: DesaColors.goSlate, action: () => setState(() => _tabIndex = 4)),
+      (title: 'APBDes & Program Kerja', sub: 'CRUD anggaran, realisasi & pembangunan desa', icon: Icons.pie_chart_rounded, color: DesaColors.goTeal, action: () => _openNative(ApbdesScreen(user: widget.user))),
+      (title: 'Berita Smart Desa (CRUD)', sub: 'Tulis, edit & publikasikan kabar desa', icon: Icons.newspaper_rounded, color: DesaColors.goOrange, action: () => _openNative(BeritaScreen(user: widget.user))),
+      (title: 'Posyandu & e-KMS Balita', sub: 'Jadwal Posyandu & catat timbang balita', icon: Icons.child_care_rounded, color: DesaColors.goCoral, action: () => _openNative(PosyanduScreen(user: widget.user))),
+      (title: 'PKK & Dasawisma', sub: 'Kegiatan PKK, Kader & Kelompok Dasawisma', icon: Icons.groups_rounded, color: DesaColors.goOrange, action: () => _openNative(PkkScreen(user: widget.user))),
+      (title: 'Potensi Wisata & UMKM', sub: 'Kelola katalog produk warga & wisata desa', icon: Icons.storefront_rounded, color: DesaColors.goGold, action: () => _openNative(PotensiScreen(user: widget.user))),
+      (title: 'Inbox Eskalasi Chat AI Admin', sub: 'Balas langsung chat warga dari aplikasi', icon: Icons.support_agent_rounded, color: DesaColors.goGreenBright, action: () => _openNative(ChatAdminScreen(user: widget.user))),
+      (title: 'Profil Desa & Peta GIS', sub: 'Struktur organisasi & marker peta desa', icon: Icons.map_rounded, color: DesaColors.goSlate, action: () => _openNative(ProfilGisScreen(user: widget.user))),
+      (title: 'Semua Layanan Smart Desa', sub: 'Buka seluruh modul native CRUD desa', icon: Icons.grid_view_rounded, color: DesaColors.goGreen, action: () => _openNative(DesaMenuHubScreen(user: widget.user))),
+      (title: 'Pusat Pengaturan Setara Web', sub: 'Profil, Struktur, RBAC, Cloud, Log & Update APK', icon: Icons.settings_rounded, color: DesaColors.goSlate, action: () => setState(() => _tabIndex = 4)),
     ];
 
     showModalBottomSheet<void>(
@@ -406,8 +399,6 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
     final saldoKas = (_stats['saldoKas'] as num?)?.toDouble() ?? 0;
     final pendingSurat = (_stats['pendingSurat'] as num?)?.toInt() ?? 0;
     final laporanAktif = (_stats['laporanAktif'] as num?)?.toInt() ?? 0;
-    final isRtRole = widget.user.role.toLowerCase().contains('rt') ||
-        widget.user.role.toLowerCase().contains('dusun');
 
     final services = [
       GoServiceItem(
@@ -433,40 +424,40 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
         onTap: () => setState(() => _tabIndex = 3),
       ),
       GoServiceItem(
-        label: isRtRole ? 'Portal RT' : 'Web Admin',
-        icon: Icons.admin_panel_settings_rounded,
+        label: 'Penduduk',
+        icon: Icons.people_alt_rounded,
         color: DesaColors.goTealDark,
         softBg: DesaColors.goTealSoft,
-        onTap: () => _openWebPath(isRtRole ? '/rt' : '/admin'),
+        onTap: () => _openNative(PendudukHubScreen(user: widget.user)),
       ),
       GoServiceItem(
-        label: 'Surat Web',
+        label: 'Persuratan',
         icon: Icons.description_rounded,
         color: DesaColors.goGreenDeep,
         softBg: DesaColors.goGreenSoft,
         badge: pendingSurat > 0 ? '$pendingSurat' : null,
-        onTap: () => _openWebPath('/admin/surat'),
+        onTap: () => _openNative(SuratHubScreen(user: widget.user)),
       ),
       GoServiceItem(
         label: 'APBDes',
         icon: Icons.pie_chart_rounded,
         color: DesaColors.goTeal,
         softBg: DesaColors.goTealSoft,
-        onTap: () => _openWebPath('/transparansi'),
+        onTap: () => _openNative(ApbdesScreen(user: widget.user)),
       ),
       GoServiceItem(
         label: 'Berita',
         icon: Icons.newspaper_rounded,
         color: DesaColors.goOrange,
         softBg: DesaColors.goOrangeSoft,
-        onTap: () => _openWebPath('/berita'),
+        onTap: () => _openNative(BeritaScreen(user: widget.user)),
       ),
       GoServiceItem(
-        label: 'Pengaturan',
-        icon: Icons.settings_rounded,
+        label: 'Lainnya',
+        icon: Icons.grid_view_rounded,
         color: DesaColors.goSlate,
         softBg: DesaColors.goTealSoft,
-        onTap: () => setState(() => _tabIndex = 4),
+        onTap: () => _openNative(DesaMenuHubScreen(user: widget.user)),
       ),
     ];
 
@@ -492,14 +483,14 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
         onTap: () => setState(() => _tabIndex = 2),
       ),
       GoBannerItem(
-        tag: 'SURAT ONLINE',
+        tag: 'SURAT NATIVE',
         title: '$pendingSurat Antrean Surat Warga',
-        subtitle: 'Verifikasi permohonan surat warga di panel Web Balai Desa.',
-        cta: 'Buka Web',
+        subtitle: 'Setujui, terbitkan nomor surat otomatis, atau kelola 14 Surat Nasional.',
+        cta: 'Buka Surat',
         startColor: DesaColors.goTealDark,
         endColor: DesaColors.goTeal,
         icon: Icons.mark_email_unread_rounded,
-        onTap: () => _openWebPath('/admin/surat/antrean'),
+        onTap: () => _openNative(SuratHubScreen(user: widget.user)),
       ),
     ];
 
@@ -507,6 +498,7 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
       onRefresh: _loadData,
       color: DesaColors.goGreen,
       child: CustomScrollView(
+        primary: false,
         slivers: [
           // Curved Gojek Green Header + Search Pill + GoPay-Style Saldo Kas Bar
           SliverToBoxAdapter(
@@ -665,9 +657,9 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
                               onTap: () => setState(() => _tabIndex = 2),
                             ),
                             GoQuickAction(
-                              label: 'Web',
-                              icon: Icons.open_in_new_rounded,
-                              onTap: () => _openWebPath(isRtRole ? '/rt' : '/admin'),
+                              label: 'Surat',
+                              icon: Icons.description_rounded,
+                              onTap: () => _openNative(SuratHubScreen(user: widget.user)),
                             ),
                           ],
                         ),
@@ -909,142 +901,11 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
     );
   }
 
-  Widget _buildKeuanganTab() {
-    final saldo = (_kasSummary['saldo'] as num?)?.toDouble() ?? 0;
-    return RefreshIndicator(
-      onRefresh: _loadData,
-      color: DesaColors.goGreen,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [DesaColors.goTealDark, DesaColors.goTealDeep],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'SALDO BUKU KAS (DESA · RT · PKK · BUMDES)',
-                  style: TextStyle(
-                    color: Color(0xFFA7EBF8),
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    _rp.format(saldo),
-                    maxLines: 1,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (_kasItems.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: DesaColors.borderLight),
-              ),
-              child: const Text(
-                'Belum ada catatan transaksi kas.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: DesaColors.mutedInk),
-              ),
-            )
-          else
-            ..._kasItems.map((k) {
-              final item = k as Map<String, dynamic>;
-              final isMasuk = item['jenis'] == 'MASUK';
-              final nom = (item['nominal'] as num?)?.toDouble() ?? 0;
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(15),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: DesaColors.borderLight),
-                ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundColor:
-                          isMasuk ? DesaColors.goGreenSoft : DesaColors.goRedSoft,
-                      child: Icon(
-                        isMasuk ? Icons.south_west_rounded : Icons.north_east_rounded,
-                        color: isMasuk ? DesaColors.goGreen : DesaColors.goRed,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            (item['uraian'] ?? '').toString(),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
-                          ),
-                          Text(
-                            '${item['unitKas']} · ${item['kategori']}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 11.5, color: DesaColors.mutedInk),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 116),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          '${isMasuk ? '+' : '-'} ${_rp.format(nom)}',
-                          maxLines: 1,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 13,
-                            color: isMasuk ? DesaColors.goGreen : DesaColors.goRed,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-        ],
-      ),
-    );
-  }
-
   Widget? _buildTabFab(bool keyboardOpen) {
     if (keyboardOpen) return null;
     if (_tabIndex == 1) {
       return FloatingActionButton.extended(
-        onPressed: _openCatatKasSheet,
+        onPressed: () => _keuanganKey.currentState?.openCreateSheet(),
         backgroundColor: DesaColors.goGreen,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
@@ -1078,7 +939,7 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
 
     final pages = [
       _buildGojekPengurusHome(),
-      _buildKeuanganTab(),
+      KeuanganScreen(key: _keuanganKey, user: widget.user, embedded: true),
       LaporScreen(key: _laporKey, user: widget.user),
       ChatAiScreen(user: widget.user),
       TentangScreen(user: widget.user),

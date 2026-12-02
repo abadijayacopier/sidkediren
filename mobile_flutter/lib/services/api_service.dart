@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class MobileUser {
+  final int? id;
   final String name;
   final String role;
   final String loginType; // 'warga' | 'pengurus'
@@ -11,8 +12,13 @@ class MobileUser {
   final String? username;
   final String? dusun;
   final String? rt;
+  final String? rw;
+  final int? dusunAksesId;
+  final int? rtAksesId;
+  final List<String> aksesModul;
 
   MobileUser({
+    this.id,
     required this.name,
     required this.role,
     required this.loginType,
@@ -21,10 +27,75 @@ class MobileUser {
     this.username,
     this.dusun,
     this.rt,
+    this.rw,
+    this.dusunAksesId,
+    this.rtAksesId,
+    this.aksesModul = const [],
   });
 
+  bool get isPengurus => loginType == 'pengurus';
+  bool get isWarga => loginType != 'pengurus';
+
+  String get _normRole => role.trim().toLowerCase();
+
+  bool get isSuperAdmin =>
+      isPengurus &&
+      (_normRole == 'admin' ||
+          _normRole == 'superadmin' ||
+          _normRole == 'super admin' ||
+          _normRole.contains('sekretaris') ||
+          _normRole.contains('kepala desa') ||
+          _normRole.contains('operator'));
+
+  bool get isStrictAdmin =>
+      isPengurus &&
+      (_normRole == 'admin' ||
+          _normRole == 'superadmin' ||
+          _normRole == 'super admin' ||
+          _normRole.contains('sekretaris') ||
+          _normRole.contains('kepala desa'));
+
+  bool get isRtOrKadus =>
+      isPengurus &&
+      (_normRole.contains('rt') ||
+          _normRole.contains('rw') ||
+          _normRole.contains('kasun') ||
+          _normRole.contains('kadus') ||
+          _normRole.contains('dusun'));
+
+  bool hasModule(String mod) {
+    if (!isPengurus) return false;
+    if (isSuperAdmin) return true;
+    if (aksesModul.isEmpty) return true;
+    return aksesModul.any((m) => m.toLowerCase() == mod.toLowerCase());
+  }
+
   factory MobileUser.fromJson(Map<String, dynamic> json) {
+    List<String> parseModules(dynamic raw) {
+      if (raw is List) {
+        return raw.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toList();
+      }
+      if (raw is String && raw.trim().isNotEmpty) {
+        try {
+          final dec = jsonDecode(raw);
+          if (dec is List) {
+            return dec.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toList();
+          }
+        } catch (_) {}
+        return raw.split(',').map((e) => e.trim()).where((s) => s.isNotEmpty).toList();
+      }
+      return const [];
+    }
+
+    int? parseInt(dynamic v) {
+      if (v is int) return v;
+      if (v is num) return v.toInt();
+      if (v is String) return int.tryParse(v);
+      return null;
+    }
+
     return MobileUser(
+      id: parseInt(json['id']),
       name: (json['name'] ?? 'Pengguna').toString(),
       role: (json['role'] ?? 'Warga').toString(),
       loginType: (json['loginType'] ?? 'warga').toString(),
@@ -33,10 +104,15 @@ class MobileUser {
       username: json['username']?.toString(),
       dusun: json['dusun']?.toString(),
       rt: json['rt']?.toString(),
+      rw: json['rw']?.toString(),
+      dusunAksesId: parseInt(json['dusunAksesId']),
+      rtAksesId: parseInt(json['rtAksesId']),
+      aksesModul: parseModules(json['aksesModul']),
     );
   }
 
   Map<String, dynamic> toJson() => {
+        'id': id,
         'name': name,
         'role': role,
         'loginType': loginType,
@@ -45,6 +121,10 @@ class MobileUser {
         'username': username,
         'dusun': dusun,
         'rt': rt,
+        'rw': rw,
+        'dusunAksesId': dusunAksesId,
+        'rtAksesId': rtAksesId,
+        'aksesModul': aksesModul,
       };
 }
 
@@ -81,6 +161,11 @@ class ApiService {
     } catch (_) {
       return null;
     }
+  }
+
+  static Future<void> saveUser(MobileUser user) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_userKey, jsonEncode(user.toJson()));
   }
 
   static Future<String> getOrCreateChatSessionCode() async {
@@ -122,12 +207,110 @@ class ApiService {
         }
         return decoded;
       }
+      if (decoded is List) {
+        return {'success': res.statusCode < 400, 'data': decoded};
+      }
     } catch (_) {}
     return {
       'success': false,
       'error': 'Server merespons tidak valid (HTTP ${res.statusCode}).',
     };
   }
+
+  // ── Generic Authenticated CRUD HTTP Helpers ─────────────────────────────
+
+  static Future<Map<String, dynamic>> getJson(String path) async {
+    try {
+      final baseUrl = await getBaseUrl();
+      final res = await http
+          .get(Uri.parse('$baseUrl$path'), headers: await _authHeaders())
+          .timeout(const Duration(seconds: 25));
+      return _parseResponse(res);
+    } catch (e) {
+      return {'success': false, 'error': 'Koneksi gagal: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> postJson(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final baseUrl = await getBaseUrl();
+      final res = await http
+          .post(
+            Uri.parse('$baseUrl$path'),
+            headers: await _authHeaders(),
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 25));
+      return _parseResponse(res);
+    } catch (e) {
+      return {'success': false, 'error': 'Koneksi gagal: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> putJson(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final baseUrl = await getBaseUrl();
+      final res = await http
+          .put(
+            Uri.parse('$baseUrl$path'),
+            headers: await _authHeaders(),
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 25));
+      return _parseResponse(res);
+    } catch (e) {
+      return {'success': false, 'error': 'Koneksi gagal: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> patchJson(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      final baseUrl = await getBaseUrl();
+      final res = await http
+          .patch(
+            Uri.parse('$baseUrl$path'),
+            headers: await _authHeaders(),
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 25));
+      return _parseResponse(res);
+    } catch (e) {
+      return {'success': false, 'error': 'Koneksi gagal: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> deleteJson(String path) async {
+    try {
+      final baseUrl = await getBaseUrl();
+      final res = await http
+          .delete(Uri.parse('$baseUrl$path'), headers: await _authHeaders())
+          .timeout(const Duration(seconds: 25));
+      return _parseResponse(res);
+    } catch (e) {
+      return {'success': false, 'error': 'Koneksi gagal: $e'};
+    }
+  }
+
+  static Future<MobileUser?> refreshSession() async {
+    final res = await getJson('/api/mobile/auth/me');
+    if (res['success'] == true && res['user'] is Map) {
+      final user = MobileUser.fromJson(Map<String, dynamic>.from(res['user'] as Map));
+      await saveUser(user);
+      return user;
+    }
+    return null;
+  }
+
+  // ── Authentication ──────────────────────────────────────────────────────
 
   static Future<({bool ok, String? error, MobileUser? user})> loginWarga({
     required String nik,
@@ -197,46 +380,41 @@ class ApiService {
     }
   }
 
-  static Future<Map<String, dynamic>> fetchDashboard() async {
-    final baseUrl = await getBaseUrl();
-    final res = await http
-        .get(Uri.parse('$baseUrl/api/mobile/dashboard'), headers: await _authHeaders())
-        .timeout(const Duration(seconds: 20));
-    return _parseResponse(res);
-  }
+  // ── Existing Domain Helpers (preserved for backward compatibility) ──────
 
-  static Future<Map<String, dynamic>> fetchSurat() async {
-    final baseUrl = await getBaseUrl();
-    final res = await http
-        .get(Uri.parse('$baseUrl/api/mobile/surat'), headers: await _authHeaders())
-        .timeout(const Duration(seconds: 20));
-    return _parseResponse(res);
-  }
+  static Future<Map<String, dynamic>> fetchDashboard() =>
+      getJson('/api/mobile/dashboard');
+
+  static Future<Map<String, dynamic>> fetchSurat() =>
+      getJson('/api/mobile/surat');
 
   static Future<Map<String, dynamic>> submitSurat({
     required int masterSuratId,
     required String keperluan,
-  }) async {
-    final baseUrl = await getBaseUrl();
-    final res = await http
-        .post(
-          Uri.parse('$baseUrl/api/mobile/surat'),
-          headers: await _authHeaders(),
-          body: jsonEncode({
-            'masterSuratId': masterSuratId,
-            'keperluan': keperluan.trim(),
-          }),
-        )
-        .timeout(const Duration(seconds: 20));
-    return _parseResponse(res);
-  }
+    Map<String, dynamic>? metaData,
+    String? pemohonNik,
+  }) =>
+      postJson('/api/mobile/surat', {
+        'masterSuratId': masterSuratId,
+        'keperluan': keperluan.trim(),
+        if (metaData != null) 'metaData': metaData,
+        if (pemohonNik != null && pemohonNik.trim().isNotEmpty)
+          'pemohonNik': pemohonNik.trim(),
+      });
 
-  static Future<Map<String, dynamic>> fetchLapor() async {
-    final baseUrl = await getBaseUrl();
-    final res = await http
-        .get(Uri.parse('$baseUrl/api/mobile/lapor'), headers: await _authHeaders())
-        .timeout(const Duration(seconds: 20));
-    return _parseResponse(res);
+  static Future<Map<String, dynamic>> fetchLapor({
+    String? q,
+    String? status,
+  }) {
+    final params = <String>[];
+    if (q != null && q.trim().isNotEmpty) {
+      params.add('q=${Uri.encodeQueryComponent(q.trim())}');
+    }
+    if (status != null && status.isNotEmpty && status != 'Semua') {
+      params.add('status=${Uri.encodeQueryComponent(status)}');
+    }
+    final qs = params.isEmpty ? '' : '?${params.join('&')}';
+    return getJson('/api/mobile/lapor$qs');
   }
 
   static Future<Map<String, dynamic>> submitLapor({
@@ -245,30 +423,28 @@ class ApiService {
     required String isiLaporan,
     String? lokasi,
     String? pelaporHp,
-  }) async {
-    final baseUrl = await getBaseUrl();
-    final res = await http
-        .post(
-          Uri.parse('$baseUrl/api/mobile/lapor'),
-          headers: await _authHeaders(),
-          body: jsonEncode({
-            'kategori': kategori,
-            'judul': judul.trim(),
-            'isiLaporan': isiLaporan.trim(),
-            'lokasi': lokasi?.trim(),
-            'pelaporHp': pelaporHp?.trim(),
-          }),
-        )
-        .timeout(const Duration(seconds: 20));
-    return _parseResponse(res);
-  }
+  }) =>
+      postJson('/api/mobile/lapor', {
+        'kategori': kategori,
+        'judul': judul.trim(),
+        'isiLaporan': isiLaporan.trim(),
+        'lokasi': lokasi?.trim(),
+        'pelaporHp': pelaporHp?.trim(),
+      });
 
-  static Future<Map<String, dynamic>> fetchKeuangan() async {
-    final baseUrl = await getBaseUrl();
-    final res = await http
-        .get(Uri.parse('$baseUrl/api/mobile/keuangan'), headers: await _authHeaders())
-        .timeout(const Duration(seconds: 20));
-    return _parseResponse(res);
+  static Future<Map<String, dynamic>> fetchKeuangan({
+    String? unitKas,
+    String? jenis,
+  }) {
+    final params = <String>[];
+    if (unitKas != null && unitKas.isNotEmpty && unitKas != 'SEMUA') {
+      params.add('unitKas=${Uri.encodeQueryComponent(unitKas)}');
+    }
+    if (jenis != null && jenis.isNotEmpty && jenis != 'SEMUA') {
+      params.add('jenis=${Uri.encodeQueryComponent(jenis)}');
+    }
+    final qs = params.isEmpty ? '' : '?${params.join('&')}';
+    return getJson('/api/mobile/keuangan$qs');
   }
 
   static Future<Map<String, dynamic>> submitKeuangan({
@@ -279,25 +455,16 @@ class ApiService {
     required double nominal,
     String? wilayahLabel,
     String? kodeRekening,
-  }) async {
-    final baseUrl = await getBaseUrl();
-    final res = await http
-        .post(
-          Uri.parse('$baseUrl/api/mobile/keuangan'),
-          headers: await _authHeaders(),
-          body: jsonEncode({
-            'unitKas': unitKas,
-            'jenis': jenis,
-            'kategori': kategori.trim(),
-            'uraian': uraian.trim(),
-            'nominal': nominal,
-            'wilayahLabel': wilayahLabel?.trim(),
-            'kodeRekening': kodeRekening?.trim(),
-          }),
-        )
-        .timeout(const Duration(seconds: 20));
-    return _parseResponse(res);
-  }
+  }) =>
+      postJson('/api/mobile/keuangan', {
+        'unitKas': unitKas,
+        'jenis': jenis,
+        'kategori': kategori.trim(),
+        'uraian': uraian.trim(),
+        'nominal': nominal,
+        'wilayahLabel': wilayahLabel?.trim(),
+        'kodeRekening': kodeRekening?.trim(),
+      });
 
   static Future<Map<String, dynamic>> fetchChatHistory(String sessionCode) async {
     final baseUrl = await getBaseUrl();
@@ -309,16 +476,8 @@ class ApiService {
     return _parseResponse(res);
   }
 
-  static Future<Map<String, dynamic>> fetchNotifications(int buildNumber) async {
-    final baseUrl = await getBaseUrl();
-    final res = await http
-        .get(
-          Uri.parse('$baseUrl/api/mobile/notifications?buildNumber=$buildNumber'),
-          headers: await _authHeaders(),
-        )
-        .timeout(const Duration(seconds: 20));
-    return _parseResponse(res);
-  }
+  static Future<Map<String, dynamic>> fetchNotifications(int buildNumber) =>
+      getJson('/api/mobile/notifications?buildNumber=$buildNumber');
 
   static Future<Map<String, dynamic>> sendChatAi({
     required String sessionCode,

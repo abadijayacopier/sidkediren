@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 import { signMobileToken } from '@/lib/mobile-token';
+import { parseAksesModul } from '@/lib/mobile-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,6 +42,10 @@ export async function POST(request: Request) {
         loginType: 'warga',
         nik: penduduk.nik,
         noKk: penduduk.noKk,
+        dusun: penduduk.keluarga?.dusun || null,
+        rt: penduduk.keluarga?.rt || null,
+        rw: penduduk.keluarga?.rw || null,
+        aksesModul: [],
       });
 
       return NextResponse.json({
@@ -55,6 +60,7 @@ export async function POST(request: Request) {
           dusun: penduduk.keluarga?.dusun || '-',
           rt: penduduk.keluarga?.rt || '-',
           rw: penduduk.keluarga?.rw || '-',
+          aksesModul: [],
         },
       });
     }
@@ -90,13 +96,19 @@ export async function POST(request: Request) {
       .update({ where: { id: user.id }, data: { lastLogin: new Date() } })
       .catch(() => {});
 
+    const aksesModul = parseAksesModul(user.aksesModul);
+
     const token = signMobileToken({
       sub: String(user.id),
       name: user.namaPetugas,
+      username: user.username,
       role: user.peran,
       loginType: 'pengurus',
+      dusun: user.wilayahDusun?.nama || null,
+      rt: user.wilayahRt ? `RT ${user.wilayahRt.rt}/RW ${user.wilayahRt.rw}` : null,
       dusunAksesId: user.dusunAksesId,
       rtAksesId: user.rtAksesId,
+      aksesModul,
     });
 
     return NextResponse.json({
@@ -110,6 +122,9 @@ export async function POST(request: Request) {
         loginType: 'pengurus',
         dusun: user.wilayahDusun?.nama || null,
         rt: user.wilayahRt ? `RT ${user.wilayahRt.rt}/RW ${user.wilayahRt.rw}` : null,
+        dusunAksesId: user.dusunAksesId,
+        rtAksesId: user.rtAksesId,
+        aksesModul,
       },
     });
   } catch (error: any) {

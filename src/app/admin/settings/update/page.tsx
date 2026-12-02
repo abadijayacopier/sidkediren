@@ -23,26 +23,38 @@ import {
 } from '@/app/actions/system-settings';
 
 const DEFAULT_ANDROID_RELEASE = {
-  latestVersion: '3.2.1',
-  buildNumber: 4,
+  latestVersion: '4.0.0',
+  buildNumber: 5,
   forceUpdate: false,
-  releaseTitle: 'Smart Desa Kediren v3.2.1 — Responsif & Stabilitas Penuh',
+  releaseTitle: 'Smart Desa Kediren v4.0.0 — Full Native CRUD & Pengaturan Setara Web',
   apkUrl:
     'https://github.com/abadijayacopier/sidkediren/releases/latest/download/SID-Kediren-SmartDesa.apk',
-  releaseDate: '2026-12-01',
+  releaseDate: '2026-12-02',
   changelog: [
-    'Perbaikan responsif penuh pada layar HP 320dp–360dp & dukungan skala teks besar tanpa overflow',
-    'Navigasi bawah otomatis bersembunyi saat keyboard muncul & state tab Chat AI/Lapor tetap terjaga',
-    'Validasi formulir Surat, Lapor & Buku Kas + konfirmasi keluar akun + berita dashboard dapat diketuk',
-    'Perbaikan warna Material 3 bebas ungu & peningkatan stabilitas download pembaruan in-app',
+    'Semua layanan desa kini berjalan 100% NATIVE di Android dengan fitur CRUD lengkap (tanpa lempar ke browser web)',
+    'Persuratan Lengkap: 14 Surat Nasional form dinamis, Antrean Setujui/Tolak, Buat Surat, Arsip Keluar, Surat Masuk/Disposisi & Master Template',
+    'Kependudukan & Wilayah: CRUD Penduduk + Generate PIN Warga, Kartu Keluarga / Keluarga Saya, Mutasi LAMPID & Wilayah Dusun/RT',
+    'Modul Lengkap: Lapor Tanggapi/CRUD, Berita CRUD, Buku Kas 6 Unit CRUD, APBDes & Program Kerja CRUD, Posyandu e-KMS, PKK & Dasawisma, Potensi/UMKM, Chat Admin & GIS',
+    'Pusat Pengaturan Setara Web: Identitas & Kop Surat, Struktur Perangkat, Manajemen Pengguna & 12 Peran/11 Modul RBAC, Integrasi Cloud, Log Aktivitas, Rekap Laporan & Kontrol Update APK',
   ],
 };
 
 const CHANGELOG = [
   {
-    version: 'v3.2.1',
-    date: 'Pembaruan Terbaru (Audit Responsif Web & Android)',
+    version: 'v4.0.0',
+    date: 'Pembaruan Terbaru (Full Native CRUD & Pengaturan Setara Web)',
     current: true,
+    changes: [
+      'Menghapus seluruh redirect web internal di APK Android — semua modul (Persuratan, Kependudukan, KK, Mutasi, Wilayah, Lapor, Berita, Buku Kas 6 Unit, APBDes, Posyandu e-KMS, PKK, Potensi/UMKM, Chat Admin & GIS) kini 100% Native CRUD',
+      'Upgrade Pusat Pengaturan Android setara Web Admin: Identitas & Kop Surat, Struktur Perangkat, Manajemen Pengguna & RBAC 12 Peran/11 Modul, Integrasi AI/WA/Telegram/Sheets, Log Aktivitas, Rekap Laporan & Kontrol Update APK',
+      'Perbaikan upload 5 foto Hero Slider Profil Desa (bodySizeLimit 15MB) & perbaikan kartu atas Pengaturan APK tidak terpotong AppBar',
+      'Otomatis memicu Popup Auto-Update In-App di HP warga & pengurus (Build 4 → Build 5)',
+    ],
+  },
+  {
+    version: 'v3.2.1',
+    date: 'Audit Responsif Web & Android',
+    current: false,
     changes: [
       'Audit & perbaikan menyeluruh tata letak responsif Web Mobile (Sidebar, Header Popover, BottomNav, Chat AI, GIS, Portal Warga, Portal RT, Transparansi, Potensi, Berita, Lapor & Profil)',
       'Menghidupkan seluruh tombol mati di halaman publik/admin & menyempurnakan z-index modal serta aksesibilitas Escape/backdrop',
@@ -161,8 +173,8 @@ export default function UpdatePage() {
         .filter(Boolean);
 
       const res = await saveSystemSetting('android_release', {
-        latestVersion: latestVersion.trim() || '3.2.1',
-        buildNumber: Number(buildNumber) || 4,
+        latestVersion: latestVersion.trim() || '4.0.0',
+        buildNumber: Number(buildNumber) || 5,
         forceUpdate,
         releaseTitle: releaseTitle.trim() || `Smart Desa Kediren v${latestVersion.trim()}`,
         apkUrl: apkUrl.trim() || DEFAULT_ANDROID_RELEASE.apkUrl,
@@ -214,7 +226,7 @@ export default function UpdatePage() {
           <div className="flex items-center gap-2">
             <Package size={18} className="text-[#E8B85C] shrink-0" />
             <span className="font-serif font-bold text-base sm:text-lg">
-              SID Desa Kediren v3.2.1 — Smart Desa
+              SID Desa Kediren v4.0.0 — Smart Desa
             </span>
           </div>
           <p className="text-xs text-[#D8E8DF]/85 flex flex-wrap items-center gap-3">

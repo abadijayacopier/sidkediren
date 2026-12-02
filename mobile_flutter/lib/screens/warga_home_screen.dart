@@ -2,11 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
 import '../theme/desa_theme.dart';
+import '../widgets/desa_menu_hub.dart';
 import '../widgets/gojek_widgets.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/update_dialog.dart';
-import 'lapor_screen.dart';
+import 'apbdes/apbdes_screen.dart';
+import 'berita/berita_screen.dart';
 import 'chat_ai_screen.dart';
+import 'keuangan/keuangan_screen.dart';
+import 'lapor_screen.dart';
+import 'pemberdayaan/pkk_screen.dart';
+import 'pemberdayaan/posyandu_screen.dart';
+import 'pemberdayaan/potensi_screen.dart';
+import 'pemberdayaan/profil_gis_screen.dart';
+import 'penduduk/penduduk_hub_screen.dart';
+import 'surat/surat_hub_screen.dart';
 import 'tentang_screen.dart';
 
 class WargaHomeScreen extends StatefulWidget {
@@ -20,6 +30,7 @@ class WargaHomeScreen extends StatefulWidget {
 
 class _WargaHomeScreenState extends State<WargaHomeScreen> {
   final _laporKey = GlobalKey<LaporScreenState>();
+  final _suratKey = GlobalKey<SuratHubScreenState>();
   int _tabIndex = 0;
   bool _loading = true;
   List<dynamic> _berita = [];
@@ -61,31 +72,8 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
     }
   }
 
-  Future<void> _openWebPath(String path) async {
-    try {
-      final base = await ApiService.getBaseUrl();
-      final ok = await launchUrl(
-        Uri.parse('$base$path'),
-        mode: LaunchMode.externalApplication,
-      );
-      if (!ok && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tidak dapat membuka browser pada perangkat ini.'),
-            backgroundColor: DesaColors.goRed,
-          ),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Gagal membuka halaman web desa.'),
-            backgroundColor: DesaColors.goRed,
-          ),
-        );
-      }
-    }
+  void _openNative(Widget screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
   }
 
   Future<void> _openWaDev() async {
@@ -117,13 +105,19 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
   void _openQuickSearchSheet() {
     final searchCtrl = TextEditingController();
     final allShortcuts = [
-      (title: 'Ajukan Surat Mandiri (14 Jenis)', sub: 'SKTM, Domisili, SKU, Pengantar RT/RW', icon: Icons.description_rounded, color: DesaColors.goGreen, action: () => setState(() => _tabIndex = 1)),
+      (title: 'Ajukan Surat Mandiri (14 Jenis)', sub: 'SKTM, Domisili, SKU, Pengantar RT/RW (Native)', icon: Icons.description_rounded, color: DesaColors.goGreen, action: () => setState(() => _tabIndex = 1)),
+      (title: 'Kartu Keluarga Digital Saya', sub: 'Lihat anggota keluarga & data kependudukan', icon: Icons.family_restroom_rounded, color: DesaColors.goTealDark, action: () => _openNative(PendudukHubScreen(user: widget.user))),
       (title: 'Kirim Lapor Warga', sub: 'Pengaduan infrastruktur & aspirasi bertiket', icon: Icons.campaign_rounded, color: DesaColors.goRed, action: () => setState(() => _tabIndex = 2)),
       (title: 'Tanya Asisten AI Desa', sub: 'Chat 24 jam layanan & syarat administrasi', icon: Icons.smart_toy_rounded, color: DesaColors.goGold, action: () => setState(() => _tabIndex = 3)),
-      (title: 'Transparansi APBDes', sub: 'Lihat anggaran & realisasi Desa Kediren', icon: Icons.account_balance_rounded, color: DesaColors.goTealDark, action: () => _openWebPath('/transparansi')),
-      (title: 'Berita Smart Desa', sub: 'Kabar & pengumuman terbaru Balai Desa', icon: Icons.newspaper_rounded, color: DesaColors.goTeal, action: () => _openWebPath('/berita')),
-      (title: 'Potensi & UMKM Desa', sub: 'Produk lokal & wisata Desa Kediren', icon: Icons.storefront_rounded, color: DesaColors.goOrange, action: () => _openWebPath('/potensi')),
-      (title: 'Cek Pembaruan & Pengaturan', sub: 'Versi aplikasi, Apa yang Baru & kontak dev', icon: Icons.settings_rounded, color: DesaColors.goSlate, action: () => setState(() => _tabIndex = 4)),
+      (title: 'Transparansi APBDes & Program', sub: 'Lihat anggaran & realisasi Desa Kediren', icon: Icons.account_balance_rounded, color: DesaColors.goTealDark, action: () => _openNative(ApbdesScreen(user: widget.user))),
+      (title: 'Buku Kas 6 Unit Desa', sub: 'Transparansi kas Desa, RT, PKK & BUMDes', icon: Icons.account_balance_wallet_rounded, color: DesaColors.goGreenDeep, action: () => _openNative(KeuanganScreen(user: widget.user))),
+      (title: 'Berita Smart Desa', sub: 'Kabar & pengumuman terbaru Balai Desa', icon: Icons.newspaper_rounded, color: DesaColors.goTeal, action: () => _openNative(BeritaScreen(user: widget.user))),
+      (title: 'Posyandu & e-KMS Balita', sub: 'Jadwal Posyandu & tumbuh kembang balita', icon: Icons.child_care_rounded, color: DesaColors.goCoral, action: () => _openNative(PosyanduScreen(user: widget.user))),
+      (title: 'PKK & Dasawisma', sub: 'Kegiatan & kelompok Dasawisma desa', icon: Icons.groups_rounded, color: DesaColors.goOrange, action: () => _openNative(PkkScreen(user: widget.user))),
+      (title: 'Potensi & UMKM Desa', sub: 'Produk lokal & wisata Desa Kediren', icon: Icons.storefront_rounded, color: DesaColors.goOrange, action: () => _openNative(PotensiScreen(user: widget.user))),
+      (title: 'Profil Desa & Peta GIS', sub: 'Struktur perangkat & titik fasilitas desa', icon: Icons.map_rounded, color: DesaColors.goSlate, action: () => _openNative(ProfilGisScreen(user: widget.user))),
+      (title: 'Semua Layanan Smart Desa', sub: 'Buka seluruh menu native dalam satu layar', icon: Icons.grid_view_rounded, color: DesaColors.goGreen, action: () => _openNative(DesaMenuHubScreen(user: widget.user))),
+      (title: 'Pengaturan, Ubah PIN & Update', sub: 'Akun, keamanan, versi aplikasi & kontak dev', icon: Icons.settings_rounded, color: DesaColors.goSlate, action: () => setState(() => _tabIndex = 4)),
     ];
 
     showModalBottomSheet<void>(
@@ -417,35 +411,35 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
         icon: Icons.newspaper_rounded,
         color: DesaColors.goTeal,
         softBg: DesaColors.goTealSoft,
-        onTap: () => _openWebPath('/berita'),
+        onTap: () => _openNative(BeritaScreen(user: widget.user)),
       ),
       GoServiceItem(
         label: 'APBDes',
         icon: Icons.account_balance_rounded,
         color: DesaColors.goGreenDeep,
         softBg: DesaColors.goGreenSoft,
-        onTap: () => _openWebPath('/transparansi'),
+        onTap: () => _openNative(ApbdesScreen(user: widget.user)),
       ),
       GoServiceItem(
         label: 'Posyandu',
         icon: Icons.favorite_rounded,
         color: DesaColors.goCoral,
         softBg: DesaColors.goRedSoft,
-        onTap: () => _openWebPath('/layanan'),
+        onTap: () => _openNative(PosyanduScreen(user: widget.user)),
       ),
       GoServiceItem(
         label: 'UMKM',
         icon: Icons.storefront_rounded,
         color: DesaColors.goOrange,
         softBg: DesaColors.goOrangeSoft,
-        onTap: () => _openWebPath('/potensi'),
+        onTap: () => _openNative(PotensiScreen(user: widget.user)),
       ),
       GoServiceItem(
-        label: 'Pengaturan',
-        icon: Icons.settings_rounded,
+        label: 'Lainnya',
+        icon: Icons.grid_view_rounded,
         color: DesaColors.goSlate,
         softBg: DesaColors.goTealSoft,
-        onTap: () => setState(() => _tabIndex = 4),
+        onTap: () => _openNative(DesaMenuHubScreen(user: widget.user)),
       ),
     ];
 
@@ -496,6 +490,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
       onRefresh: _loadData,
       color: DesaColors.goGreen,
       child: CustomScrollView(
+        primary: false,
         slivers: [
           // Iconic Gojek Curved Green Top Bar + Search Pill + Floating GoPay-Style Summary Card
           SliverToBoxAdapter(
@@ -717,7 +712,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
                     ),
                   ),
                   TextButton(
-                    onPressed: () => _openWebPath('/berita'),
+                    onPressed: () => _openNative(BeritaScreen(user: widget.user)),
                     style: TextButton.styleFrom(
                       foregroundColor: DesaColors.goGreen,
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -768,7 +763,6 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
                         delegate: SliverChildBuilderDelegate(
                           (ctx, idx) {
                             final item = _berita[idx] as Map<String, dynamic>;
-                            final slug = (item['slug'] ?? '').toString().trim();
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 10),
                               child: Material(
@@ -779,9 +773,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
                                 ),
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(20),
-                                  onTap: () => _openWebPath(
-                                    slug.isNotEmpty ? '/berita/$slug' : '/berita',
-                                  ),
+                                  onTap: () => _openNative(BeritaScreen(user: widget.user)),
                                   child: Padding(
                                     padding: const EdgeInsets.all(16),
                                     child: Row(
@@ -873,117 +865,11 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
     );
   }
 
-  Widget _buildSuratTab() {
-    return RefreshIndicator(
-      onRefresh: _loadData,
-      color: DesaColors.goGreen,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 112),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: DesaColors.goGreenSoft,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.verified_rounded, color: DesaColors.goGreen),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Tersedia ${_templates.length} jenis surat standar desa yang bisa diajukan langsung dari HP.',
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: DesaColors.goGreenDeep,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Riwayat Permohonan Surat Anda',
-            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 10),
-          if (_permohonan.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: DesaColors.borderLight),
-              ),
-              child: const Text(
-                'Belum ada pengajuan surat. Tekan tombol "Ajukan Surat" di kanan bawah.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12.5, color: DesaColors.mutedInk),
-              ),
-            )
-          else
-            ..._permohonan.map((p) {
-              final item = p as Map<String, dynamic>;
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: DesaColors.borderLight),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            (item['namaSurat'] ?? 'Surat').toString(),
-                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: DesaColors.goGoldSoft,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Text(
-                            (item['status'] ?? 'Pending').toString(),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: DesaColors.goGold,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      'Keperluan: ${(item['keperluan'] ?? '-').toString()}',
-                      style: const TextStyle(fontSize: 12, color: DesaColors.mutedInk),
-                    ),
-                  ],
-                ),
-              );
-            }),
-        ],
-      ),
-    );
-  }
-
   Widget? _buildTabFab(bool keyboardOpen) {
     if (keyboardOpen) return null;
     if (_tabIndex == 1) {
       return FloatingActionButton.extended(
-        onPressed: _openAjukanSuratSheet,
+        onPressed: () => _suratKey.currentState?.openAjukanSuratSheet(),
         backgroundColor: DesaColors.goGreen,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
@@ -1017,7 +903,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
 
     final pages = [
       _buildGojekHome(),
-      _buildSuratTab(),
+      SuratHubScreen(key: _suratKey, user: widget.user, embedded: true),
       LaporScreen(key: _laporKey, user: widget.user),
       ChatAiScreen(user: widget.user),
       TentangScreen(user: widget.user),

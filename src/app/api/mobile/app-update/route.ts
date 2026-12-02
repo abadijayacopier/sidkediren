@@ -1,30 +1,43 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import {
+  APP_BUILD,
+  APP_CHANGELOG,
+  APP_RELEASE_DATE,
+  APP_RELEASE_TITLE,
+  APP_VERSION,
+  DEFAULT_APK_URL,
+} from '@/lib/app-version';
+import { requireMobileAuth, logMobileActivity } from '@/lib/mobile-auth';
 
 export const dynamic = 'force-dynamic';
 
-const DEFAULT_APK_URL =
-  'https://github.com/abadijayacopier/sidkediren/releases/latest/download/SID-Kediren-SmartDesa.apk';
-
 const DEFAULT_RELEASE = {
-  latestVersion: '3.2.1',
-  buildNumber: 4,
+  latestVersion: APP_VERSION,
+  buildNumber: APP_BUILD,
   forceUpdate: false,
-  releaseTitle: 'Smart Desa Kediren v3.2.1 — Responsif & Stabilitas Penuh',
+  releaseTitle: APP_RELEASE_TITLE,
   apkUrl: DEFAULT_APK_URL,
-  releaseDate: '2026-12-01',
-  changelog: [
-    'Perbaikan responsif penuh pada layar HP 320dp–360dp & dukungan skala teks besar tanpa overflow',
-    'Navigasi bawah otomatis bersembunyi saat keyboard muncul & state tab Chat AI/Lapor tetap terjaga',
-    'Validasi formulir Surat, Lapor & Buku Kas + konfirmasi keluar akun + berita dashboard dapat diketuk',
-    'Perbaikan warna Material 3 bebas ungu & peningkatan stabilitas download pembaruan in-app',
-  ],
+  releaseDate: APP_RELEASE_DATE,
+  changelog: APP_CHANGELOG,
 };
 
 function parseVersionFromTag(tag?: string): string | null {
   if (!tag) return null;
   const cleaned = tag.trim().replace(/^v/i, '');
   return /^\d+\.\d+\.\d+/.test(cleaned) ? cleaned : null;
+}
+
+function compareSemver(a: string, b: string): number {
+  const pa = a.split('.').map((s) => parseInt(s.replace(/\D/g, ''), 10) || 0);
+  const pb = b.split('.').map((s) => parseInt(s.replace(/\D/g, ''), 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const va = pa[i] || 0;
+    const vb = pb[i] || 0;
+    if (va !== vb) return va > vb ? 1 : -1;
+  }
+  return 0;
 }
 
 export async function GET() {
@@ -67,9 +80,12 @@ export async function GET() {
     const adminBuild = Number(adminConfig?.buildNumber || 0);
     const useAdminOverride = adminBuild >= DEFAULT_RELEASE.buildNumber;
 
-    const latestVersion = useAdminOverride
-      ? adminConfig?.latestVersion?.trim() || DEFAULT_RELEASE.latestVersion
-      : ghRelease?.version || DEFAULT_RELEASE.latestVersion;
+    let latestVersion = DEFAULT_RELEASE.latestVersion;
+    if (useAdminOverride && adminConfig?.latestVersion?.trim()) {
+      latestVersion = adminConfig.latestVersion.trim();
+    } else if (ghRelease?.version && compareSemver(ghRelease.version, DEFAULT_RELEASE.latestVersion) >= 0) {
+      latestVersion = ghRelease.version;
+    }
 
     const buildNumber = Math.max(adminBuild, DEFAULT_RELEASE.buildNumber);
     const forceUpdate = Boolean(adminConfig?.forceUpdate ?? DEFAULT_RELEASE.forceUpdate);
@@ -111,5 +127,44 @@ export async function GET() {
       },
       { status: 200 }
     );
+  }
+}
+
+export async function PUT(request: Request) {
+  const auth = requireMobileAuth(request, { pengurusOnly: true, module: 'pengaturan' });
+  if ('error' in auth) return auth.error;
+  const { user } = auth;
+
+  try {
+    const body = await request.json();
+    const latestVersion = String(body?.latestVersion || APP_VERSION).trim();
+    const buildNumber = Number(body?.buildNumber || APP_BUILD);
+    const forceUpdate = Boolean(body?.forceUpdate);
+    const releaseTitle = String(body?.releaseTitle || `Smart Desa Kediren v${latestVersion}`).trim();
+    const apkUrl = String(body?.apkUrl || DEFAULT_APK_URL).trim();
+    const changelog = Array.isArray(body?.changelog)
+      ? body.changelog.map((e: unknown) => String(e).trim()).filter(Boolean)
+      : APP_CHANGELOG;
+
+    const payload = {
+      latestVersion,
+      buildNumber,
+      forceUpdate,
+      releaseTitle,
+      apkUrl,
+      releaseDate: new Date().toISOString().slice(0, 10),
+      changelog: changelog.length > 0 ? changelog : APP_CHANGELOG,
+    };
+
+    await prisma.systemSetting.upsert({
+      where: { key: 'android_release' },
+      create: { key: 'android_release', value: JSON.stringify(payload) },
+      update: { value: JSON.stringify(payload) },
+    });
+
+    await logMobileActivity(user, 'PENGATURAN', 'UPDATE', `Perbarui konfigurasi rilis Android v${latestVersion} (Build ${buildNumber})`);
+    return NextResponse.json({ success: true, data: payload });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
 }

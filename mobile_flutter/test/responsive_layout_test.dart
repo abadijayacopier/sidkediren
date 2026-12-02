@@ -242,7 +242,7 @@ void main() {
         (tester) async {
       _setSurfaceSize(tester, const Size(320, 568));
 
-      // TentangScreen standalone (scroll through entire list to verify zero overflow on all cards)
+      // TentangScreen standalone (Pengurus & Warga Pengaturan Hub)
       await tester.pumpWidget(
         _wrapTestApp(
           TentangScreen(user: sampleWarga, isStandalone: true),
@@ -250,25 +250,53 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('Smart Desa Kediren'), findsOneWidget);
+      expect(find.textContaining('Ubah PIN'), findsOneWidget);
 
       await tester.scrollUntilVisible(
-        find.text('Pembaruan Aplikasi'),
+        find.text('Pembaruan Smart Desa'),
         180,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pump();
-      expect(find.text('Pembaruan Aplikasi'), findsOneWidget);
+      expect(find.text('Pembaruan Smart Desa'), findsOneWidget);
 
       await tester.scrollUntilVisible(
-        find.text('Supriyanto — Abadi Jaya'),
+        find.textContaining('Supriyanto'),
         180,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pump();
-      expect(find.text('Supriyanto — Abadi Jaya'), findsOneWidget);
+      expect(find.textContaining('Supriyanto'), findsOneWidget);
       expect(find.text('WhatsApp'), findsOneWidget);
       expect(find.text('Telepon'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Pengurus Pengaturan Hub shows Web-parity admin settings sections
+      await tester.pumpWidget(
+        _wrapTestApp(
+          TentangScreen(
+            key: const ValueKey('pengurus-pengaturan'),
+            user: samplePengurus,
+            isStandalone: true,
+          ),
+          textScale: 1.3,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.scrollUntilVisible(
+        find.text('Identitas, Profil & Kop Surat Desa'),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump();
+      expect(find.text('Identitas, Profil & Kop Surat Desa'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Struktur Organisasi & Perangkat Desa'),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump();
+      expect(find.text('Struktur Organisasi & Perangkat Desa'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // ChatAiScreen
@@ -297,17 +325,17 @@ void main() {
         _wrapTestApp(
           const Scaffold(
             body: UpdateDialog(
-              installed: InstalledAppInfo(version: '3.2.0', buildNumber: 3),
+              installed: InstalledAppInfo(version: '3.2.1', buildNumber: 4),
               latest: AppReleaseInfo(
-                latestVersion: '3.2.1',
-                buildNumber: 4,
+                latestVersion: '4.0.0',
+                buildNumber: 5,
                 forceUpdate: false,
-                releaseTitle: 'Smart Desa Kediren v3.2.1',
+                releaseTitle: 'Smart Desa Kediren v4.0.0',
                 apkUrl: 'https://github.com/abadijayacopier/sidkediren/releases/latest/download/SID-Kediren-SmartDesa.apk',
-                releaseDate: '2026-12-01',
+                releaseDate: '2026-12-02',
                 changelog: [
-                  'Perbaikan responsif penuh 320dp–360dp & skala font 1.3x',
-                  'Navigasi bawah otomatis tersembunyi saat keyboard muncul',
+                  'Semua layanan desa 100% Native CRUD tanpa lempar ke web',
+                  'Pusat Pengaturan setara Web Admin',
                 ],
               ),
             ),

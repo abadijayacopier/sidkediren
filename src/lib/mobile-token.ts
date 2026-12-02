@@ -10,10 +10,15 @@ export interface MobileTokenPayload {
   name: string;
   role: string;
   loginType: 'warga' | 'pengurus';
+  username?: string | null;
   nik?: string | null;
   noKk?: string | null;
+  dusun?: string | null;
+  rt?: string | null;
+  rw?: string | null;
   dusunAksesId?: number | null;
   rtAksesId?: number | null;
+  aksesModul?: string[];
   exp: number;
 }
 
@@ -42,7 +47,11 @@ export function verifyMobileToken(authHeader?: string | null): MobileTokenPayloa
     .update(encoded)
     .digest('base64url');
 
-  if (signature !== expected) return null;
+  const sigBuf = Buffer.from(signature);
+  const expBuf = Buffer.from(expected);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
 
   try {
     const decoded = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as MobileTokenPayload;

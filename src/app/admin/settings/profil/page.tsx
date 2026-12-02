@@ -59,14 +59,16 @@ export default function ProfilDesaSettings() {
         Swal.fire({
           icon: 'error',
           title: 'Gagal Menyimpan',
-          text: 'Terjadi kesalahan sistem.'
+          text: 'Terjadi kesalahan sistem.',
+          confirmButtonColor: '#1B4332'
         });
       }
     } catch (err: any) {
       Swal.fire({
         icon: 'error',
         title: 'Gagal Menyimpan',
-        text: err.message || 'Terjadi kesalahan koneksi database.'
+        text: err.message || 'Terjadi kesalahan koneksi database.',
+        confirmButtonColor: '#1B4332'
       });
     } finally {
       setSaving(false);

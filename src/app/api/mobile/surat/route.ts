@@ -1,77 +1,115 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { verifyMobileToken } from '@/lib/mobile-token';
+import { requireMobileAuth, hasModule, logMobileActivity } from '@/lib/mobile-auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
-  const payload = verifyMobileToken(request.headers.get('authorization'));
-  if (!payload) {
-    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-  }
+  const auth = requireMobileAuth(request);
+  if ('error' in auth) return auth.error;
+  const { user } = auth;
 
-  const [templates, permohonan] = await Promise.all([
+  const isStaff = user.loginType === 'pengurus';
+
+  const [templates, permohonan, klasifikasiList] = await Promise.all([
     prisma.masterSurat.findMany({
-      where: { isActive: true },
-      select: { id: true, kodeSurat: true, namaSurat: true },
+      where: isStaff ? {} : { isActive: true },
+      include: { klasifikasi: { select: { id: true, kode: true, nama: true } } },
       orderBy: { namaSurat: 'asc' },
     }),
     prisma.permohonanSurat.findMany({
-      where: payload.loginType === 'warga' && payload.nik ? { nikPemohon: payload.nik } : {},
+      where: user.loginType === 'warga' && user.nik ? { nikPemohon: user.nik } : {},
       include: {
-        masterSurat: { select: { namaSurat: true, kodeSurat: true } },
+        masterSurat: { select: { id: true, namaSurat: true, kodeSurat: true } },
         penduduk: { select: { namaLengkap: true, nik: true } },
       },
       orderBy: { tanggalAjuan: 'desc' },
-      take: 40,
+      take: 80,
+    }),
+    prisma.klasifikasiSurat.findMany({
+      orderBy: { kode: 'asc' },
     }),
   ]);
 
   return NextResponse.json({
     success: true,
-    templates,
+    templates: templates.map((t) => ({
+      id: t.id,
+      kodeSurat: t.kodeSurat,
+      namaSurat: t.namaSurat,
+      klasifikasiId: t.klasifikasiId,
+      klasifikasiNama: t.klasifikasi?.nama || '-',
+      klasifikasiKode: t.klasifikasi?.kode || '-',
+      formatNomor: t.formatNomor,
+      formSchema: t.formSchema,
+      templateContent: t.templateContent,
+      isActive: t.isActive,
+    })),
+    klasifikasiList,
     permohonan: permohonan.map((p) => ({
       id: p.id,
+      nikPemohon: p.nikPemohon,
+      masterSuratId: p.masterSuratId,
       status: p.status,
       keperluan: p.keperluan,
+      metaData: p.metaData,
+      keteranganBatal: p.keteranganBatal,
       tanggalAjuan: p.tanggalAjuan.toISOString(),
       namaSurat: p.masterSurat.namaSurat,
+      kodeSurat: p.masterSurat.kodeSurat,
       pemohon: p.penduduk.namaLengkap,
     })),
   });
 }
 
 export async function POST(request: Request) {
-  const payload = verifyMobileToken(request.headers.get('authorization'));
-  if (!payload || !payload.nik) {
-    return NextResponse.json(
-      { success: false, error: 'Pengajuan surat mandiri khusus akun Warga.' },
-      { status: 403 }
-    );
-  }
+  const auth = requireMobileAuth(request);
+  if ('error' in auth) return auth.error;
+  const { user } = auth;
 
   try {
     const body = await request.json();
     const masterSuratId = Number(body?.masterSuratId);
     const keperluan = String(body?.keperluan || '').trim();
-    if (!masterSuratId || !keperluan) {
+    const rawMeta = body?.metaData;
+
+    let nikPemohon = user.nik || '';
+    if (user.loginType === 'pengurus') {
+      if (!hasModule(user, 'surat')) {
+        return NextResponse.json({ success: false, error: 'Tidak memiliki izin modul surat.' }, { status: 403 });
+      }
+      nikPemohon = String(body?.nikPemohon || '').trim();
+    }
+
+    if (!nikPemohon || !masterSuratId || !keperluan) {
       return NextResponse.json(
-        { success: false, error: 'Pilih jenis surat dan isi keperluan.' },
+        { success: false, error: 'NIK pemohon, jenis surat, dan keperluan wajib diisi.' },
         { status: 400 }
       );
     }
 
+    const penduduk = await prisma.penduduk.findUnique({ where: { nik: nikPemohon } });
+    if (!penduduk) {
+      return NextResponse.json({ success: false, error: 'NIK pemohon tidak ditemukan di data penduduk.' }, { status: 404 });
+    }
+
+    const metaObj =
+      typeof rawMeta === 'object' && rawMeta !== null
+        ? { ...rawMeta, keperluan, sumber: 'Flutter Android' }
+        : { keperluan, sumber: 'Flutter Android' };
+
     const created = await prisma.permohonanSurat.create({
       data: {
-        nikPemohon: payload.nik,
+        nikPemohon,
         masterSuratId,
         keperluan,
-        metaData: JSON.stringify({ keperluan, sumber: 'Flutter Android' }),
+        metaData: JSON.stringify(metaObj),
         status: 'Pending',
       },
     });
 
-    return NextResponse.json({ success: true, data: created });
+    await logMobileActivity(user, 'SURAT', 'CREATE', `Pengajuan surat baru oleh ${penduduk.namaLengkap} (${keperluan})`);
+    return NextResponse.json({ success: true, data: created }, { status: 201 });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }

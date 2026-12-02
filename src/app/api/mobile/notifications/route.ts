@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { verifyMobileToken } from '@/lib/mobile-token';
+import { APP_BUILD, APP_VERSION } from '@/lib/app-version';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,8 +57,8 @@ export async function GET(request: Request) {
   const items: MobileNotifItem[] = [];
 
   // 1. App Update notification (top priority if newer build exists)
-  let serverBuild = 4;
-  let serverVersion = '3.2.1';
+  let serverBuild = APP_BUILD;
+  let serverVersion = APP_VERSION;
   if (releaseRow?.value) {
     try {
       const cfg = JSON.parse(releaseRow.value);
