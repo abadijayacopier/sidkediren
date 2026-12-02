@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/desa_theme.dart';
 
-/// Item data untuk 8-Grid Ikon Layanan Bulat ala Gojek
+/// Item data untuk 8-Grid Ikon Layanan Modern Civic Emerald
 class GoServiceItem {
   final String label;
   final IconData icon;
@@ -20,7 +21,7 @@ class GoServiceItem {
   });
 }
 
-/// Aksi cepat di dalam Kartu Bar ala GoPay (kanan)
+/// Aksi cepat di dalam Kartu Bar Ringkasan (kanan)
 class GoQuickAction {
   final String label;
   final IconData icon;
@@ -33,7 +34,7 @@ class GoQuickAction {
   });
 }
 
-/// Kartu Info / Promo Carousel Horizontal ala Gojek
+/// Kartu Info / Promo Carousel Horizontal
 class GoBannerItem {
   final String tag;
   final String title;
@@ -56,7 +57,7 @@ class GoBannerItem {
   });
 }
 
-/// Bar Ringkasan Cepat bergaya GoPay di bagian atas Home
+/// Bar Ringkasan Cepat bergaya Modern Civic Emerald & Gold di bagian atas Home
 class GoSummaryBarCard extends StatelessWidget {
   final String title;
   final String primaryValue;
@@ -75,33 +76,35 @@ class GoSummaryBarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [DesaColors.goTealDark, DesaColors.goTealDeep],
+          colors: [DesaColors.goTealDeep, DesaColors.goTealDark, Color(0xFF0E7C94)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
         boxShadow: [
           BoxShadow(
-            color: DesaColors.goTealDeep.withAlpha(55),
-            blurRadius: 16,
+            color: DesaColors.goTealDeep.withValues(alpha: isDark ? 0.35 : 0.25),
+            blurRadius: 18,
             offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Row(
         children: [
-          // Left white balance/status card (iconic GoPay left box)
+          // Left crisp metric card
           Expanded(
             flex: 11,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                color: isDark ? DesaColors.darkSurface : Colors.white,
+                borderRadius: BorderRadius.circular(18),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,17 +112,17 @@ class GoSummaryBarCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(badgeIcon, size: 15, color: DesaColors.goTealDark),
+                      Icon(badgeIcon, size: 15, color: isDark ? DesaColors.darkPrimary : DesaColors.goTealDark),
                       const SizedBox(width: 5),
                       Expanded(
                         child: Text(
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
-                            color: DesaColors.goTealDark,
+                            color: isDark ? DesaColors.darkPrimary : DesaColors.goTealDark,
                           ),
                         ),
                       ),
@@ -132,10 +135,10 @@ class GoSummaryBarCard extends StatelessWidget {
                     child: Text(
                       primaryValue,
                       maxLines: 1,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w900,
-                        color: DesaColors.ink,
+                        color: context.desaInk,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -145,10 +148,10 @@ class GoSummaryBarCard extends StatelessWidget {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
-                      color: DesaColors.goGreen,
+                      fontWeight: FontWeight.w700,
+                      color: context.desaPrimary,
                     ),
                   ),
                 ],
@@ -156,7 +159,7 @@ class GoSummaryBarCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          // Right quick action buttons (like Bayar / Top Up / Eksplor)
+          // Right quick action buttons
           Expanded(
             flex: 12,
             child: Row(
@@ -165,7 +168,10 @@ class GoSummaryBarCard extends StatelessWidget {
                   child: Material(
                     color: Colors.transparent,
                     child: InkWell(
-                      onTap: act.onTap,
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        act.onTap();
+                      },
                       borderRadius: BorderRadius.circular(14),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
@@ -173,16 +179,23 @@ class GoSummaryBarCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              width: 38,
-                              height: 38,
+                              width: 40,
+                              height: 40,
                               decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
+                                color: Colors.white.withValues(alpha: 0.96),
+                                borderRadius: BorderRadius.circular(13),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.12),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
                               ),
                               child: Icon(
                                 act.icon,
                                 size: 20,
-                                color: DesaColors.goTealDark,
+                                color: DesaColors.goTealDeep,
                               ),
                             ),
                             const SizedBox(height: 5),
@@ -213,7 +226,7 @@ class GoSummaryBarCard extends StatelessWidget {
   }
 }
 
-/// Grid 4 Kolom Ikon Layanan Bulat Warna-Warni ala Gojek Super-App
+/// Grid 4 Kolom Ikon Layanan Squircle Modern Civic Emerald
 class GoServiceGrid extends StatelessWidget {
   final List<GoServiceItem> items;
 
@@ -221,15 +234,17 @@ class GoServiceGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     final scaledLabelHeight = MediaQuery.textScalerOf(context).scale(26);
-    final tileExtent = (74 + scaledLabelHeight).clamp(98.0, 148.0);
+    final tileExtent = (76 + scaledLabelHeight).clamp(100.0, 150.0);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 16, 10, 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.desaSurface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: DesaColors.borderLight),
+        border: Border.all(color: context.desaBorder),
+        boxShadow: context.desaCardShadow,
       ),
       child: GridView.builder(
         shrinkWrap: true,
@@ -243,10 +258,14 @@ class GoServiceGrid extends StatelessWidget {
         ),
         itemBuilder: (_, idx) {
           final item = items[idx];
+          final tintBg = isDark ? item.color.withValues(alpha: 0.18) : item.softBg;
           return Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: item.onTap,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                item.onTap();
+              },
               borderRadius: BorderRadius.circular(18),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
@@ -260,9 +279,12 @@ class GoServiceGrid extends StatelessWidget {
                           width: 52,
                           height: 52,
                           decoration: BoxDecoration(
-                            color: item.softBg,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: item.color.withAlpha(45), width: 1.2),
+                            color: tintBg,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: item.color.withValues(alpha: isDark ? 0.35 : 0.18),
+                              width: 1.1,
+                            ),
                           ),
                           child: Center(
                             child: Container(
@@ -270,7 +292,7 @@ class GoServiceGrid extends StatelessWidget {
                               height: 36,
                               decoration: BoxDecoration(
                                 color: item.color,
-                                shape: BoxShape.circle,
+                                borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(item.icon, color: Colors.white, size: 19),
                             ),
@@ -284,8 +306,8 @@ class GoServiceGrid extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
                               decoration: BoxDecoration(
                                 color: DesaColors.goRed,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: Colors.white, width: 1.5),
+                                borderRadius: BorderRadius.circular(9),
+                                border: Border.all(color: context.desaSurface, width: 1.6),
                               ),
                               child: Text(
                                 item.badge!,
@@ -307,11 +329,11 @@ class GoServiceGrid extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           height: 1.15,
                           fontWeight: FontWeight.w700,
-                          color: DesaColors.ink,
+                          color: context.desaInk,
                         ),
                       ),
                     ),
@@ -326,7 +348,7 @@ class GoServiceGrid extends StatelessWidget {
   }
 }
 
-/// Carousel Kartu Informasi & Highlight Horizontal ala Gojek
+/// Carousel Kartu Informasi & Highlight Horizontal Modern Civic
 class GoBannerCarousel extends StatelessWidget {
   final List<GoBannerItem> banners;
 
@@ -335,8 +357,8 @@ class GoBannerCarousel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14.0;
-    final carouselHeight = (152 * textScale).clamp(152.0, 226.0);
-    final cardWidth = (MediaQuery.sizeOf(context).width * 0.80).clamp(248.0, 320.0);
+    final carouselHeight = (154 * textScale).clamp(154.0, 228.0);
+    final cardWidth = (MediaQuery.sizeOf(context).width * 0.80).clamp(248.0, 326.0);
 
     return SizedBox(
       height: carouselHeight,
@@ -350,11 +372,13 @@ class GoBannerCarousel extends StatelessWidget {
           return Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: b.onTap,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                b.onTap();
+              },
               borderRadius: BorderRadius.circular(22),
               child: Container(
                 width: cardWidth,
-                padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [b.startColor, b.endColor],
@@ -364,98 +388,118 @@ class GoBannerCarousel extends StatelessWidget {
                   borderRadius: BorderRadius.circular(22),
                   boxShadow: [
                     BoxShadow(
-                      color: b.startColor.withAlpha(55),
-                      blurRadius: 12,
+                      color: b.startColor.withValues(alpha: 0.24),
+                      blurRadius: 14,
                       offset: const Offset(0, 6),
                     ),
                   ],
                 ),
-                child: Row(
+                child: Stack(
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Positioned(
+                      right: -20,
+                      bottom: -24,
+                      child: Container(
+                        width: 100,
+                        height: 100,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.08),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withAlpha(45),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              b.tag,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.6,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Flexible(
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  b.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w900,
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                  child: Text(
+                                    b.tag,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 0.7,
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  b.subtitle,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: Colors.white.withAlpha(230),
-                                    fontSize: 11,
-                                    height: 1.28,
+                                const SizedBox(height: 6),
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        b.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14.8,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: -0.2,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        b.subtitle,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.white.withValues(alpha: 0.9),
+                                          fontSize: 11.2,
+                                          height: 1.3,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4.5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                  child: Text(
+                                    '${b.cta} →',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: b.startColor,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w900,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(width: 10),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            width: 52,
+                            height: 52,
                             decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
+                              color: Colors.white.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(18),
                             ),
-                            child: Text(
-                              '${b.cta} →',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: b.startColor,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
+                            child: Icon(b.icon, color: Colors.white, size: 26),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Container(
-                      width: 50,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withAlpha(40),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(b.icon, color: Colors.white, size: 26),
                     ),
                   ],
                 ),
@@ -468,7 +512,7 @@ class GoBannerCarousel extends StatelessWidget {
   }
 }
 
-/// Floating Pill Bottom Navigation Bar bergaya Gojek Modern
+/// Floating Pill Bottom Navigation Bar Modern Civic Emerald (Dark/Light Adaptive + Haptic)
 class GoFloatingBottomBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -483,19 +527,20 @@ class GoFloatingBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDark;
     return SafeArea(
       top: false,
       child: Container(
         margin: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.desaSurface,
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: DesaColors.borderLight),
+          border: Border.all(color: context.desaBorder),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withAlpha(22),
-              blurRadius: 18,
+              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.09),
+              blurRadius: 20,
               offset: const Offset(0, 6),
             ),
           ],
@@ -509,13 +554,17 @@ class GoFloatingBottomBar extends StatelessWidget {
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  onTap: () => onTap(idx),
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    onTap(idx);
+                  },
                   borderRadius: BorderRadius.circular(22),
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
                     padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 3),
                     decoration: BoxDecoration(
-                      color: active ? DesaColors.goGreenSoft : Colors.transparent,
+                      color: active ? context.desaPrimarySoft : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: Column(
@@ -524,7 +573,7 @@ class GoFloatingBottomBar extends StatelessWidget {
                         Icon(
                           active ? item.activeIcon : item.icon,
                           size: 22,
-                          color: active ? DesaColors.goGreen : DesaColors.mutedInk,
+                          color: active ? context.desaPrimary : context.desaMuted,
                         ),
                         const SizedBox(height: 3),
                         FittedBox(
@@ -535,7 +584,7 @@ class GoFloatingBottomBar extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                              color: active ? DesaColors.goGreen : DesaColors.mutedInk,
+                              color: active ? context.desaPrimary : context.desaMuted,
                             ),
                           ),
                         ),

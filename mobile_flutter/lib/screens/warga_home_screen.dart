@@ -766,10 +766,10 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 10),
                               child: Material(
-                                color: Colors.white,
+                                color: context.desaSurface,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(20),
-                                  side: const BorderSide(color: DesaColors.borderLight),
+                                  side: BorderSide(color: context.desaBorder),
                                 ),
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(20),
@@ -910,7 +910,7 @@ class _WargaHomeScreenState extends State<WargaHomeScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: DesaColors.canvasGrey,
+      backgroundColor: context.desaCanvas,
       appBar: _tabIndex == 0
           ? null
           : AppBar(

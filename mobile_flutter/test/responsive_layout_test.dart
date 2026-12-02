@@ -70,12 +70,18 @@ void main() {
   });
 
   group('Zero-Purple Material 3 Theme', () {
-    test('ColorScheme defines explicit non-purple green/teal containers', () {
-      final scheme = DesaTheme.light().colorScheme;
-      expect(scheme.primary, DesaColors.goGreen);
-      expect(scheme.primaryContainer, DesaColors.goGreenSoft);
-      expect(scheme.secondaryContainer, DesaColors.goGreenSoft);
-      expect(scheme.tertiaryContainer, DesaColors.goTealSoft);
+    test('ColorScheme defines explicit non-purple green/teal containers in Light & Dark mode', () {
+      final light = DesaTheme.light().colorScheme;
+      expect(light.primary, DesaColors.goGreen);
+      expect(light.primaryContainer, DesaColors.goGreenSoft);
+      expect(light.secondaryContainer, DesaColors.goGreenSoft);
+      expect(light.tertiaryContainer, DesaColors.goTealSoft);
+
+      final dark = DesaTheme.dark().colorScheme;
+      expect(dark.brightness, Brightness.dark);
+      expect(dark.primary, DesaColors.darkPrimary);
+      expect(dark.primaryContainer, DesaColors.darkPrimarySoft);
+      expect(dark.surface, DesaColors.darkSurface);
     });
   });
 
@@ -250,6 +256,14 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Tampilan & Tema Aplikasi'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.textContaining('Ubah PIN'),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump();
       expect(find.textContaining('Ubah PIN'), findsOneWidget);
 
       await tester.scrollUntilVisible(

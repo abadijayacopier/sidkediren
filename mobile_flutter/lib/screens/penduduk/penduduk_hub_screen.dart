@@ -549,32 +549,17 @@ class _PendudukHubScreenState extends State<PendudukHubScreen>
         primary: false,
         padding: const EdgeInsets.all(16),
         children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: DesaColors.goGreen,
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('KARTU KELUARGA DIGITAL', style: TextStyle(color: Color(0xFFD8F3DC), fontSize: 11, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                Text(
-                  'No. KK: ${kk['noKk'] ?? '-'}',
-                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Dusun ${kk['dusun'] ?? '-'} • RT ${kk['rt'] ?? '-'} / RW ${kk['rw'] ?? '-'}',
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
-                ),
-                Text(
-                  (kk['alamat'] ?? 'Desa Kediren, Kec. Lembeyan, Kab. Magetan').toString(),
-                  style: const TextStyle(color: Color(0xFFD8F3DC), fontSize: 12),
-                ),
-              ],
-            ),
+          DesaOfficialDocCard(
+            eyebrow: 'Kartu Keluarga Digital',
+            title: 'Pemerintah Desa Kediren',
+            docNumber: 'No. KK: ${kk['noKk'] ?? '-'}',
+            subtitle: 'Dusun ${kk['dusun'] ?? '-'} • RT ${kk['rt'] ?? '-'} / RW ${kk['rw'] ?? '-'}',
+            footer: (kk['alamat'] ?? 'Desa Kediren, Kec. Lembeyan, Kab. Magetan').toString(),
+            icon: Icons.family_restroom_rounded,
+            onCopyNumber: () {
+              Clipboard.setData(ClipboardData(text: (kk['noKk'] ?? '').toString()));
+              showDesaSnack(context, 'No. KK disalin: ${kk['noKk']}');
+            },
           ),
           const SizedBox(height: 16),
           Text(
@@ -1008,7 +993,7 @@ class _PendudukHubScreenState extends State<PendudukHubScreen>
             : null,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: DesaColors.goGreen))
+          ? const DesaShimmerList()
           : _error != null
               ? DesaErrorState(message: _error!, onRetry: _loadAll)
               : !_isStaff

@@ -181,7 +181,7 @@ class _ChatAdminScreenState extends State<ChatAdminScreen> {
         actions: [IconButton(icon: const Icon(Icons.refresh_rounded), onPressed: _load)],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: DesaColors.goGreen))
+          ? const DesaShimmerList()
           : _error != null
               ? DesaErrorState(message: _error!, onRetry: _load)
               : RefreshIndicator(

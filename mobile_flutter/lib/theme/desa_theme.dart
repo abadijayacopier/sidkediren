@@ -1,38 +1,50 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// Palet Modern Super-App Smart Desa Kediren (Referensi Gojek Modern)
-/// Hijau Gojek Segar + Putih Bersih + Aksen Cerah per Layanan.
+/// Palet Modern Civic Emerald & Warm Ivory — Smart Desa Kediren
+/// Hijau Zamrud Elegan (#0B6E4F) + Ivory Hangat (#F6F5F0) + Aksen Emas Desa (#C98A15).
+/// Mendukung Mode Terang & Mode Gelap (mengikuti sistem HP) dengan kebijakan Zero-Purple.
 class DesaColors {
-  // Primary Gojek-inspired Fresh Green Palette
-  static const Color goGreen = Color(0xFF00880C);
-  static const Color goGreenBright = Color(0xFF00AA13);
-  static const Color goGreenDeep = Color(0xFF006B0A);
-  static const Color goGreenSoft = Color(0xFFE8F7EA);
+  // Primary Civic Emerald Palette
+  static const Color goGreen = Color(0xFF0B6E4F);
+  static const Color goGreenBright = Color(0xFF109868);
+  static const Color goGreenDeep = Color(0xFF074F38);
+  static const Color goGreenSoft = Color(0xFFE7F5EF);
 
-  // Iconic GoPay-style Teal Bar Accent
-  static const Color goTeal = Color(0xFF00AED6);
-  static const Color goTealDark = Color(0xFF007693);
-  static const Color goTealDeep = Color(0xFF005C73);
-  static const Color goTealSoft = Color(0xFFE5F7FB);
+  // Dark Mode Emerald Accents
+  static const Color darkPrimary = Color(0xFF2BC48A);
+  static const Color darkPrimarySoft = Color(0xFF133326);
+  static const Color darkCanvas = Color(0xFF0D1411);
+  static const Color darkSurface = Color(0xFF141F1A);
+  static const Color darkSurfaceElevated = Color(0xFF1B2A23);
+  static const Color darkBorder = Color(0xFF263830);
+  static const Color darkInk = Color(0xFFEEF4F0);
+  static const Color darkMutedInk = Color(0xFF97A99F);
 
-  // Vibrant Service Accent Colors
-  static const Color goRed = Color(0xFFEE2737);
-  static const Color goRedSoft = Color(0xFFFDECEE);
-  static const Color goOrange = Color(0xFFF06400);
-  static const Color goOrangeSoft = Color(0xFFFFF1E6);
-  static const Color goGold = Color(0xFFE09600);
-  static const Color goGoldSoft = Color(0xFFFFF8E6);
-  static const Color goCoral = Color(0xFFE54D42);
-  static const Color goSlate = Color(0xFF2B5B6C);
+  // Civic Teal Accent
+  static const Color goTeal = Color(0xFF0E90A8);
+  static const Color goTealDark = Color(0xFF0B6E82);
+  static const Color goTealDeep = Color(0xFF074E5E);
+  static const Color goTealSoft = Color(0xFFE6F5F8);
 
-  // Clean Surfaces & Typography
+  // Vibrant Service Accent Colors (Zero Purple)
+  static const Color goRed = Color(0xFFD63031);
+  static const Color goRedSoft = Color(0xFFFDECEC);
+  static const Color goOrange = Color(0xFFE16419);
+  static const Color goOrangeSoft = Color(0xFFFEF1E8);
+  static const Color goGold = Color(0xFFC98A15);
+  static const Color goGoldSoft = Color(0xFFFDF4E2);
+  static const Color goCoral = Color(0xFFD94F45);
+  static const Color goSlate = Color(0xFF2F5461);
+
+  // Warm Ivory Light Surfaces & Crisp Typography
   static const Color surfaceWhite = Color(0xFFFFFFFF);
-  static const Color canvasGrey = Color(0xFFF5F7F6);
-  static const Color borderLight = Color(0xFFE5ECE7);
-  static const Color ink = Color(0xFF1C1F1D);
-  static const Color mutedInk = Color(0xFF636E68);
+  static const Color canvasGrey = Color(0xFFF6F5F0);
+  static const Color borderLight = Color(0xFFE6E3DA);
+  static const Color ink = Color(0xFF171C19);
+  static const Color mutedInk = Color(0xFF5D6862);
 
-  // Semantic aliases so existing widgets seamlessly adopt the modern Gojek palette
+  // Semantic aliases
   static const Color forest = goGreen;
   static const Color leaf = goGreenBright;
   static const Color sage = goGreenSoft;
@@ -43,6 +55,64 @@ class DesaColors {
   static const Color harvestSoft = goGoldSoft;
   static const Color terracotta = goRed;
   static const Color terracottaSoft = goRedSoft;
+}
+
+/// Persistent ThemeMode controller — defaults to ThemeMode.system (mengikuti sistem HP).
+class ThemeController {
+  static const String _prefKey = 'sid_mobile_theme_mode';
+  static final ValueNotifier<ThemeMode> mode = ValueNotifier<ThemeMode>(ThemeMode.system);
+
+  static Future<void> init() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_prefKey);
+      if (saved == 'light') {
+        mode.value = ThemeMode.light;
+      } else if (saved == 'dark') {
+        mode.value = ThemeMode.dark;
+      } else {
+        mode.value = ThemeMode.system;
+      }
+    } catch (_) {
+      mode.value = ThemeMode.system;
+    }
+  }
+
+  static Future<void> setMode(ThemeMode next) async {
+    mode.value = next;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final val = next == ThemeMode.light
+          ? 'light'
+          : next == ThemeMode.dark
+              ? 'dark'
+              : 'system';
+      await prefs.setString(_prefKey, val);
+    } catch (_) {}
+  }
+}
+
+/// Theme-aware semantic helpers so every screen looks crisp in both Light & Dark mode.
+extension DesaThemeX on BuildContext {
+  bool get isDark => Theme.of(this).brightness == Brightness.dark;
+  Color get desaCanvas => isDark ? DesaColors.darkCanvas : DesaColors.canvasGrey;
+  Color get desaSurface => isDark ? DesaColors.darkSurface : DesaColors.surfaceWhite;
+  Color get desaSurfaceAlt => isDark ? DesaColors.darkSurfaceElevated : DesaColors.canvasGrey;
+  Color get desaBorder => isDark ? DesaColors.darkBorder : DesaColors.borderLight;
+  Color get desaInk => isDark ? DesaColors.darkInk : DesaColors.ink;
+  Color get desaMuted => isDark ? DesaColors.darkMutedInk : DesaColors.mutedInk;
+  Color get desaPrimary => isDark ? DesaColors.darkPrimary : DesaColors.goGreen;
+  Color get desaPrimarySoft => isDark ? DesaColors.darkPrimarySoft : DesaColors.goGreenSoft;
+
+  List<BoxShadow> get desaCardShadow => isDark
+      ? const []
+      : [
+          BoxShadow(
+            color: const Color(0xFF0B2E22).withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ];
 }
 
 class DesaTheme {
@@ -56,7 +126,7 @@ class DesaTheme {
       onSecondary: Colors.white,
       secondaryContainer: DesaColors.goGreenSoft,
       onSecondaryContainer: DesaColors.goGreenDeep,
-      tertiary: DesaColors.goGreenBright,
+      tertiary: DesaColors.goGold,
       onTertiary: Colors.white,
       tertiaryContainer: DesaColors.goTealSoft,
       onTertiaryContainer: DesaColors.goTealDeep,
@@ -70,8 +140,10 @@ class DesaTheme {
 
     return ThemeData(
       useMaterial3: true,
+      brightness: Brightness.light,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: DesaColors.canvasGrey,
+      dividerColor: DesaColors.borderLight,
       appBarTheme: const AppBarTheme(
         backgroundColor: DesaColors.goGreen,
         foregroundColor: Colors.white,
@@ -80,9 +152,9 @@ class DesaTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           color: Colors.white,
-          fontSize: 18,
+          fontSize: 17.5,
           fontWeight: FontWeight.w800,
-          letterSpacing: -0.2,
+          letterSpacing: -0.25,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -92,7 +164,7 @@ class DesaTheme {
           elevation: 0,
           minimumSize: const Size(48, 50),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(18),
           ),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w800,
@@ -105,9 +177,9 @@ class DesaTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 48),
           foregroundColor: DesaColors.goGreen,
-          side: const BorderSide(color: DesaColors.goGreen, width: 1.4),
+          side: const BorderSide(color: DesaColors.goGreen, width: 1.3),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(18),
           ),
           textStyle: const TextStyle(
             fontWeight: FontWeight.w800,
@@ -117,19 +189,112 @@ class DesaTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: DesaColors.canvasGrey,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+        fillColor: DesaColors.surfaceWhite,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        labelStyle: const TextStyle(color: DesaColors.mutedInk, fontSize: 13.5),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: DesaColors.borderLight),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: DesaColors.borderLight),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: DesaColors.goGreenBright, width: 1.8),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: DesaColors.goGreen, width: 1.7),
+        ),
+      ),
+    );
+  }
+
+  static ThemeData dark() {
+    const colorScheme = ColorScheme.dark(
+      primary: DesaColors.darkPrimary,
+      onPrimary: Color(0xFF042619),
+      primaryContainer: DesaColors.darkPrimarySoft,
+      onPrimaryContainer: DesaColors.darkPrimary,
+      secondary: DesaColors.goTeal,
+      onSecondary: Colors.white,
+      secondaryContainer: DesaColors.darkPrimarySoft,
+      onSecondaryContainer: DesaColors.darkPrimary,
+      tertiary: DesaColors.goGold,
+      onTertiary: Color(0xFF1F1602),
+      tertiaryContainer: Color(0xFF122C34),
+      onTertiaryContainer: Color(0xFF8BE2F4),
+      surface: DesaColors.darkSurface,
+      onSurface: DesaColors.darkInk,
+      surfaceContainerHighest: DesaColors.darkSurfaceElevated,
+      outline: DesaColors.darkBorder,
+      error: Color(0xFFFF6B6B),
+      onError: Color(0xFF2B0606),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: DesaColors.darkCanvas,
+      dividerColor: DesaColors.darkBorder,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: DesaColors.darkSurface,
+        foregroundColor: DesaColors.darkInk,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: TextStyle(
+          color: DesaColors.darkInk,
+          fontSize: 17.5,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.25,
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: DesaColors.goGreenBright,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          minimumSize: const Size(48, 50),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+            letterSpacing: 0.1,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          foregroundColor: DesaColors.darkPrimary,
+          side: const BorderSide(color: DesaColors.darkPrimary, width: 1.3),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 13.5,
+          ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: DesaColors.darkSurfaceElevated,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        labelStyle: const TextStyle(color: DesaColors.darkMutedInk, fontSize: 13.5),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: DesaColors.darkBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: DesaColors.darkBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: DesaColors.darkPrimary, width: 1.7),
         ),
       ),
     );

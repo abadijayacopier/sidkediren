@@ -173,7 +173,7 @@ class KeuanganScreenState extends State<KeuanganScreen> {
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(color: DesaColors.goGreen));
+      return const DesaShimmerList();
     }
     if (_error != null) {
       return DesaErrorState(message: _error!, onRetry: _load);

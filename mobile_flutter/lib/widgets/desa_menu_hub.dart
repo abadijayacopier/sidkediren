@@ -160,26 +160,27 @@ class DesaMenuHubScreen extends StatelessWidget {
         itemBuilder: (ctx, i) {
           final item = layananItems[i];
           return Material(
-            color: DesaColors.surfaceWhite,
-            borderRadius: BorderRadius.circular(20),
+            color: ctx.desaSurface,
+            borderRadius: BorderRadius.circular(22),
             child: InkWell(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
               onTap: item.onTap,
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: DesaColors.borderLight),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: ctx.desaBorder),
+                  boxShadow: ctx.desaCardShadow,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width: 40,
-                      height: 40,
+                      width: 42,
+                      height: 42,
                       decoration: BoxDecoration(
-                        color: item.color.withValues(alpha: 0.13),
-                        borderRadius: BorderRadius.circular(13),
+                        color: item.color.withValues(alpha: ctx.isDark ? 0.22 : 0.13),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: Icon(item.icon, color: item.color, size: 22),
                     ),
@@ -188,14 +189,14 @@ class DesaMenuHubScreen extends StatelessWidget {
                       item.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: DesaColors.ink),
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: ctx.desaInk),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       item.subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11.2, color: DesaColors.mutedInk),
+                      style: TextStyle(fontSize: 11.2, color: ctx.desaMuted),
                     ),
                   ],
                 ),

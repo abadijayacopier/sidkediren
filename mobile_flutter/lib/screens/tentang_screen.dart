@@ -169,13 +169,91 @@ class _TentangScreenState extends State<TentangScreen> {
       padding: const EdgeInsets.only(left: 4, bottom: 8, top: 16),
       child: Text(
         title.toUpperCase(),
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w900,
-          letterSpacing: 0.8,
-          color: DesaColors.mutedInk,
+          letterSpacing: 0.85,
+          color: context.desaMuted,
         ),
       ),
+    );
+  }
+
+  Widget _themeModeCard() {
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.mode,
+      builder: (ctx, current, _) {
+        Widget chip(ThemeMode m, String label, IconData icon) {
+          final active = current == m;
+          return Expanded(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => ThemeController.setMode(m),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: active ? DesaColors.goGreen : ctx.desaSurfaceAlt,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: active ? DesaColors.goGreen : ctx.desaBorder,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 18, color: active ? Colors.white : ctx.desaPrimary),
+                      const SizedBox(height: 4),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: active ? Colors.white : ctx.desaInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+
+        return DesaCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.contrast_rounded, color: ctx.desaPrimary, size: 19),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Tampilan & Tema Aplikasi',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: ctx.desaInk),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  chip(ThemeMode.system, 'Sistem', Icons.brightness_auto_rounded),
+                  const SizedBox(width: 8),
+                  chip(ThemeMode.light, 'Terang', Icons.light_mode_rounded),
+                  const SizedBox(width: 8),
+                  chip(ThemeMode.dark, 'Gelap', Icons.dark_mode_rounded),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -195,11 +273,11 @@ class _TentangScreenState extends State<TentangScreen> {
         child: Row(
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 42,
+              height: 42,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(13),
+                color: color.withValues(alpha: context.isDark ? 0.2 : 0.12),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(icon, color: color, size: 21),
             ),
@@ -210,20 +288,20 @@ class _TentangScreenState extends State<TentangScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontSize: 13.8, fontWeight: FontWeight.w800, color: DesaColors.ink),
+                    style: TextStyle(fontSize: 13.8, fontWeight: FontWeight.w800, color: context.desaInk),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11.8, color: DesaColors.mutedInk),
+                    style: TextStyle(fontSize: 11.8, color: context.desaMuted),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 6),
-            trailing ?? const Icon(Icons.chevron_right_rounded, color: DesaColors.mutedInk),
+            trailing ?? Icon(Icons.chevron_right_rounded, color: context.desaMuted),
           ],
         ),
       ),
@@ -240,25 +318,44 @@ class _TentangScreenState extends State<TentangScreen> {
       primary: false,
       padding: EdgeInsets.fromLTRB(16, 16, 16, widget.isStandalone ? 28 : 112),
       children: [
-        // Identity Header Banner
+        // Identity Header Banner — Civic Emerald & Gold Crest
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: DesaColors.forest,
+            gradient: const LinearGradient(
+              colors: [DesaColors.goGreenDeep, DesaColors.goGreen, Color(0xFF0E805C)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
             borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFFE8B85C).withValues(alpha: 0.45)),
+            boxShadow: [
+              BoxShadow(
+                color: DesaColors.goGreenDeep.withValues(alpha: 0.22),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image.asset(
-                      'assets/icon/app_icon.png',
-                      width: 54,
-                      height: 54,
-                      fit: BoxFit.cover,
+                  Container(
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFE8B85C), width: 1.5),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(15),
+                      child: Image.asset(
+                        'assets/icon/app_icon.png',
+                        width: 52,
+                        height: 52,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -295,11 +392,15 @@ class _TentangScreenState extends State<TentangScreen> {
               const SizedBox(height: 12),
               const Text(
                 'Pusat Pengaturan Smart Desa Kediren — 100% Native CRUD setara Web Admin, terintegrasi langsung dengan Database Cloud Neon.',
-                style: TextStyle(color: Color(0xFFD8E8DF), fontSize: 12.2, height: 1.45),
+                style: TextStyle(color: Color(0xFFD8EFE6), fontSize: 12.2, height: 1.45),
               ),
             ],
           ),
         ),
+
+        // ── Tampilan & Tema (Mengikuti Sistem HP / Terang / Gelap) ──
+        _sectionHeader('Tampilan'),
+        _themeModeCard(),
 
         // ── Akun & Layanan Pribadi ──
         if (user != null) ...[

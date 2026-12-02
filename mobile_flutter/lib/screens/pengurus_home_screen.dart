@@ -946,7 +946,7 @@ class _PengurusHomeScreenState extends State<PengurusHomeScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: DesaColors.canvasGrey,
+      backgroundColor: context.desaCanvas,
       appBar: _tabIndex == 0
           ? null
           : AppBar(

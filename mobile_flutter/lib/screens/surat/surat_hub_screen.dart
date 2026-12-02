@@ -832,93 +832,46 @@ class SuratHubScreenState extends State<SuratHubScreen>
             ..._riwayat.map((raw) {
               final item = Map<String, dynamic>.from(raw as Map);
               return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: DesaCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              (item['namaSurat'] ?? 'Surat Resmi').toString(),
-                              style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
-                            ),
-                          ),
-                          DesaStatusBadge.fromStatus((item['statusSurat'] ?? 'Selesai').toString()),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      InkWell(
-                        onTap: () {
-                          Clipboard.setData(ClipboardData(text: (item['nomorSurat'] ?? '').toString()));
-                          showDesaSnack(context, 'Nomor surat disalin: ${item['nomorSurat']}');
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: DesaColors.goGreenSoft,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.numbers_rounded, size: 15, color: DesaColors.goGreen),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  (item['nomorSurat'] ?? '-').toString(),
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: DesaColors.goGreenDeep,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              const Icon(Icons.copy_rounded, size: 14, color: DesaColors.goGreen),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Pemohon: ${item['namaPemohon'] ?? '-'} • ${formatShortDate(item['tanggalSurat'])}',
-                        style: const TextStyle(fontSize: 12, color: DesaColors.mutedInk),
-                      ),
-                      if (item['keterangan'] != null && item['keterangan'].toString().isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text((item['keterangan']).toString(), style: const TextStyle(fontSize: 12.5)),
-                      ],
-                      if (_isStaff) ...[
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton.icon(
-                            style: TextButton.styleFrom(foregroundColor: DesaColors.goRed, minimumSize: const Size(0, 34)),
-                            onPressed: () async {
-                              final ok = await confirmDesaDelete(
-                                context,
-                                title: 'Hapus Arsip Surat?',
-                                message: 'Arsip surat ${item['nomorSurat']} akan dihapus permanen.',
-                              );
-                              if (!ok) return;
-                              final res = await ApiService.deleteJson('/api/mobile/surat/riwayat/${item['id']}');
-                              if (!mounted) return;
-                              if (res['success'] == true) {
-                                showDesaSnack(context, 'Arsip surat dihapus.');
-                                _loadAll();
-                              } else {
-                                showDesaSnack(context, (res['error'] ?? 'Gagal menghapus').toString(), isError: true);
-                              }
-                            },
-                            icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                            label: const Text('Hapus', style: TextStyle(fontSize: 12)),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    DesaOfficialDocCard(
+                      eyebrow: 'Surat Terbit Resmi',
+                      title: (item['namaSurat'] ?? 'Surat Resmi').toString(),
+                      docNumber: (item['nomorSurat'] ?? '-').toString(),
+                      subtitle: 'Pemohon: ${item['namaPemohon'] ?? '-'} • ${formatShortDate(item['tanggalSurat'])}',
+                      footer: item['keterangan'] != null && item['keterangan'].toString().isNotEmpty
+                          ? item['keterangan'].toString()
+                          : 'Terverifikasi Digital — SID Desa Kediren',
+                      onCopyNumber: () {
+                        Clipboard.setData(ClipboardData(text: (item['nomorSurat'] ?? '').toString()));
+                        showDesaSnack(context, 'Nomor surat disalin: ${item['nomorSurat']}');
+                      },
+                      trailing: _isStaff
+                          ? IconButton(
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 19),
+                              onPressed: () async {
+                                final ok = await confirmDesaDelete(
+                                  context,
+                                  title: 'Hapus Arsip Surat?',
+                                  message: 'Arsip surat ${item['nomorSurat']} akan dihapus permanen.',
+                                );
+                                if (!ok) return;
+                                final res = await ApiService.deleteJson('/api/mobile/surat/riwayat/${item['id']}');
+                                if (!mounted) return;
+                                if (res['success'] == true) {
+                                  showDesaSnack(context, 'Arsip surat dihapus.');
+                                  _loadAll();
+                                } else {
+                                  showDesaSnack(context, (res['error'] ?? 'Gagal menghapus').toString(), isError: true);
+                                }
+                              },
+                            )
+                          : null,
+                    ),
+                  ],
                 ),
               );
             }),
@@ -1120,9 +1073,9 @@ class SuratHubScreenState extends State<SuratHubScreen>
       controller: _tabCtrl,
       isScrollable: _isStaff,
       tabAlignment: _isStaff ? TabAlignment.start : TabAlignment.fill,
-      labelColor: DesaColors.goGreen,
-      unselectedLabelColor: DesaColors.mutedInk,
-      indicatorColor: DesaColors.goGreen,
+      labelColor: context.desaPrimary,
+      unselectedLabelColor: context.desaMuted,
+      indicatorColor: context.desaPrimary,
       labelStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800),
       tabs: _isStaff
           ? [
@@ -1140,12 +1093,12 @@ class SuratHubScreenState extends State<SuratHubScreen>
     final body = Column(
       children: [
         Container(
-          color: DesaColors.surfaceWhite,
+          color: context.desaSurface,
           child: tabBar,
         ),
         Expanded(
           child: _loading
-              ? const Center(child: CircularProgressIndicator(color: DesaColors.goGreen))
+              ? const DesaShimmerList()
               : _error != null
                   ? DesaErrorState(message: _error!, onRetry: _loadAll)
                   : TabBarView(

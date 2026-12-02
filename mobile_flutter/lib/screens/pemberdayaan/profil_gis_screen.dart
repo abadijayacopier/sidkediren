@@ -152,7 +152,7 @@ class _ProfilGisScreenState extends State<ProfilGisScreen>
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: DesaColors.goGreen))
+          ? const DesaShimmerList()
           : _error != null
               ? DesaErrorState(message: _error!, onRetry: _load)
               : TabBarView(

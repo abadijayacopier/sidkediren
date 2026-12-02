@@ -5,8 +5,9 @@ import 'screens/login_screen.dart';
 import 'screens/warga_home_screen.dart';
 import 'screens/pengurus_home_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ThemeController.init();
   runApp(const SmartDesaApp());
 }
 
@@ -15,11 +16,18 @@ class SmartDesaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Smart Desa Kediren',
-      debugShowCheckedModeBanner: false,
-      theme: DesaTheme.light(),
-      home: const _AuthGate(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.mode,
+      builder: (_, themeMode, __) {
+        return MaterialApp(
+          title: 'Smart Desa Kediren',
+          debugShowCheckedModeBanner: false,
+          theme: DesaTheme.light(),
+          darkTheme: DesaTheme.dark(),
+          themeMode: themeMode,
+          home: const _AuthGate(),
+        );
+      },
     );
   }
 }
@@ -53,23 +61,56 @@ class _AuthGateState extends State<_AuthGate> {
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return Scaffold(
-            backgroundColor: DesaColors.forest,
-            body: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: Image.asset(
-                      'assets/icon/app_icon.png',
-                      width: 96,
-                      height: 96,
-                      fit: BoxFit.cover,
+            backgroundColor: DesaColors.goGreenDeep,
+            body: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [DesaColors.goGreenDeep, DesaColors.goGreen],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(color: const Color(0xFFE8B85C), width: 2),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(22),
+                        child: Image.asset(
+                          'assets/icon/app_icon.png',
+                          width: 92,
+                          height: 92,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  const CircularProgressIndicator(color: Color(0xFFE8B85C)),
-                ],
+                    const SizedBox(height: 18),
+                    const Text(
+                      'Smart Desa Kediren',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.6,
+                        color: Color(0xFFE8B85C),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );

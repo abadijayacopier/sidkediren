@@ -270,7 +270,7 @@ class LaporScreenState extends State<LaporScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(color: DesaColors.forest));
+      return const DesaShimmerList();
     }
     if (_error != null) {
       return DesaErrorState(message: _error!, onRetry: _load);
